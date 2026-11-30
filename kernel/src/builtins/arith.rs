@@ -54,11 +54,24 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
                     return Some(Ok(Some(c("Sqrt", vec![num::add(&num::mul(&re, &re), &num::mul(&im, &im))]))));
                 }
             }
+            if a.len() == 1 && !a[0].is_numeric_atom() && real_numeric(k, &a[0]) {
+                // Abs[-Sqrt[2]] = Sqrt[2]
+                return Some(match nvalue(k, &a[0]) {
+                    Ok(Some(v)) if v > 0.0 => Ok(Some(a[0].clone())),
+                    Ok(Some(v)) if v < 0.0 => Ok(Some(c("Times", vec![Expr::int(-1), a[0].clone()]))),
+                    Ok(_) => Ok(None),
+                    Err(err) => Err(err),
+                });
+            }
             unary_num(k, e, |x| Some(num::abs(x)))
         }
         "Re" | "Im" | "Conjugate" => {
             if !argc(k, e, 1) {
                 return Some(Ok(None));
+            }
+            if !a[0].is_numeric_atom() && real_numeric(k, &a[0]) {
+                // real constants like Sqrt[2] or Pi/4
+                return Some(Ok(Some(if name == "Im" { Expr::int(0) } else { a[0].clone() })));
             }
             if !a[0].is_numeric_atom() {
                 return Some(Ok(None));
@@ -392,14 +405,54 @@ fn push_factor(prod: &mut Expr, factors: &mut Vec<Expr>, p: Expr) {
 
 /// Sqrt[2] Sqrt[3] -> Sqrt[6]: merge numeric bases that share an exponent.
 fn combine_numeric_roots(k: &mut Kernel, prod: &mut Expr, factors: &mut Vec<Expr>) {
+    let mut changed = false;
+    // 10/Sqrt[10] -> Sqrt[10], Sqrt[2]/2 -> 1/Sqrt[2]: an integer base that divides
+    // the coefficient moves its exponent one step toward the other sign
+    if let Some(mut q) = num::to_rat(prod) {
+        for i in 0..factors.len() {
+            if !factors[i].has_head("Power") {
+                continue;
+            }
+            let (b, x) = (factors[i].args()[0].clone(), factors[i].args()[1].clone());
+            let (bi, xr) = match (&b, &x) {
+                (Expr::Int(bi), Expr::Rat(_)) if *bi > num::ib(1) => (bi.clone(), num::to_rat(&x).unwrap()),
+                _ => continue,
+            };
+            let numer = q.numerator().clone();
+            let denom = IBig::from(q.denominator().clone());
+            let neg = xr < RBig::ZERO;
+            let target = if neg { &numer } else { &denom };
+            if (target % &bi) != ib(0) {
+                continue;
+            }
+            let (newq, newx) = if neg { (q.clone() / RBig::from(bi.clone()), xr + RBig::ONE) } else { (q.clone() * RBig::from(bi.clone()), xr - RBig::ONE) };
+            q = newq;
+            let nx = num::mk_rat(newx);
+            factors[i] = power(k, &b, &nx).unwrap_or_else(|| c("Power", vec![b, nx]));
+            changed = true;
+        }
+        if changed {
+            *prod = num::mk_rat(q);
+            let mut i = 0;
+            while i < factors.len() {
+                if factors[i].is_numeric_atom() {
+                    let f = factors.remove(i);
+                    *prod = num::mul(prod, &f);
+                } else {
+                    i += 1;
+                }
+            }
+        }
+    }
     let mut by_exp: Vec<(Expr, Vec<usize>)> = Vec::new();
     for (i, f) in factors.iter().enumerate() {
         // positive bases only: (-1)^(1/3) (-8)^(1/3) is not 8^(1/3)
+        // Sqrt[5]/Sqrt[2] -> Sqrt[5/2]: exponents equal up to sign share a group
         if f.has_head("Power") && num::is_exact(&f.args()[0]) && !num::is_neg(&f.args()[0]) && matches!(f.args()[1], Expr::Rat(_)) {
-            let x = &f.args()[1];
-            match by_exp.iter_mut().find(|(e, _)| e == x) {
+            let x = num::abs(&f.args()[1]);
+            match by_exp.iter_mut().find(|(e, _)| *e == x) {
                 Some((_, v)) => v.push(i),
-                None => by_exp.push((x.clone(), vec![i])),
+                None => by_exp.push((x, vec![i])),
             }
         }
     }
@@ -411,7 +464,8 @@ fn combine_numeric_roots(k: &mut Kernel, prod: &mut Expr, factors: &mut Vec<Expr
         }
         let mut base = Expr::int(1);
         for &i in &idx {
-            base = num::mul(&base, &factors[i].args()[0]);
+            let b = &factors[i].args()[0];
+            base = if num::is_neg(&factors[i].args()[1]) { num::div(&base, b) } else { num::mul(&base, b) };
             remove.push(i);
         }
         let p = power(k, &base, &x).unwrap_or_else(|| c("Power", vec![base, x]));
@@ -1469,4 +1523,24 @@ fn machine_complex(e: &Expr) -> Option<Cx> {
         }
         _ => None,
     }
+}
+
+/// A numeric quantity with no imaginary unit anywhere in it, whose value is
+/// real (so Sqrt[-2] does not count).
+fn real_numeric(k: &mut Kernel, e: &Expr) -> bool {
+    fn has_i(e: &Expr) -> bool {
+        match e {
+            Expr::Complex(_) => true,
+            Expr::Sym(s) => &**s == "I",
+            Expr::Fn(n) => has_i(&n.head) || n.args.iter().any(has_i),
+            _ => false,
+        }
+    }
+    if has_i(e) || !numeric_q(k, e) {
+        return false;
+    }
+    k.quiet += 1;
+    let v = to_numeric(k, e);
+    k.quiet -= 1;
+    matches!(v, Ok(Expr::Real(_)) | Ok(Expr::Int(_)) | Ok(Expr::Rat(_)))
 }

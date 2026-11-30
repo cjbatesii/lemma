@@ -116,7 +116,7 @@ fn univariate_roots(k: &mut Kernel, e: &Expr, v: &Expr) -> R<Result<Vec<Expr>, U
             2 => {
                 let (a, b, cc) = (&cs[2], &cs[1], &cs[0]);
                 let disc = c("Plus", vec![c("Power", vec![b.clone(), Expr::int(2)]), c("Times", vec![Expr::int(-4), a.clone(), cc.clone()])]);
-                let sq = c("Sqrt", vec![disc]);
+                let sq = square_root(k, &disc)?;
                 let den = c("Power", vec![c("Times", vec![Expr::int(2), a.clone()]), Expr::int(-1)]);
                 let mb = c("Times", vec![Expr::int(-1), b.clone()]);
                 vec![
@@ -470,4 +470,47 @@ pub fn root_value(k: &mut Kernel, f: &Expr, j: i64) -> R<Option<Expr>> {
     };
     let rs = roots::poly_roots(&cs);
     Ok(rs.get((j - 1).max(0) as usize).filter(|_| j >= 1).map(|z| roots::to_expr(*z)))
+}
+
+/// Sqrt of a discriminant, taking square factors out (generically, as
+/// Solve does): Sqrt[-4 t^2] -> 2 I t.
+fn square_root(k: &mut Kernel, disc: &Expr) -> R<Expr> {
+    let d = k.eval(disc)?;
+    if d.is_number() || !d.contains_sym_any() {
+        return Ok(c("Sqrt", vec![d]));
+    }
+    let fl = k.eval(&c("FactorList", vec![d.clone()]))?;
+    if fl.is_list() && fl.args().len() > 1 {
+        let mut root = Vec::new();
+        let mut ok = true;
+        for item in fl.args() {
+            let (f, e) = (&item.args()[0], item.args()[1].as_i64().unwrap_or(1));
+            if f.is_number() {
+                root.push(c("Power", vec![c("Sqrt", vec![f.clone()]), Expr::int(e)]));
+            } else if e % 2 == 0 {
+                root.push(c("Power", vec![f.clone(), Expr::int(e / 2)]));
+            } else {
+                ok = false;
+                break;
+            }
+        }
+        if ok {
+            return Ok(c("Times", root));
+        }
+    }
+    Ok(c("Sqrt", vec![d]))
+}
+
+trait AnySym {
+    fn contains_sym_any(&self) -> bool;
+}
+
+impl AnySym for Expr {
+    fn contains_sym_any(&self) -> bool {
+        match self {
+            Expr::Sym(_) => crate::builtins::arith::constant_value(self).is_none(),
+            Expr::Fn(n) => n.args.iter().any(|a| a.contains_sym_any()),
+            _ => false,
+        }
+    }
 }

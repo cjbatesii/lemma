@@ -928,6 +928,17 @@ fn dims(e: &Expr) -> Vec<usize> {
 
 fn dot(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
     let a = e.args();
+    if a.len() > 2 {
+        // a.b.c: multiply from the left
+        let mut acc = a[0].clone();
+        for x in &a[1..] {
+            match dot(k, &c("Dot", vec![acc.clone(), x.clone()]))? {
+                Some(v) => acc = v,
+                None => return Ok(None),
+            }
+        }
+        return Ok(Some(acc));
+    }
     if a.len() != 2 {
         return Ok(None);
     }

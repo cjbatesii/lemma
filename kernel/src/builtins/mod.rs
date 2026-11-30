@@ -39,6 +39,9 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
     if let Some(r) = crate::graphics::call(k, name, e) {
         return r;
     }
+    if let Some(r) = crate::linalg::call(k, name, e) {
+        return r;
+    }
     Ok(None)
 }
 
@@ -249,5 +252,12 @@ pub const NAMES: &[&str] = &[
     "PlotLabel", "Frame", "FrameLabel", "GridLines", "ImageSize", "Background", "PlotStyle", "PlotPoints",
     "MaxRecursion", "PlotLegends", "Filling", "FillingStyle", "Exclusions", "Joined", "Mesh", "MeshStyle",
     "ColorFunction", "Contours", "ContourShading", "ContourStyle", "BoxRatios", "Boxed", "ViewPoint", "VertexColors",
+    // round five
+    "IdentityMatrix", "DiagonalMatrix", "Diagonal", "Tr", "Dimensions", "ArrayDepth", "UnitVector", "HilbertMatrix",
+    "ConjugateTranspose", "Cross", "KroneckerProduct", "UpperTriangularize", "LowerTriangularize", "SquareMatrixQ",
+    "SymmetricMatrixQ", "HermitianMatrixQ", "Det", "Inverse", "LinearSolve", "RowReduce", "MatrixRank", "NullSpace",
+    "MatrixPower", "CharacteristicPolynomial", "PseudoInverse", "LeastSquares", "Eigenvalues", "Eigenvectors",
+    "Eigensystem", "MatrixExp", "Norm", "Normalize", "Projection", "Orthogonalize", "SingularValueList",
+    "SingularValueDecomposition", "QRDecomposition", "CholeskyDecomposition", "PositiveDefiniteMatrixQ",
     "Gamma", "Automatic", "None", "Full", "Scaled", "Axis", "Bottom", "Top", "Tiny", "Small", "Medium", "Large",
 ];
