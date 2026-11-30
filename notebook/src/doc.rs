@@ -17,6 +17,12 @@ pub struct OutItem {
     #[serde(default)]
     pub label: String,
     pub text: String,
+    /// the picture, for graphics results
+    #[serde(default, skip_serializing_if = "Option::is_none", with = "compact")]
+    pub graphics: Option<Box<lemma_kernel::graphics::Scene>>,
+    /// id for caching the drawing while the notebook is open
+    #[serde(skip)]
+    pub gid: u64,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -76,4 +82,46 @@ pub fn load(path: &Path, next_id: &mut u64) -> Result<Vec<Cell>, String> {
         cells.push(Cell { id: *next_id, input: c.input, label: c.label, outputs: c.outputs, state: CellState::Idle });
     }
     Ok(cells)
+}
+
+/// Graphics are stored as one compact JSON string with numbers rounded to
+/// single precision, which keeps notebooks small and readable.
+mod compact {
+    use lemma_kernel::graphics::Scene;
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+    use serde_json::Value;
+
+    fn round(v: &mut Value) {
+        match v {
+            Value::Number(n) => {
+                if let Some(f) = n.as_f64() {
+                    if n.is_f64() {
+                        let r: f64 = format!("{:.7e}", f).parse().unwrap_or(f);
+                        if let Some(m) = serde_json::Number::from_f64(r) {
+                            *n = m;
+                        }
+                    }
+                }
+            }
+            Value::Array(a) => a.iter_mut().for_each(round),
+            Value::Object(o) => o.values_mut().for_each(round),
+            _ => {}
+        }
+    }
+
+    pub fn serialize<S: Serializer>(g: &Option<Box<Scene>>, s: S) -> Result<S::Ok, S::Error> {
+        let mut v = serde_json::to_value(g).map_err(serde::ser::Error::custom)?;
+        round(&mut v);
+        serde_json::to_string(&v).map_err(serde::ser::Error::custom)?.serialize(s)
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Box<Scene>>, D::Error> {
+        let v = Value::deserialize(d)?;
+        let v = match v {
+            Value::String(s) => serde_json::from_str(&s).map_err(serde::de::Error::custom)?,
+            other => other,
+        };
+        // a graphic that cannot be read is dropped rather than failing the file
+        Ok(serde_json::from_value(v).ok().flatten())
+    }
 }

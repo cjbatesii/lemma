@@ -596,6 +596,55 @@ fn cases(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
     let is_rule = (pat.has_head("Rule") || pat.has_head("RuleDelayed")) && pat.args().len() == 2 && name == "Cases";
     let mut out = Vec::new();
     let mut count = 0i64;
+    // a level specification: n, {n}, {m, n}, Infinity
+    if a.len() == 3 && name != "DeleteCases" {
+        let lv = |x: &Expr| -> Option<usize> {
+            if x.is_sym("Infinity") {
+                Some(usize::MAX)
+            } else {
+                x.as_i64().filter(|&v| v >= 0).map(|v| v as usize)
+            }
+        };
+        let (lo, hi) = match (lv(&a[2]), a[2].is_list()) {
+            (Some(n), _) => (1, n),
+            (None, true) if a[2].args().len() == 1 => match lv(&a[2].args()[0]) {
+                Some(n) => (n, n),
+                None => return Ok(None),
+            },
+            (None, true) if a[2].args().len() == 2 => match (lv(&a[2].args()[0]), lv(&a[2].args()[1])) {
+                (Some(m), Some(n)) => (m, n),
+                _ => return Ok(None),
+            },
+            _ => return Ok(None),
+        };
+        fn walk(k: &mut Kernel, e: &Expr, depth: usize, lo: usize, hi: usize, f: &mut dyn FnMut(&mut Kernel, &Expr) -> R<()>) -> R<()> {
+            if depth < hi {
+                for x in e.args() {
+                    walk(k, x, depth + 1, lo, hi, f)?;
+                }
+            }
+            if depth >= lo && depth <= hi {
+                f(k, e)?;
+            }
+            Ok(())
+        }
+        let mut visit = |k: &mut Kernel, x: &Expr| -> R<()> {
+            if is_rule {
+                if let Some(v) = k.apply_rule(pat, x)? {
+                    out.push(v);
+                }
+            } else if k.matches(pat, x)? {
+                if name == "Cases" {
+                    out.push(x.clone());
+                } else {
+                    count += 1;
+                }
+            }
+            Ok(())
+        };
+        walk(k, &a[0], 0, lo, hi, &mut visit)?;
+        return Ok(Some(if name == "Count" { Expr::int(count) } else { Expr::list(out) }));
+    }
     for x in a[0].args() {
         if is_rule {
             if let Some(v) = k.apply_rule(pat, x)? {

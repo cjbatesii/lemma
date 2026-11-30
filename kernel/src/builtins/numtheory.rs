@@ -232,6 +232,35 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
                 _ => none(),
             }
         }
+        "Gamma" => {
+            if !argc(k, e, 1) {
+                return Some(none());
+            }
+            match &a[0] {
+                Expr::Int(n) => {
+                    if n.is_negative() || num::ib_is_zero(n) {
+                        return Some(Ok(Some(Expr::sym("ComplexInfinity"))));
+                    }
+                    match num::ib_to_i64(n) {
+                        Some(n) if n <= 10_000_000 => Ok(Some(Expr::Int(factorial(n as u64 - 1)))),
+                        _ => none(),
+                    }
+                }
+                Expr::Rat(_) if num::num_f64(&a[0]).map_or(false, |v| (v - 0.5).fract() == 0.0 && v > 0.0) => {
+                    // Gamma[n + 1/2] = (2n)! / (4^n n!) Sqrt[Pi]
+                    let n = (num::num_f64(&a[0]).unwrap() - 0.5) as u64;
+                    let r = num::rat(factorial(2 * n), num::ib(4).pow(n as usize) * factorial(n));
+                    Ok(Some(Expr::call("Times", vec![r, Expr::call("Power", vec![Expr::sym("Pi"), num::rat(num::ib(1), num::ib(2))])])))
+                }
+                Expr::Real(f) => {
+                    if *f <= 0.0 && f.fract() == 0.0 {
+                        return Some(Ok(Some(Expr::sym("ComplexInfinity"))));
+                    }
+                    Ok(Some(Expr::Real(gamma(*f))))
+                }
+                _ => none(),
+            }
+        }
         "Binomial" => {
             if !argc(k, e, 2) {
                 return Some(none());

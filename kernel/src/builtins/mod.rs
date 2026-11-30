@@ -118,6 +118,7 @@ pub const ATTRIBUTES: &[(&str, u32)] = &[
     ("Mod", LISTABLE | NUMERIC_FUNCTION),
     ("Quotient", LISTABLE | NUMERIC_FUNCTION),
     ("Factorial", LISTABLE | NUMERIC_FUNCTION),
+    ("Gamma", LISTABLE | NUMERIC_FUNCTION),
     ("Binomial", LISTABLE | NUMERIC_FUNCTION),
     ("Numerator", LISTABLE),
     ("Denominator", LISTABLE),
@@ -248,5 +249,5 @@ pub const NAMES: &[&str] = &[
     "PlotLabel", "Frame", "FrameLabel", "GridLines", "ImageSize", "Background", "PlotStyle", "PlotPoints",
     "MaxRecursion", "PlotLegends", "Filling", "FillingStyle", "Exclusions", "Joined", "Mesh", "MeshStyle",
     "ColorFunction", "Contours", "ContourShading", "ContourStyle", "BoxRatios", "Boxed", "ViewPoint", "VertexColors",
-    "Automatic", "None", "Full", "Scaled", "Axis", "Bottom", "Top", "Tiny", "Small", "Medium", "Large",
+    "Gamma", "Automatic", "None", "Full", "Scaled", "Axis", "Bottom", "Top", "Tiny", "Small", "Medium", "Large",
 ];

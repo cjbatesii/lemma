@@ -42,12 +42,6 @@ pub fn tick_label(v: f64, step: f64, big: f64) -> String {
         if ms.contains('.') {
             ms = ms.trim_end_matches('0').trim_end_matches('.').to_string();
         }
-        if ms == "1" {
-            return format!("10{}", superscript(e));
-        }
-        if ms == "-1" {
-            return format!("-10{}", superscript(e));
-        }
         return format!("{}×10{}", ms, superscript(e));
     }
     let d = (-(step.log10() + 1e-9).floor()).max(0.0) as usize;

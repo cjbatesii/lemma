@@ -1,0 +1,96 @@
+{
+  "format": "lemma-notebook",
+  "version": 1,
+  "cells": [
+    {
+      "input": "(* Round four: graphics.\n   Shift+Enter through the cells. Drag a 3D graphic to turn it;\n   right-click any graphic to save it as SVG. *)\nPlot[Sin[x], {x, 0, 2 Pi}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Plot[{Sin[x], Cos[x], Sin[2 x]/2}, {x, -Pi, Pi}, PlotLegends -> Automatic, AxesLabel -> {x, y}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Plot[Tan[x], {x, -3, 3}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Plot[Exp[-x^2] Sin[5 x], {x, -3, 3}, Filling -> Axis, PlotLabel -> \"A damped wave\"]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Plot[x^3 - x, {x, -2, 2}, Frame -> True, GridLines -> Automatic, FrameLabel -> {\"x\", \"f(x)\"}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "ParametricPlot[{Sin[3 t], Cos[4 t]}, {t, 0, 2 Pi}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "PolarPlot[Sin[5 t], {t, 0, 2 Pi}, PlotStyle -> Thick]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "ListPlot[Table[Prime[n], {n, 1, 40}]]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "ListLinePlot[Accumulate[Table[RandomReal[{-1, 1}], {200}]]]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Contours and densities *)\nContourPlot[Sin[x] Cos[y], {x, -3, 3}, {y, -3, 3}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "ContourPlot[{x^2 + y^2 == 4, y^2 == x^3 - x + 1}, {x, -3, 3}, {y, -3, 3}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "DensityPlot[Sin[x y], {x, -3, 3}, {y, -3, 3}, ColorFunction -> \"SunsetColors\"]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Surfaces: drag to turn, double-click to reset *)\nPlot3D[Sin[x] Cos[y], {x, -3, 3}, {y, -3, 3}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Plot3D[Exp[-(x^2 + y^2)], {x, -2, 2}, {y, -2, 2}, ColorFunction -> \"Rainbow\", AxesLabel -> {x, y, z}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "ParametricPlot3D[{(2 + Cos[v]) Cos[u], (2 + Cos[v]) Sin[u], Sin[v]}, {u, 0, 2 Pi}, {v, 0, 2 Pi}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Build your own *)\nGraphics[{LightBlue, Disk[{0, 0}, 2], Red, Thick, Circle[{0, 0}, 1], Black, Arrow[{{0, 0}, {1.5, 1.2}}], Text[\"Lemma\", {0, -1.4}]}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Graphics3D[{Orange, Sphere[{0, 0, 0}, 1], Blue, Cuboid[{1.5, -0.5, -0.5}, {2.5, 0.5, 0.5}]}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Show[Plot[Sin[x], {x, 0, 2 Pi}], ListPlot[Table[{x, Sin[x]}, {x, 0, 2 Pi, Pi/8}], PlotStyle -> Red]]",
+      "label": "",
+      "outputs": []
+    }
+  ]
+}

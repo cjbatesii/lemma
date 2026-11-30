@@ -198,6 +198,10 @@ fn filled(k: &mut Kernel, g: &Grid, vals: &[f64], lo: f64, hi: f64, o: &[(String
     if shading {
         let nb = lv.len() + 1;
         let mut bands: Vec<(Vec<[f64; 2]>, Vec<[usize; 3]>)> = vec![(Vec::new(), Vec::new()); nb];
+        // vertices shared by neighbouring triangles are stored once
+        let mut seen: Vec<HashMap<(i64, i64), usize>> = vec![HashMap::new(); nb];
+        let qx = 1e9 / (g.b - g.a).abs().max(1e-300);
+        let qy = 1e9 / (g.d - g.c).abs().max(1e-300);
         for t in &tris {
             let v = [vals[t[0]], vals[t[1]], vals[t[2]]];
             if v.iter().any(|x| !x.is_finite()) {
@@ -223,12 +227,20 @@ fn filled(k: &mut Kernel, g: &Grid, vals: &[f64], lo: f64, hi: f64, o: &[(String
                     continue;
                 }
                 let (pts, ts) = &mut bands[bi];
-                let base = pts.len();
-                for q in &p {
-                    pts.push(q.0);
-                }
-                for i in 1..p.len() - 1 {
-                    ts.push([base, base + i, base + i + 1]);
+                let ids: Vec<usize> = p
+                    .iter()
+                    .map(|q| {
+                        let key = (((q.0[0] - g.a) * qx).round() as i64, ((q.0[1] - g.c) * qy).round() as i64);
+                        *seen[bi].entry(key).or_insert_with(|| {
+                            pts.push(q.0);
+                            pts.len() - 1
+                        })
+                    })
+                    .collect();
+                for i in 1..ids.len() - 1 {
+                    if ids[0] != ids[i] && ids[i] != ids[i + 1] && ids[0] != ids[i + 1] {
+                        ts.push([ids[0], ids[i], ids[i + 1]]);
+                    }
                 }
             }
         }

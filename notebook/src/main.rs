@@ -3,6 +3,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod doc;
+mod graphic;
 mod highlight;
 mod link;
 
@@ -71,6 +72,8 @@ struct App {
     pending: Option<Pending>,
     allow_close: bool,
     about: bool,
+    gfx: graphic::Graphics,
+    next_gid: u64,
 }
 
 impl App {
@@ -97,6 +100,8 @@ impl App {
             pending: None,
             allow_close: false,
             about: false,
+            gfx: graphic::Graphics::default(),
+            next_gid: 0,
         };
         let first = app.new_cell(String::new());
         app.focus_req = Some(first.id);
@@ -110,6 +115,18 @@ impl App {
     fn new_cell(&mut self, input: String) -> Cell {
         self.next_id += 1;
         Cell { id: self.next_id, input, label: String::new(), outputs: Vec::new(), state: CellState::Idle }
+    }
+
+    /// Give every graphics output an id for the drawing cache.
+    fn assign_gids(&mut self) {
+        for c in &mut self.cells {
+            for o in &mut c.outputs {
+                if o.gid == 0 {
+                    self.next_gid += 1;
+                    o.gid = self.next_gid;
+                }
+            }
+        }
     }
 
     fn index_of(&self, id: u64) -> Option<usize> {
@@ -130,12 +147,15 @@ impl App {
                 Response::Out(id, o) => {
                     if let Some(i) = self.index_of(id) {
                         let item = match o {
-                            Output::Print(t) => OutItem { kind: OutKind::Print, label: String::new(), text: t },
-                            Output::Message(t) => OutItem { kind: OutKind::Message, label: String::new(), text: t },
-                            Output::Result { line, text } => OutItem { kind: OutKind::Result, label: format!("Out[{}]=", line), text },
+                            Output::Print(t) => OutItem { kind: OutKind::Print, label: String::new(), text: t, graphics: None, gid: 0 },
+                            Output::Message(t) => OutItem { kind: OutKind::Message, label: String::new(), text: t, graphics: None, gid: 0 },
+                            Output::Result { line, text, graphics } => {
+                                OutItem { kind: OutKind::Result, label: format!("Out[{}]=", line), text, graphics, gid: 0 }
+                            }
                         };
                         self.cells[i].outputs.push(item);
                         self.dirty = true;
+                        self.assign_gids();
                     }
                 }
                 Response::Done(id, first, last) => {
@@ -225,6 +245,7 @@ impl App {
                 self.cells = cells;
                 self.path = Some(p);
                 self.dirty = false;
+                self.assign_gids();
             }
             Err(e) => self.error = Some(format!("Could not open {}:\n{}", p.display(), e)),
         }
@@ -549,7 +570,19 @@ impl App {
             });
         });
 
+        let gfx = &mut self.gfx;
         for o in &self.cells[idx].outputs {
+            if let Some(scene) = &o.graphics {
+                ui.horizontal_top(|ui| {
+                    ui.allocate_ui_with_layout(egui::vec2(LABEL_W, CODE_SIZE + 6.0), Layout::right_to_left(Align::Min), |ui| {
+                        ui.add_space(4.0);
+                        ui.add(egui::Label::new(RichText::new(&o.label).size(12.5).color(label_col).monospace()).selectable(false));
+                    });
+                    ui.add_space(4.0);
+                    gfx.show(ui, o.gid, scene);
+                });
+                continue;
+            }
             ui.horizontal_top(|ui| {
                 ui.allocate_ui_with_layout(egui::vec2(LABEL_W, CODE_SIZE + 6.0), Layout::right_to_left(Align::Min), |ui| {
                     ui.add_space(4.0);
@@ -677,6 +710,14 @@ impl eframe::App for App {
             }
         }
 
+        if let Some(e) = self.gfx.error.take() {
+            self.error = Some(e);
+        }
+        if ui.ctx().cumulative_frame_nr() % 120 == 0 {
+            let live: std::collections::HashSet<u64> = self.cells.iter().flat_map(|c| c.outputs.iter().map(|o| o.gid)).collect();
+            self.gfx.retain(&live);
+        }
+
         if let Some(msg) = self.error.clone() {
             if Self::dialog(&ctx, "error", "Lemma", &msg, &["OK"]).is_some() {
                 self.error = None;
@@ -685,7 +726,7 @@ impl eframe::App for App {
 
         if self.about {
             let body = "A symbolic mathematics system with a Wolfram-style language.\n\
-                        Round one: kernel, pattern matching, exact arithmetic, notebook.\n\n\
+                        Algebra, calculus, equation solving, and graphics.\n\n\
                         Shift+Enter evaluates, Alt+. aborts, Alt+Enter adds a cell.";
             if Self::dialog(&ctx, "about", &format!("Lemma {}", env!("CARGO_PKG_VERSION")), body, &["OK"]).is_some() {
                 self.about = false;

@@ -15,7 +15,7 @@ pub enum F1 {
     ArcSin, ArcCos, ArcTan,
     Sinh, Cosh, Tanh, Coth, Sech, Csch,
     ArcSinh, ArcCosh, ArcTanh,
-    Exp, Log, Abs, Sign, Floor, Ceiling, Round, IntegerPart, FractionalPart, Sqrt,
+    Exp, Log, Abs, Sign, Floor, Ceiling, Round, IntegerPart, FractionalPart, Sqrt, Gamma, Factorial,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -80,6 +80,8 @@ fn f1(name: &str) -> Option<F1> {
         "IntegerPart" => IntegerPart,
         "FractionalPart" => FractionalPart,
         "Sqrt" => Sqrt,
+        "Gamma" => Gamma,
+        "Factorial" => Factorial,
         _ => return None,
     })
 }
@@ -241,6 +243,14 @@ impl C {
                     IntegerPart => x.trunc(),
                     FractionalPart => x.fract(),
                     Sqrt => x.sqrt(),
+                    Gamma | Factorial => {
+                        let z = if matches!(f, Factorial) { x + 1.0 } else { x };
+                        if z <= 0.0 && z.fract() == 0.0 {
+                            f64::NAN
+                        } else {
+                            crate::builtins::numtheory::gamma(z)
+                        }
+                    }
                 }
             }
             C::Log2(b, x) => {
