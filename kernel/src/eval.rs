@@ -142,6 +142,8 @@ impl Kernel {
         for name in builtins::NAMES {
             k.defs.entry(crate::expr::intern(name)).or_default().attrs |= attr::PROTECTED;
         }
+        let i = crate::num::complex(Expr::int(0), Expr::int(1));
+        k.defs.entry(crate::expr::intern("I")).or_default().own = Some((i, false));
         k
     }
 

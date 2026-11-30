@@ -44,7 +44,42 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
         "Log" => log(k, e),
         "Sin" | "Cos" | "Tan" | "Cot" | "Sec" | "Csc" => trig(k, name, e),
         "ArcSin" | "ArcCos" | "ArcTan" | "Sinh" | "Cosh" | "Tanh" | "Coth" | "Sech" | "Csch" => inverse_trig(k, name, e),
-        "Abs" => unary_num(k, e, |x| Some(num::abs(x))),
+        "Abs" => {
+            if let Some(Expr::Complex(cc)) = a.first() {
+                if a.len() == 1 {
+                    let (re, im) = (cc.0.clone(), cc.1.clone());
+                    if let (Expr::Real(x), Expr::Real(y)) = (&re, &im) {
+                        return Some(Ok(Some(Expr::Real(x.hypot(*y)))));
+                    }
+                    return Some(Ok(Some(c("Sqrt", vec![num::add(&num::mul(&re, &re), &num::mul(&im, &im))]))));
+                }
+            }
+            unary_num(k, e, |x| Some(num::abs(x)))
+        }
+        "Re" | "Im" | "Conjugate" => {
+            if !argc(k, e, 1) {
+                return Some(Ok(None));
+            }
+            if !a[0].is_numeric_atom() {
+                return Some(Ok(None));
+            }
+            let (re, im) = num::parts(&a[0]);
+            Ok(Some(match name {
+                "Re" => re,
+                "Im" => im,
+                _ => num::complex(re, num::neg(&im)),
+            }))
+        }
+        "Arg" => {
+            if !argc(k, e, 1) || !a[0].is_numeric_atom() {
+                return Some(Ok(None));
+            }
+            let (re, im) = num::parts(&a[0]);
+            if num::is_zero(&im) {
+                return Some(Ok(Some(if num::is_neg(&re) { Expr::sym("Pi") } else { Expr::int(0) })));
+            }
+            Ok(Some(c("ArcTan", vec![re, im])))
+        }
         "Sign" => unary_num(k, e, |x| Some(Expr::int(num::sign(x) as i64))),
         "Floor" => rounding(k, e, num::floor),
         "Ceiling" => rounding(k, e, num::ceil),
@@ -103,7 +138,7 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
 // ---------------------------------------------------------------------------
 
 fn split_coeff(a: &Expr) -> (Expr, Expr) {
-    if a.has_head("Times") && a.args().len() >= 2 && a.args()[0].is_number() {
+    if a.has_head("Times") && a.args().len() >= 2 && a.args()[0].is_numeric_atom() {
         let rest = &a.args()[1..];
         let r = if rest.len() == 1 { rest[0].clone() } else { c("Times", rest.to_vec()) };
         (a.args()[0].clone(), r)
@@ -145,7 +180,7 @@ pub fn plus(args: &[Expr]) -> Option<Expr> {
     let mut terms: Vec<(Expr, Expr)> = Vec::new();
     let mut index: HashMap<Expr, usize> = HashMap::new();
     for a in args {
-        if a.is_number() {
+        if a.is_numeric_atom() {
             numsum = Some(match numsum {
                 None => a.clone(),
                 Some(s) => num::add(&s, a),
@@ -259,7 +294,7 @@ pub fn times(k: &mut Kernel, args: &[Expr]) -> Option<Expr> {
     let mut groups: Vec<(Expr, Expr)> = Vec::new();
     let mut index: HashMap<Expr, usize> = HashMap::new();
     for a in args {
-        if a.is_number() {
+        if a.is_numeric_atom() {
             if num::is_exact_zero(a) {
                 zero = true;
             }
@@ -344,7 +379,7 @@ pub fn times(k: &mut Kernel, args: &[Expr]) -> Option<Expr> {
 }
 
 fn push_factor(prod: &mut Expr, factors: &mut Vec<Expr>, p: Expr) {
-    if p.is_number() {
+    if p.is_numeric_atom() {
         *prod = num::mul(prod, &p);
     } else if p.has_head("Times") {
         for f in p.args() {
@@ -418,6 +453,34 @@ pub fn power(k: &mut Kernel, b: &Expr, x: &Expr) -> Option<Expr> {
     }
     if b.is_number() && x.is_number() {
         return numeric_power(k, b, x);
+    }
+    if b.is_numeric_atom() && x.is_numeric_atom() {
+        return complex_power(b, x);
+    }
+    if b.is_sym("E") {
+        // E^(q I Pi) is exact for the angles Sin and Cos know
+        if x.has_head("Times") && x.args().len() == 2 && x.args()[1].is_sym("Pi") {
+            if let Expr::Complex(cq) = &x.args()[0] {
+                if num::is_exact_zero(&cq.0) && num::is_exact(&cq.1) {
+                    let ang = c("Times", vec![cq.1.clone(), Expr::sym("Pi")]);
+                    let cs = c("Cos", vec![ang.clone()]);
+                    let sn = c("Sin", vec![ang]);
+                    if let (Ok(cv), Ok(sv)) = (k.eval(&cs), k.eval(&sn)) {
+                        if !cv.has_head("Cos") && !sv.has_head("Sin") {
+                            return Some(c("Plus", vec![cv, c("Times", vec![Expr::sym("I"), sv])]));
+                        }
+                    }
+                }
+            }
+        }
+        if let Expr::Complex(_) = x {
+            if let Some((xr, xi)) = num::to_c64(x) {
+                if matches!(x, Expr::Complex(cc) if matches!(cc.0, Expr::Real(_))) {
+                    let m = xr.exp();
+                    return Some(num::complex(Expr::Real(m * xi.cos()), Expr::Real(m * xi.sin())));
+                }
+            }
+        }
     }
     if b.is_sym("I") {
         if let Some(n) = x.as_i64() {
@@ -503,6 +566,9 @@ fn numeric_power(k: &mut Kernel, b: &Expr, x: &Expr) -> Option<Expr> {
         if bf == 0.0 && xf < 0.0 {
             k.message("Power", "infy", "Infinite expression 1/0 encountered.");
             return Some(Expr::sym("ComplexInfinity"));
+        }
+        if bf < 0.0 && xf.fract() != 0.0 && (matches!(b, Expr::Real(_)) || matches!(x, Expr::Real(_))) {
+            return complex_power(&Expr::Real(bf), &Expr::Real(xf));
         }
         if bf < 0.0 && xf.fract() != 0.0 {
             if xf.fract().abs() == 0.5 {
@@ -856,6 +922,22 @@ fn log(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
         return Ok(Some(c("Times", vec![c("Log", vec![z.clone()]), c("Power", vec![c("Log", vec![b.clone()]), Expr::int(-1)])])));
     }
     let x = &a[0];
+    if let Some(z) = machine_complex(x) {
+        return Ok(Some(z.ln().expr()));
+    }
+    if let Expr::Complex(cc) = x {
+        // exact: Log[I] = I Pi/2, Log[-I] = -I Pi/2
+        if num::is_exact_zero(&cc.0) && (num::is_exact_one(&cc.1) || num::is_exact_one(&num::neg(&cc.1))) {
+            let s = if num::is_exact_one(&cc.1) { 1 } else { -1 };
+            return Ok(Some(c("Times", vec![num::rat(ib(s), ib(2)), Expr::sym("I"), Expr::sym("Pi")])));
+        }
+    }
+    if let Expr::Int(n) = x {
+        // Log[-n] = Log[n] + I Pi
+        if num::is_neg(x) {
+            return Ok(Some(c("Plus", vec![c("Log", vec![Expr::Int(-n)]), c("Times", vec![Expr::sym("I"), Expr::sym("Pi")])])));
+        }
+    }
     match x {
         Expr::Real(f) => {
             if *f > 0.0 {
@@ -940,6 +1022,17 @@ fn trig(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
         return Ok(None);
     }
     let x = &e.args()[0];
+    if let Some(z) = machine_complex(x) {
+        let v = match name {
+            "Sin" => z.sin(),
+            "Cos" => z.cos(),
+            "Tan" => z.sin().div(z.cos()),
+            "Cot" => z.cos().div(z.sin()),
+            "Sec" => Cx::new(1.0, 0.0).div(z.cos()),
+            _ => Cx::new(1.0, 0.0).div(z.sin()),
+        };
+        return Ok(Some(v.expr()));
+    }
     if let Expr::Real(f) = x {
         let v = match name {
             "Sin" => f.sin(),
@@ -987,12 +1080,45 @@ fn inverse_trig(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
                 return Ok(Some(Expr::Real(y.atan2(x))));
             }
         }
+        // exact: ArcTan[x, y] is the angle of the point (x, y)
+        let (x, y) = (&a[0], &a[1]);
+        if let (Some(xv), Some(yv)) = (nvalue(k, x)?, nvalue(k, y)?) {
+            let pi = Expr::sym("Pi");
+            if xv == 0.0 {
+                if yv == 0.0 {
+                    return Ok(None);
+                }
+                let s = if yv > 0.0 { 1 } else { -1 };
+                return Ok(Some(c("Times", vec![num::rat(ib(s), ib(2)), pi])));
+            }
+            let base = c("ArcTan", vec![c("Times", vec![y.clone(), c("Power", vec![x.clone(), Expr::int(-1)])])]);
+            if xv > 0.0 {
+                return Ok(Some(base));
+            }
+            let shift = if yv >= 0.0 { pi } else { c("Times", vec![Expr::int(-1), pi]) };
+            return Ok(Some(c("Plus", vec![base, shift])));
+        }
         return Ok(None);
     }
     if !argc(k, e, 1) {
         return Ok(None);
     }
     let x = &a[0];
+    if let Some(z) = machine_complex(x) {
+        let one = Cx::new(1.0, 0.0);
+        let v = match name {
+            "Sinh" => Some(z.sinh()),
+            "Cosh" => Some(z.cosh()),
+            "Tanh" => Some(z.sinh().div(z.cosh())),
+            "Coth" => Some(z.cosh().div(z.sinh())),
+            "Sech" => Some(one.div(z.cosh())),
+            "Csch" => Some(one.div(z.sinh())),
+            _ => None,
+        };
+        if let Some(v) = v {
+            return Ok(Some(v.expr()));
+        }
+    }
     if let Expr::Real(f) = x {
         let v = match name {
             "ArcSin" => f.asin(),
@@ -1018,6 +1144,22 @@ fn inverse_trig(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
             _ => Some(Expr::int(0)),
         });
     }
+    if name == "ArcTan" {
+        // ArcTan[Sqrt[3]] = Pi/3, ArcTan[1/Sqrt[3]] = Pi/6
+        let sq3 = c("Power", vec![Expr::int(3), half()]);
+        let isq3 = c("Power", vec![Expr::int(3), num::rat(ib(-1), ib(2))]);
+        if *x == sq3 {
+            return Ok(Some(c("Times", vec![num::rat(ib(1), ib(3)), Expr::sym("Pi")])));
+        }
+        if *x == isq3 {
+            return Ok(Some(c("Times", vec![num::rat(ib(1), ib(6)), Expr::sym("Pi")])));
+        }
+    }
+    if matches!(name, "ArcSin" | "ArcTan" | "Sinh" | "Tanh") && is_negated(x) {
+        // odd functions
+        let nx = k.eval(&c("Times", vec![Expr::int(-1), x.clone()]))?;
+        return Ok(Some(c("Times", vec![Expr::int(-1), c(name, vec![nx])])));
+    }
     if num::is_exact_one(x) {
         let v = match name {
             "ArcSin" => Some(c("Times", vec![half(), Expr::sym("Pi")])),
@@ -1036,7 +1178,7 @@ fn inverse_trig(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
 
 pub fn numeric_q(k: &Kernel, e: &Expr) -> bool {
     match e {
-        Expr::Int(_) | Expr::Rat(_) | Expr::Real(_) => true,
+        Expr::Int(_) | Expr::Rat(_) | Expr::Real(_) | Expr::Complex(_) => true,
         Expr::Sym(_) => constant_value(e).is_some(),
         Expr::Fn(n) => match n.head.sym_name() {
             Some("Root") => n.args.len() == 2 && n.args[0].has_head("Function") && n.args[1].as_i64().is_some(),
@@ -1050,6 +1192,7 @@ pub fn numeric_q(k: &Kernel, e: &Expr) -> bool {
 fn numericize(e: &Expr) -> Expr {
     match e {
         Expr::Int(_) | Expr::Rat(_) => Expr::Real(num::num_f64(e).unwrap()),
+        Expr::Complex(cc) => num::complex(numericize(&cc.0), numericize(&cc.1)),
         Expr::Sym(_) => match constant_value(e) {
             Some(v) => Expr::Real(v),
             None => e.clone(),
@@ -1126,6 +1269,13 @@ fn close(a: f64, b: f64) -> bool {
 fn equal_pair(k: &mut Kernel, a: &Expr, b: &Expr) -> R<Option<bool>> {
     if a == b {
         return Ok(Some(true));
+    }
+    if a.is_numeric_atom() && b.is_numeric_atom() && (num::is_complex(a) || num::is_complex(b)) {
+        let (ar, ai) = num::parts(a);
+        let (br, bi) = num::parts(b);
+        let re = equal_pair(k, &ar, &br)?;
+        let im = equal_pair(k, &ai, &bi)?;
+        return Ok(Some(re == Some(true) && im == Some(true)));
     }
     if a.is_number() && b.is_number() {
         if num::is_exact(a) && num::is_exact(b) {
@@ -1221,4 +1371,96 @@ fn inequality(k: &mut Kernel, name: &str, a: &[Expr]) -> R<Option<Expr>> {
         }
     }
     Ok(Some(Expr::tru()))
+}
+
+/// Complex powers: exact for integer exponents, machine numbers otherwise.
+fn complex_power(b: &Expr, x: &Expr) -> Option<Expr> {
+    if let Expr::Int(n) = x {
+        let mut e = num::ib_to_i64(n)?;
+        if e.unsigned_abs() > 100_000 {
+            return None;
+        }
+        let neg = e < 0;
+        e = e.abs();
+        let mut base = b.clone();
+        let mut r = Expr::int(1);
+        while e > 0 {
+            if e & 1 == 1 {
+                r = num::mul(&r, &base);
+            }
+            base = num::mul(&base, &base);
+            e >>= 1;
+        }
+        return Some(if neg { num::div(&Expr::int(1), &r) } else { r });
+    }
+    let machine = |e: &Expr| matches!(e, Expr::Real(_)) || matches!(e, Expr::Complex(cc) if matches!(cc.0, Expr::Real(_)));
+    if !machine(b) && !machine(x) {
+        return None;
+    }
+    let (br, bi) = num::to_c64(b)?;
+    let (xr, xi) = num::to_c64(x)?;
+    if br == 0.0 && bi == 0.0 {
+        return Some(Expr::Real(0.0));
+    }
+    // b^x = exp(x log b)
+    let lr = br.hypot(bi).ln();
+    let li = bi.atan2(br);
+    let er = xr * lr - xi * li;
+    let ei = xr * li + xi * lr;
+    let m = er.exp();
+    let (mut zr, mut zi) = (m * ei.cos(), m * ei.sin());
+    // rounding noise: Sqrt[-2.] is 0. + 1.41421 I
+    if zr.abs() < 1e-15 * zi.abs() {
+        zr = 0.0;
+    }
+    if zi.abs() < 1e-15 * zr.abs() {
+        zi = 0.0;
+    }
+    Some(num::complex(Expr::Real(zr), Expr::Real(zi)))
+}
+
+/// Minimal complex arithmetic for machine-precision function values.
+#[derive(Clone, Copy)]
+struct Cx {
+    re: f64,
+    im: f64,
+}
+
+impl Cx {
+    fn new(re: f64, im: f64) -> Cx {
+        Cx { re, im }
+    }
+    fn div(self, o: Cx) -> Cx {
+        let d = o.re * o.re + o.im * o.im;
+        Cx::new((self.re * o.re + self.im * o.im) / d, (self.im * o.re - self.re * o.im) / d)
+    }
+    fn sin(self) -> Cx {
+        Cx::new(self.re.sin() * self.im.cosh(), self.re.cos() * self.im.sinh())
+    }
+    fn cos(self) -> Cx {
+        Cx::new(self.re.cos() * self.im.cosh(), -self.re.sin() * self.im.sinh())
+    }
+    fn sinh(self) -> Cx {
+        Cx::new(self.re.sinh() * self.im.cos(), self.re.cosh() * self.im.sin())
+    }
+    fn cosh(self) -> Cx {
+        Cx::new(self.re.cosh() * self.im.cos(), self.re.sinh() * self.im.sin())
+    }
+    fn ln(self) -> Cx {
+        Cx::new(self.re.hypot(self.im).ln(), self.im.atan2(self.re))
+    }
+    fn expr(self) -> Expr {
+        num::complex(Expr::Real(self.re), Expr::Real(self.im))
+    }
+}
+
+/// A complex number with machine-precision parts.
+fn machine_complex(e: &Expr) -> Option<Cx> {
+    match e {
+        Expr::Complex(cc) if matches!(cc.0, Expr::Real(_)) => {
+            let (re, im) = num::to_c64(e)?;
+            Some(Cx::new(re, im))
+        }
+        _ => None,
+    }
 }

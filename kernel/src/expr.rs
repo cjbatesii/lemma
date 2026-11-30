@@ -30,6 +30,8 @@ pub enum Expr {
     Int(IBig),
     Rat(RBig),
     Real(f64),
+    /// a + b I with real number parts (both exact, or both machine), b nonzero
+    Complex(Rc<(Expr, Expr)>),
     Str(Rc<str>),
     Sym(Rc<str>),
     Fn(Rc<Normal>),
@@ -107,6 +109,7 @@ impl Expr {
             Expr::Int(_) => Expr::sym("Integer"),
             Expr::Rat(_) => Expr::sym("Rational"),
             Expr::Real(_) => Expr::sym("Real"),
+            Expr::Complex(_) => Expr::sym("Complex"),
             Expr::Str(_) => Expr::sym("String"),
             Expr::Sym(_) => Expr::sym("Symbol"),
             Expr::Fn(n) => n.head.clone(),
@@ -115,6 +118,11 @@ impl Expr {
     pub fn is_atom(&self) -> bool {
         !matches!(self, Expr::Fn(_))
     }
+    /// Real or complex number.
+    pub fn is_numeric_atom(&self) -> bool {
+        self.is_number() || matches!(self, Expr::Complex(_))
+    }
+    /// Real number (integer, rational or machine real).
     pub fn is_number(&self) -> bool {
         matches!(self, Expr::Int(_) | Expr::Rat(_) | Expr::Real(_))
     }
@@ -171,6 +179,7 @@ impl PartialEq for Expr {
             (Expr::Int(a), Expr::Int(b)) => a == b,
             (Expr::Rat(a), Expr::Rat(b)) => a == b,
             (Expr::Real(a), Expr::Real(b)) => a == b || (a.is_nan() && b.is_nan()),
+            (Expr::Complex(a), Expr::Complex(b)) => a.0 == b.0 && a.1 == b.1,
             (Expr::Str(a), Expr::Str(b)) => a == b,
             (Expr::Sym(a), Expr::Sym(b)) => Rc::ptr_eq(a, b) || a == b,
             (Expr::Fn(a), Expr::Fn(b)) => {
@@ -201,6 +210,11 @@ impl Hash for Expr {
             Expr::Str(s) => {
                 3u8.hash(h);
                 s.hash(h)
+            }
+            Expr::Complex(c) => {
+                6u8.hash(h);
+                c.0.hash(h);
+                c.1.hash(h)
             }
             Expr::Sym(s) => {
                 4u8.hash(h);
@@ -248,13 +262,19 @@ pub fn name_order(a: &str, b: &str) -> Ordering {
 
 fn class(e: &Expr) -> u8 {
     match e {
-        Expr::Int(_) | Expr::Rat(_) | Expr::Real(_) => 0,
+        Expr::Int(_) | Expr::Rat(_) | Expr::Real(_) | Expr::Complex(_) => 0,
         Expr::Str(_) => 1,
         _ => 2,
     }
 }
 
 fn number_order(a: &Expr, b: &Expr) -> Ordering {
+    if matches!(a, Expr::Complex(_)) || matches!(b, Expr::Complex(_)) {
+        let (ar, ai) = num::parts(a);
+        let (br, bi) = num::parts(b);
+        let c = number_order(&ar, &br);
+        return if c != Ordering::Equal { c } else { number_order(&ai, &bi) };
+    }
     match num::cmp(a, b) {
         Some(Ordering::Equal) | None => {
             let r = |e: &Expr| match e {
@@ -274,7 +294,7 @@ fn monomial(e: &Expr) -> (Option<&Expr>, Vec<(&Expr, Option<&Expr>)>) {
     let mut fs = Vec::new();
     let factors: &[Expr] = if e.has_head("Times") { e.args() } else { std::slice::from_ref(e) };
     for f in factors {
-        if f.is_number() && coef.is_none() && fs.is_empty() {
+        if f.is_numeric_atom() && coef.is_none() && fs.is_empty() {
             coef = Some(f);
             continue;
         }
@@ -338,7 +358,7 @@ fn base_order(a: &Expr, b: &Expr) -> Ordering {
         }
         _ => {
             let r = |e: &Expr| match e {
-                Expr::Int(_) | Expr::Rat(_) | Expr::Real(_) => 0,
+                Expr::Int(_) | Expr::Rat(_) | Expr::Real(_) | Expr::Complex(_) => 0,
                 Expr::Str(_) => 1,
                 Expr::Sym(_) => 2,
                 Expr::Fn(_) => 3,
@@ -346,7 +366,7 @@ fn base_order(a: &Expr, b: &Expr) -> Ordering {
             let c = r(a).cmp(&r(b));
             if c != Ordering::Equal {
                 c
-            } else if a.is_number() {
+            } else if a.is_numeric_atom() {
                 number_order(a, b)
             } else if let (Expr::Str(x), Expr::Str(y)) = (a, b) {
                 name_order(x, y)
@@ -361,7 +381,7 @@ fn exp_order(a: Option<&Expr>, b: Option<&Expr>) -> Ordering {
     let one = Expr::int(1);
     let a = a.unwrap_or(&one);
     let b = b.unwrap_or(&one);
-    if a.is_number() && b.is_number() {
+    if a.is_numeric_atom() && b.is_numeric_atom() {
         number_order(a, b)
     } else {
         order(a, b)

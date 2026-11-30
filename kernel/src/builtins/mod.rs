@@ -93,6 +93,10 @@ pub const ATTRIBUTES: &[(&str, u32)] = &[
     ("Sech", LISTABLE | NUMERIC_FUNCTION),
     ("Csch", LISTABLE | NUMERIC_FUNCTION),
     ("Abs", LISTABLE | NUMERIC_FUNCTION),
+    ("Re", LISTABLE | NUMERIC_FUNCTION),
+    ("Im", LISTABLE | NUMERIC_FUNCTION),
+    ("Arg", LISTABLE | NUMERIC_FUNCTION),
+    ("Conjugate", LISTABLE | NUMERIC_FUNCTION),
     ("Sign", LISTABLE | NUMERIC_FUNCTION),
     ("Floor", LISTABLE | NUMERIC_FUNCTION),
     ("Ceiling", LISTABLE | NUMERIC_FUNCTION),
@@ -210,4 +214,6 @@ pub const NAMES: &[&str] = &[
     "ExpandAll", "Exponent", "Factor", "FactorList", "FindRoot", "NSolve", "PolynomialGCD", "PolynomialLCM",
     "PolynomialQ", "PolynomialQuotient", "PolynomialRemainder", "Root", "Sech", "Simplify", "Solve", "Together",
     "Variables",
+    // round three
+    "Arg", "Complex", "Conjugate", "Im", "Re",
 ];

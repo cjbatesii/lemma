@@ -200,7 +200,7 @@ fn express(den: &[(Poly, u32)], basis: &[Poly]) -> (Expr, Vec<u32>) {
 /// Rational function of an expression in the given variables (rational mode).
 pub fn to_ratfun(e: &Expr, vars: &[Expr]) -> Result<RatFun, DivZero> {
     let n = vars.len();
-    if e.is_number() {
+    if e.is_numeric_atom() {
         return Ok(RatFun::poly(Poly::constant(n, e.clone())));
     }
     if let Some(i) = vars.iter().position(|v| v == e) {

@@ -78,7 +78,79 @@ pub fn is_exact(e: &Expr) -> bool {
     matches!(e, Expr::Int(_) | Expr::Rat(_))
 }
 
+// ---------------------------------------------------------------------------
+// Complex numbers
+// ---------------------------------------------------------------------------
+
+/// Real and imaginary parts of a number.
+pub fn parts(e: &Expr) -> (Expr, Expr) {
+    match e {
+        Expr::Complex(c) => (c.0.clone(), c.1.clone()),
+        Expr::Real(_) => (e.clone(), Expr::int(0)),
+        _ => (e.clone(), Expr::int(0)),
+    }
+}
+
+/// re + im I, normalised: a zero imaginary part gives a real; a machine
+/// part makes both parts machine numbers.
+pub fn complex(re: Expr, im: Expr) -> Expr {
+    if is_exact_zero(&im) {
+        return re;
+    }
+    if let Expr::Real(f) = im {
+        if f == 0.0 {
+            return match re {
+                Expr::Real(_) => re,
+                _ => Expr::Real(num_f64(&re).unwrap_or(0.0)),
+            };
+        }
+    }
+    let machine = matches!(re, Expr::Real(_)) || matches!(im, Expr::Real(_));
+    if machine {
+        let r = Expr::Real(num_f64(&re).unwrap_or(0.0));
+        let i = Expr::Real(num_f64(&im).unwrap_or(0.0));
+        return Expr::Complex(std::rc::Rc::new((r, i)));
+    }
+    Expr::Complex(std::rc::Rc::new((re, im)))
+}
+
+pub fn is_complex(e: &Expr) -> bool {
+    matches!(e, Expr::Complex(_))
+}
+
+/// Machine value of a real or complex number.
+pub fn to_c64(e: &Expr) -> Option<(f64, f64)> {
+    match e {
+        Expr::Complex(c) => Some((num_f64(&c.0)?, num_f64(&c.1)?)),
+        _ => Some((num_f64(e)?, 0.0)),
+    }
+}
+
+fn cadd(a: &Expr, b: &Expr) -> Expr {
+    let (ar, ai) = parts(a);
+    let (br, bi) = parts(b);
+    complex(add(&ar, &br), add(&ai, &bi))
+}
+
+fn cmul(a: &Expr, b: &Expr) -> Expr {
+    let (ar, ai) = parts(a);
+    let (br, bi) = parts(b);
+    complex(sub(&mul(&ar, &br), &mul(&ai, &bi)), add(&mul(&ar, &bi), &mul(&ai, &br)))
+}
+
+fn cdiv(a: &Expr, b: &Expr) -> Expr {
+    let (br, bi) = parts(b);
+    let den = add(&mul(&br, &br), &mul(&bi, &bi));
+    let conj = complex(br, neg(&bi));
+    let n = cmul(a, &conj);
+    let (nr, ni) = parts(&n);
+    complex(div(&nr, &den), div(&ni, &den))
+}
+
 pub fn add(a: &Expr, b: &Expr) -> Expr {
+    if is_complex(a) || is_complex(b) {
+        return cadd(a, b);
+    }
     match (a, b) {
         (Expr::Int(x), Expr::Int(y)) => Expr::Int(x + y),
         (Expr::Real(_), _) | (_, Expr::Real(_)) => Expr::Real(num_f64(a).unwrap() + num_f64(b).unwrap()),
@@ -87,6 +159,9 @@ pub fn add(a: &Expr, b: &Expr) -> Expr {
 }
 
 pub fn mul(a: &Expr, b: &Expr) -> Expr {
+    if is_complex(a) || is_complex(b) {
+        return cmul(a, b);
+    }
     match (a, b) {
         (Expr::Int(x), Expr::Int(y)) => Expr::Int(x * y),
         (Expr::Real(_), _) | (_, Expr::Real(_)) => Expr::Real(num_f64(a).unwrap() * num_f64(b).unwrap()),
@@ -99,6 +174,7 @@ pub fn neg(a: &Expr) -> Expr {
         Expr::Int(x) => Expr::Int(-x),
         Expr::Rat(r) => Expr::Rat(-r),
         Expr::Real(f) => Expr::Real(-f),
+        Expr::Complex(c) => complex(neg(&c.0), neg(&c.1)),
         _ => a.clone(),
     }
 }
@@ -109,6 +185,9 @@ pub fn sub(a: &Expr, b: &Expr) -> Expr {
 
 /// Exact or real division; caller must rule out division by exact zero.
 pub fn div(a: &Expr, b: &Expr) -> Expr {
+    if is_complex(a) || is_complex(b) {
+        return cdiv(a, b);
+    }
     match (a, b) {
         (Expr::Real(_), _) | (_, Expr::Real(_)) => Expr::Real(num_f64(a).unwrap() / num_f64(b).unwrap()),
         _ => mk_rat(to_rat(a).unwrap() / to_rat(b).unwrap()),

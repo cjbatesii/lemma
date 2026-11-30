@@ -37,6 +37,7 @@ pub fn full_form(e: &Expr) -> String {
         Expr::Int(i) => i.to_string(),
         Expr::Rat(r) => format!("Rational[{}, {}]", r.numerator(), r.denominator()),
         Expr::Real(f) => num::format_real_full(*f),
+        Expr::Complex(c) => format!("Complex[{}, {}]", full_form(&c.0), full_form(&c.1)),
         Expr::Str(s) => quote(s),
         Expr::Sym(s) => s.to_string(),
         Expr::Fn(n) => {
@@ -97,7 +98,27 @@ fn atom(e: &Expr, st: Style) -> String {
             }
         }
         Expr::Sym(s) => s.to_string(),
-        Expr::Fn(_) => unreachable!(),
+        Expr::Complex(_) | Expr::Fn(_) => unreachable!(),
+    }
+}
+
+/// A complex number, or a product led by a purely imaginary coefficient.
+fn has_complex_coef(t: &Expr) -> bool {
+    match t {
+        Expr::Complex(_) => true,
+        _ => t.has_head("Times") && matches!(&t.args()[0], Expr::Complex(cc) if num::is_zero(&cc.0)),
+    }
+}
+
+/// A complex number written as re + im I for display.
+fn complex_display(e: &Expr) -> Expr {
+    let (re, im) = num::parts(e);
+    let i = Expr::sym("I");
+    let imt = if num::is_exact_one(&im) { i } else { Expr::call("Times", vec![im, i]) };
+    if num::is_zero(&re) && num::is_exact(&re) {
+        imt
+    } else {
+        Expr::call("Plus", vec![re, imt])
     }
 }
 
@@ -140,6 +161,7 @@ fn binop(n: &[Expr], op: &str, p: u16, ctx: u16, st: Style) -> String {
 fn fmt(e: &Expr, ctx: u16, st: Style) -> String {
     let n = match e {
         Expr::Fn(n) => n,
+        Expr::Complex(_) => return fmt(&complex_display(e), ctx, st),
         _ => {
             let s = atom(e, st);
             return paren(s, num_prec(e), ctx);
@@ -157,6 +179,34 @@ fn fmt(e: &Expr, ctx: u16, st: Style) -> String {
         ("List", _) => {
             let s: Vec<String> = a.iter().map(|x| fmt(x, 0, st)).collect();
             format!("{{{}}}", s.join(", "))
+        }
+        ("Plus", l) if l >= 2 && a.iter().any(has_complex_coef) => {
+            // write complex parts out so signs come out right: -1/2 - (I Sqrt[3])/2
+            let mut v = Vec::new();
+            for t in a {
+                if let Expr::Complex(_) = t {
+                    let d = complex_display(t);
+                    if d.has_head("Plus") {
+                        v.extend(d.args().iter().cloned());
+                    } else {
+                        v.push(d);
+                    }
+                } else if t.has_head("Times") && has_complex_coef(t) {
+                    let (_, im) = num::parts(&t.args()[0]);
+                    let mut f = vec![im, Expr::sym("I")];
+                    f.extend(t.args()[1..].iter().cloned());
+                    v.push(Expr::call("Times", f));
+                } else {
+                    v.push(t.clone());
+                }
+            }
+            fmt(&Expr::call("Plus", v), ctx, st)
+        }
+        ("Times", l) if l >= 2 && matches!(&a[0], Expr::Complex(cc) if num::is_zero(&cc.0)) => {
+            let (_, im) = num::parts(&a[0]);
+            let mut v = vec![im, Expr::sym("I")];
+            v.extend(a[1..].iter().cloned());
+            fmt_times(&v, ctx, st)
         }
         ("Plus", l) if l >= 2 => {
             let mut s = fmt(&a[0], 311, st);

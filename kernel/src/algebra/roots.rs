@@ -129,10 +129,5 @@ pub fn to_expr(z: C) -> Expr {
     if z.im == 0.0 {
         return Expr::Real(z.re);
     }
-    let im = Expr::call("Times", vec![Expr::Real(z.im), Expr::sym("I")]);
-    if z.re == 0.0 {
-        im
-    } else {
-        Expr::call("Plus", vec![Expr::Real(z.re), im])
-    }
+    crate::num::complex(Expr::Real(z.re), Expr::Real(z.im))
 }

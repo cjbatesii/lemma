@@ -231,7 +231,8 @@ impl Poly {
             None => return Expr::int(1),
         };
         if !self.is_exact() {
-            return lc;
+            // no content is pulled out of machine or complex coefficients
+            return Expr::int(1);
         }
         let mut g = IBig::from(0);
         let mut l = IBig::from(1);
@@ -283,7 +284,7 @@ fn int_power(e: &Expr, allow_negative: bool) -> Option<(&Expr, i64)> {
 /// Collect the "variables" of an expression. In rational mode, negative
 /// integer powers are looked through (they become denominators).
 pub fn collect_vars(e: &Expr, rational: bool, out: &mut Vec<Expr>, seen: &mut HashSet<Expr>) {
-    if e.is_number() {
+    if e.is_numeric_atom() {
         return;
     }
     if e.has_head("Plus") || e.has_head("Times") {
@@ -314,7 +315,7 @@ pub fn vars_of(es: &[&Expr], rational: bool) -> Vec<Expr> {
 /// Polynomial in the given variables (non-negative powers only).
 pub fn to_poly(e: &Expr, vars: &[Expr]) -> Option<Poly> {
     let n = vars.len();
-    if e.is_number() {
+    if e.is_numeric_atom() {
         return Some(Poly::constant(n, e.clone()));
     }
     if let Some(i) = vars.iter().position(|v| v == e) {
