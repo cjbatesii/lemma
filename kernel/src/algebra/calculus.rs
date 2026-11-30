@@ -43,6 +43,12 @@ fn known(f: &str, u: &Expr) -> Option<Expr> {
         "Sech" => neg(times(vec![c("Sech", vec![u.clone()]), c("Tanh", vec![u])])),
         "Csch" => neg(times(vec![c("Coth", vec![u.clone()]), c("Csch", vec![u])])),
         "Exp" => c("Exp", vec![u]),
+        "ArcSinh" => pow(c("Plus", vec![Expr::int(1), pow(u, Expr::int(2))]), half),
+        "ArcCosh" => times(vec![
+            pow(c("Plus", vec![Expr::int(-1), u.clone()]), half.clone()),
+            pow(c("Plus", vec![Expr::int(1), u]), half),
+        ]),
+        "ArcTanh" => pow(one_minus_sq, Expr::int(-1)),
         _ => return None,
     })
 }

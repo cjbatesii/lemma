@@ -3,6 +3,7 @@
 pub mod apart;
 pub mod calculus;
 pub mod factor;
+pub mod integrate;
 pub mod limit;
 pub mod poly;
 pub mod ratfun;

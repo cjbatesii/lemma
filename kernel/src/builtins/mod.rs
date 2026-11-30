@@ -90,6 +90,9 @@ pub const ATTRIBUTES: &[(&str, u32)] = &[
     ("Cosh", LISTABLE | NUMERIC_FUNCTION),
     ("Tanh", LISTABLE | NUMERIC_FUNCTION),
     ("Coth", LISTABLE | NUMERIC_FUNCTION),
+    ("ArcSinh", LISTABLE | NUMERIC_FUNCTION),
+    ("ArcCosh", LISTABLE | NUMERIC_FUNCTION),
+    ("ArcTanh", LISTABLE | NUMERIC_FUNCTION),
     ("Sech", LISTABLE | NUMERIC_FUNCTION),
     ("Csch", LISTABLE | NUMERIC_FUNCTION),
     ("Abs", LISTABLE | NUMERIC_FUNCTION),
@@ -216,4 +219,5 @@ pub const NAMES: &[&str] = &[
     "Variables",
     // round three
     "Arg", "Complex", "Conjugate", "Im", "Re", "Normal", "O", "Series", "SeriesData", "Limit", "Direction",
+    "Integrate", "NIntegrate", "ArcSinh", "ArcCosh", "ArcTanh",
 ];

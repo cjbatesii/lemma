@@ -43,7 +43,7 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
         }
         "Log" => log(k, e),
         "Sin" | "Cos" | "Tan" | "Cot" | "Sec" | "Csc" => trig(k, name, e),
-        "ArcSin" | "ArcCos" | "ArcTan" | "Sinh" | "Cosh" | "Tanh" | "Coth" | "Sech" | "Csch" => inverse_trig(k, name, e),
+        "ArcSin" | "ArcCos" | "ArcTan" | "Sinh" | "Cosh" | "Tanh" | "Coth" | "Sech" | "Csch" | "ArcSinh" | "ArcCosh" | "ArcTanh" => inverse_trig(k, name, e),
         "Abs" => {
             if let Some(Expr::Complex(cc)) = a.first() {
                 if a.len() == 1 {
@@ -1127,6 +1127,9 @@ fn inverse_trig(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
             "Sinh" => f.sinh(),
             "Cosh" => f.cosh(),
             "Tanh" => f.tanh(),
+            "ArcSinh" => f.asinh(),
+            "ArcCosh" => f.acosh(),
+            "ArcTanh" => f.atanh(),
             "Coth" => 1.0 / f.tanh(),
             "Sech" => 1.0 / f.cosh(),
             _ => 1.0 / f.sinh(),
@@ -1141,6 +1144,7 @@ fn inverse_trig(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
             "ArcCos" => Some(c("Times", vec![half(), Expr::sym("Pi")])),
             "Cosh" | "Sech" => Some(Expr::int(1)),
             "Coth" | "Csch" => Some(Expr::sym("ComplexInfinity")),
+            "ArcCosh" => Some(c("Times", vec![half(), Expr::sym("I"), Expr::sym("Pi")])),
             _ => Some(Expr::int(0)),
         });
     }
@@ -1155,7 +1159,7 @@ fn inverse_trig(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
             return Ok(Some(c("Times", vec![num::rat(ib(1), ib(6)), Expr::sym("Pi")])));
         }
     }
-    if matches!(name, "ArcSin" | "ArcTan" | "Sinh" | "Tanh") && is_negated(x) {
+    if matches!(name, "ArcSin" | "ArcTan" | "Sinh" | "Tanh" | "ArcSinh" | "ArcTanh") && is_negated(x) {
         // odd functions
         let nx = k.eval(&c("Times", vec![Expr::int(-1), x.clone()]))?;
         return Ok(Some(c("Times", vec![Expr::int(-1), c(name, vec![nx])])));
@@ -1165,6 +1169,8 @@ fn inverse_trig(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
             "ArcSin" => Some(c("Times", vec![half(), Expr::sym("Pi")])),
             "ArcCos" => Some(Expr::int(0)),
             "ArcTan" => Some(c("Times", vec![num::rat(ib(1), ib(4)), Expr::sym("Pi")])),
+            "ArcCosh" => Some(Expr::int(0)),
+            "ArcTanh" => Some(Expr::sym("Infinity")),
             _ => None,
         };
         return Ok(v);

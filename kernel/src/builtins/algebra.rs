@@ -188,6 +188,8 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
         "Root" => none(),
         "Series" => crate::algebra::series::series_builtin(k, e),
         "Limit" => crate::algebra::limit::limit_builtin(k, e),
+        "Integrate" => crate::algebra::integrate::integrate_builtin(k, e),
+        "NIntegrate" => crate::algebra::integrate::nintegrate_builtin(k, e),
         "Normal" => {
             if !argc(k, e, 1) {
                 return Some(none());
