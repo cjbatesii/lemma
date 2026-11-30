@@ -80,7 +80,8 @@ pub struct Defs {
 pub enum Output {
     Print(String),
     Message(String),
-    Result { line: usize, text: String },
+    /// `graphics`: the picture, when the result is graphics
+    Result { line: usize, text: String, graphics: Option<Box<crate::graphics::Scene>> },
 }
 
 enum Step {
@@ -147,6 +148,11 @@ impl Kernel {
         }
         let i = crate::num::complex(Expr::int(0), Expr::int(1));
         k.defs.entry(crate::expr::intern("I")).or_default().own = Some((i, false));
+        for (name, _) in crate::graphics::color::NAMED {
+            if let Some(v) = crate::graphics::color::named_value(name) {
+                k.defs.entry(crate::expr::intern(name)).or_default().own = Some((v, false));
+            }
+        }
         k
     }
 
@@ -221,7 +227,15 @@ impl Kernel {
             }
             self.outs.insert(line, res.clone());
             let text = format::output(&res);
-            (self.sink)(Output::Result { line, text });
+            let graphics = if crate::graphics::build::is_graphics(&res) || res.is_list() || res.has_head("GraphicsRow") {
+                self.quiet += 1;
+                let g = crate::graphics::scene_of(self, &res);
+                self.quiet -= 1;
+                g.ok().flatten().map(Box::new)
+            } else {
+                None
+            };
+            (self.sink)(Output::Result { line, text, graphics });
             if res.is_sym("$Aborted") {
                 break;
             }

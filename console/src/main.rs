@@ -11,7 +11,7 @@ use std::io::{self, BufRead, Write};
 fn sink() -> Box<dyn FnMut(Output)> {
     Box::new(|o| match o {
         Output::Print(s) | Output::Message(s) => println!("{}", s),
-        Output::Result { line, text } => {
+        Output::Result { line, text, .. } => {
             let label = format!("Out[{}]= ", line);
             let pad = " ".repeat(label.len());
             for (i, l) in text.lines().enumerate() {

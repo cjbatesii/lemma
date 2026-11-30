@@ -36,6 +36,9 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
     if let Some(r) = crate::algebra::sum::call(k, name, e) {
         return r;
     }
+    if let Some(r) = crate::graphics::call(k, name, e) {
+        return r;
+    }
     Ok(None)
 }
 
@@ -186,6 +189,13 @@ pub const ATTRIBUTES: &[(&str, u32)] = &[
     ("Dot", FLAT | ONE_IDENTITY),
     ("StringJoin", FLAT | ONE_IDENTITY),
     ("Unevaluated", HOLD_ALL_COMPLETE),
+    ("Plot", HOLD_ALL),
+    ("ParametricPlot", HOLD_ALL),
+    ("PolarPlot", HOLD_ALL),
+    ("ContourPlot", HOLD_ALL),
+    ("DensityPlot", HOLD_ALL),
+    ("Plot3D", HOLD_ALL),
+    ("ParametricPlot3D", HOLD_ALL),
 ];
 
 /// Every built-in symbol, so they can be Protected and shown as known in the notebook.
@@ -226,4 +236,17 @@ pub const NAMES: &[&str] = &[
     // round three
     "Arg", "Complex", "Conjugate", "Im", "Re", "Normal", "O", "Series", "SeriesData", "Limit", "Direction",
     "Integrate", "NIntegrate", "ArcSinh", "ArcCosh", "ArcTanh", "Zeta", "BernoulliB", "HarmonicNumber",
+    // round four
+    "Graphics", "Graphics3D", "GraphicsComplex", "GraphicsRow", "Show", "Export", "Point", "Line", "Polygon",
+    "Rectangle", "Circle", "Disk", "Text", "Arrow", "Sphere", "Cuboid", "Cylinder", "RGBColor", "Hue", "GrayLevel",
+    "Opacity", "Thickness", "AbsoluteThickness", "Thick", "Thin", "Dashing", "AbsoluteDashing", "Dashed", "Dotted",
+    "DotDashed", "PointSize", "AbsolutePointSize", "EdgeForm", "FaceForm", "Directive", "Style", "Lighter", "Darker",
+    "Blend", "Red", "Green", "Blue", "Black", "White", "Gray", "LightGray", "DarkGray", "Cyan", "Magenta", "Yellow",
+    "Brown", "Orange", "Pink", "Purple", "LightBlue", "LightRed", "LightGreen", "LightYellow", "LightOrange",
+    "LightPurple", "Plot", "ParametricPlot", "PolarPlot", "ListPlot", "ListLinePlot", "ContourPlot", "DensityPlot",
+    "Plot3D", "ParametricPlot3D", "PlotRange", "PlotRangePadding", "AspectRatio", "Axes", "AxesLabel", "AxesOrigin",
+    "PlotLabel", "Frame", "FrameLabel", "GridLines", "ImageSize", "Background", "PlotStyle", "PlotPoints",
+    "MaxRecursion", "PlotLegends", "Filling", "FillingStyle", "Exclusions", "Joined", "Mesh", "MeshStyle",
+    "ColorFunction", "Contours", "ContourShading", "ContourStyle", "BoxRatios", "Boxed", "ViewPoint", "VertexColors",
+    "Automatic", "None", "Full", "Scaled", "Axis", "Bottom", "Top", "Tiny", "Small", "Medium", "Large",
 ];

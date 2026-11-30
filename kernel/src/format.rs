@@ -175,6 +175,9 @@ fn fmt(e: &Expr, ctx: u16, st: Style) -> String {
         }
     }
     let h = n.head.sym_name().unwrap_or("");
+    if !st.quotes && matches!(h, "Graphics" | "Graphics3D" | "GraphicsRow") {
+        return format!("-{}-", h);
+    }
     match (h, a.len()) {
         ("List", _) => {
             let s: Vec<String> = a.iter().map(|x| fmt(x, 0, st)).collect();
