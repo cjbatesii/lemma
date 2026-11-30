@@ -10,6 +10,8 @@ A symbolic mathematics system with a Wolfram-style language, written in Rust.
   NIntegrate and symbolic Sum.
 - **Round four:** graphics: Plot and its relatives, contour and density
   plots, 3D surfaces you can turn with the mouse, and SVG export.
+- **Round five:** linear algebra: Det, Inverse, LinearSolve, RowReduce,
+  NullSpace, exact and numerical eigensystems, decompositions, MatrixExp.
 
 ## Build and run
 
@@ -57,7 +59,7 @@ Run the test suite with `cargo test`.
 - Notebooks are saved as `.lnb` files (plain JSON: inputs, labels and outputs,
   graphics included). In `examples\`: `tour.lnb` is a short tour of the
   language, `algebra.lnb` of the round-two algebra, `calculus.lnb` of round
-  three and `plotting.lnb` of the graphics. Open them with File > Open, or give
+  three, `plotting.lnb` of the graphics and `linalg.lnb` of the linear algebra. Open them with File > Open, or give
   the full path: `lemma.exe E:\Programming\lemma\examples\plotting.lnb`.
 
 ## The language
@@ -220,12 +222,64 @@ Export["E:/Pictures/wave.svg", Plot[Sin[x], {x, 0, 10}]]
 - `Gamma` is new, and `Cases` and `Count` now take a level, as in
   `Cases[expr, _Line, Infinity]`.
 
+### Round five: linear algebra
+
+```
+m = {{1, 2}, {3, 4}};
+Det[m]                               (* -2 *)
+Inverse[m]                           (* {{-2, 1}, {3/2, -1/2}} *)
+LinearSolve[m, {5, 6}]               (* {-4, 9/2} *)
+Eigenvalues[m]                       (* {(5 + Sqrt[33])/2, -(-5 + Sqrt[33])/2} *)
+Eigenvectors[m]                      (* {{(-3 + Sqrt[33])/6, 1}, {-(3 + Sqrt[33])/6, 1}} *)
+CharacteristicPolynomial[m, x]       (* -2 - 5 x + x^2 *)
+Inverse[{{a, b}, {c, d}}]            (* {{d/(-b c + a d), -b/(-b c + a d)}, ...} *)
+NullSpace[{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}]    (* {{1, -2, 1}} *)
+MatrixExp[{{0, t}, {-t, 0}}]         (* {{Cos[t], Sin[t]}, {-Sin[t], Cos[t]}} *)
+Eigenvalues[N[HilbertMatrix[4]]]     (* {1.50021, 0.169141, 0.00673827, 0.0000967023} *)
+```
+
+- **Exact or numerical, by the entries.** Integer and fractional matrices are
+  computed exactly; matrices with symbols or radicals exactly too, keeping
+  entries as simplified rational expressions; matrices of machine numbers
+  (`1.5`, or `N[m]`) with numerical methods.
+- **Building matrices:** `IdentityMatrix`, `DiagonalMatrix`, `Diagonal`,
+  `HilbertMatrix`, `UnitVector`, `UpperTriangularize`, `LowerTriangularize`,
+  `ConjugateTranspose`, `KroneckerProduct`, `Cross`, `Dimensions`, `ArrayDepth`,
+  `Tr`; `Dot` takes any number of factors (`a . b . c`).
+- **Systems:** `Det`, `Inverse`, `LinearSolve` (also for singular and
+  rectangular systems that have solutions), `RowReduce`, `MatrixRank`,
+  `NullSpace`, `PseudoInverse`, `LeastSquares`, `MatrixPower` (negative powers
+  too).
+- **Eigensystems:** `Eigenvalues`, `Eigenvectors`, `Eigensystem`,
+  `CharacteristicPolynomial`, `MatrixExp`. For rational matrices the
+  characteristic polynomial is factored; eigenvalues come out as radicals or
+  `Root` objects, and eigenvectors are computed exactly in the number field
+  of each eigenvalue. They are sorted by decreasing absolute value; repeated
+  eigenvalues are listed as often as they occur, with zero vectors where a
+  matrix has too few eigenvectors. Numerically: Jacobi rotations for
+  symmetric matrices, Hessenberg reduction and the shifted QR algorithm
+  otherwise, then inverse iteration for unit eigenvectors.
+- **Norms and decompositions:** `Norm` (vectors: 2, p, Infinity; matrices:
+  2, 1, Infinity, "Frobenius"), `Normalize`, `Projection`, `Orthogonalize`,
+  `SingularValueList`, `SingularValueDecomposition`, `QRDecomposition`,
+  `CholeskyDecomposition`; tests `SymmetricMatrixQ`, `HermitianMatrixQ`,
+  `PositiveDefiniteMatrixQ`, `SquareMatrixQ`.
+- Checked against SymPy (exact) and NumPy/SciPy (numeric) on 320 random
+  matrices, about 3,700 results.
+- Along the way: radicals are tidied as Mathematica does (`10/Sqrt[10]` is
+  `Sqrt[10]`, `Sqrt[2]/2` is `1/Sqrt[2]`); `Abs`, `Conjugate`, `Re` and `Im` of
+  real constants like `Sqrt[2]` evaluate; `Solve` takes square factors out of a
+  discriminant, so `Solve[x^2 + t^2 == 0, x]` gives `x -> -I t, I t`.
+
 Not yet: integrals with no elementary answer (`E^(-x^2)`, `Sin[x^2]`; use
 `NIntegrate`), integrands like `1/(x^4 + 1)` whose denominator has irreducible
 factors of degree 3 or more; `Solve` for equations with `Sin`, `Log` and the
 like; `Apart` with symbolic parameters; `Abs` and `Sign` in limits;
 arbitrary-precision `N`; typeset 2D output; PNG export; animation
-(`Manipulate`, `Animate`); legends for contour and density plots.
+(`Manipulate`, `Animate`); legends for contour and density plots;
+`LUDecomposition`, `JordanDecomposition` and exact singular value
+decompositions (`SingularValueDecomposition` of an exact matrix is computed
+numerically).
 
 ## Source layout
 
@@ -242,10 +296,12 @@ kernel/            the kernel library (lemma_kernel)
                      derivatives, Solve and numerical roots, series,
                      limits, integrals and sums
   src/graphics/      plots, Graphics to scene, 2D and 3D layout, SVG
+  src/linalg/        matrices: elimination over several number systems,
+                     eigensystems, numerical algorithms
   tests/             regression tests (cargo test)
 notebook/          the notebook window (eframe/egui)
 console/           the text front end
-examples/          sample notebooks (tour, algebra, calculus, plotting)
+examples/          sample notebooks (tour, algebra, calculus, plotting, linalg)
 ```
 
 Big-number arithmetic uses the `dashu` crates (MIT/Apache licensed).

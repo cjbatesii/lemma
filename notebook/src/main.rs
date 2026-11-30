@@ -726,7 +726,7 @@ impl eframe::App for App {
 
         if self.about {
             let body = "A symbolic mathematics system with a Wolfram-style language.\n\
-                        Algebra, calculus, equation solving, and graphics.\n\n\
+                        Algebra, calculus, equation solving, graphics and linear algebra.\n\n\
                         Shift+Enter evaluates, Alt+. aborts, Alt+Enter adds a cell.";
             if Self::dialog(&ctx, "about", &format!("Lemma {}", env!("CARGO_PKG_VERSION")), body, &["OK"]).is_some() {
                 self.about = false;

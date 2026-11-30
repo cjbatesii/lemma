@@ -1,0 +1,131 @@
+{
+  "format": "lemma-notebook",
+  "version": 1,
+  "cells": [
+    {
+      "input": "(* Round five: linear algebra.\n   Shift+Enter through the cells. *)\nm = {{1, 2}, {3, 4}};\nMatrixForm[m]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "{Det[m], Tr[m], MatrixRank[m]}",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Inverse[m] // MatrixForm",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Inverse[{{a, b}, {c, d}}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "LinearSolve[m, {5, 6}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Exact eigenvalues and eigenvectors *)\nEigenvalues[m]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Eigenvectors[m]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Eigensystem[{{2, 1, 0}, {1, 2, 1}, {0, 1, 2}}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "CharacteristicPolynomial[m, x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Eigenvalues[{{1, 2, 3}, {4, 5, 6}, {7, 8, 10}}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "N[%]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Singular matrices *)\nRowReduce[{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "NullSpace[{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "PseudoInverse[{{1, 2}, {2, 4}, {3, 6}}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Powers and exponentials *)\nMatrixPower[{{1, 1}, {1, 0}}, 20]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "MatrixExp[{{0, t}, {-t, 0}}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Geometry *)\nCross[{1, 2, 3}, {4, 5, 6}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Orthogonalize[{{1, 1, 0}, {1, 0, 1}, {0, 1, 1}}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "{Norm[{3, 4}], Norm[m], Normalize[{1, 1}]}",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Decompositions *)\nQRDecomposition[m]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "CholeskyDecomposition[{{4, 2}, {2, 3}}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "SingularValueList[m]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Machine numbers use numerical methods *)\nmn = N[Table[1/(i + j - 1), {i, 4}, {j, 4}]];\nEigenvalues[mn]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "SingularValueDecomposition[{{1., 2.}, {3., 4.}, {5., 6.}}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "MatrixExp[{{1., 2.}, {3., 4.}}]",
+      "label": "",
+      "outputs": []
+    }
+  ]
+}
