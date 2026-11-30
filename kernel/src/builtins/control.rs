@@ -618,6 +618,19 @@ fn sum_product(k: &mut Kernel, sum: bool, e: &Expr) -> R<Option<Expr>> {
         return Ok(None);
     }
     let a = e.args();
+    // symbolic or infinite bounds: closed forms
+    if sum && a.len() == 2 && a[1].is_list() && matches!(a[1].args().len(), 2 | 3) {
+        let mut symbolic = false;
+        for b in &a[1].args()[1..] {
+            let v = k.eval(b)?;
+            if !v.is_number() && !v.is_list() {
+                symbolic = true;
+            }
+        }
+        if symbolic {
+            return crate::algebra::sum::symbolic_sum(k, &a[0], &a[1]);
+        }
+    }
     let h = if sum { "Plus" } else { "Times" };
     let mut terms = Vec::new();
     let body = a[0].clone();

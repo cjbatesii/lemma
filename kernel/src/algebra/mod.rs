@@ -10,3 +10,4 @@ pub mod ratfun;
 pub mod roots;
 pub mod series;
 pub mod solve;
+pub mod sum;

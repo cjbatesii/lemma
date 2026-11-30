@@ -33,6 +33,9 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
     if let Some(r) = algebra::call(k, name, e) {
         return r;
     }
+    if let Some(r) = crate::algebra::sum::call(k, name, e) {
+        return r;
+    }
     Ok(None)
 }
 
@@ -93,6 +96,9 @@ pub const ATTRIBUTES: &[(&str, u32)] = &[
     ("ArcSinh", LISTABLE | NUMERIC_FUNCTION),
     ("ArcCosh", LISTABLE | NUMERIC_FUNCTION),
     ("ArcTanh", LISTABLE | NUMERIC_FUNCTION),
+    ("Zeta", LISTABLE | NUMERIC_FUNCTION),
+    ("HarmonicNumber", LISTABLE | NUMERIC_FUNCTION),
+    ("BernoulliB", LISTABLE),
     ("Sech", LISTABLE | NUMERIC_FUNCTION),
     ("Csch", LISTABLE | NUMERIC_FUNCTION),
     ("Abs", LISTABLE | NUMERIC_FUNCTION),
@@ -219,5 +225,5 @@ pub const NAMES: &[&str] = &[
     "Variables",
     // round three
     "Arg", "Complex", "Conjugate", "Im", "Re", "Normal", "O", "Series", "SeriesData", "Limit", "Direction",
-    "Integrate", "NIntegrate", "ArcSinh", "ArcCosh", "ArcTanh",
+    "Integrate", "NIntegrate", "ArcSinh", "ArcCosh", "ArcTanh", "Zeta", "BernoulliB", "HarmonicNumber",
 ];
