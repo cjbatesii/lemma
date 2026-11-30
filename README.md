@@ -6,6 +6,10 @@ A symbolic mathematics system with a Wolfram-style language, written in Rust.
   arithmetic, about 200 built-in functions) and a notebook window.
 - **Round two:** polynomial algebra (Expand, Factor, Together, Apart,
   Simplify), derivatives, and equation solving (Solve, NSolve, FindRoot).
+- **Round three:** calculus: complex numbers, Series, Limit, Integrate,
+  NIntegrate and symbolic Sum.
+- **Round four:** graphics: Plot and its relatives, contour and density
+  plots, 3D surfaces you can turn with the mouse, and SVG export.
 
 ## Build and run
 
@@ -47,10 +51,14 @@ Run the test suite with `cargo test`.
 - Colouring in input cells: symbols Lemma doesn't know are blue (a misspelt
   function name stands out), pattern variables like `x_` are green, comments grey.
 - Messages such as `Power::infy` appear in orange above the result.
-- Notebooks are saved as `.lnb` files (plain JSON: inputs, labels and outputs).
-  `examples\tour.lnb` is a short tour of the language, `examples\algebra.lnb`
-  of the round-two algebra. Open them with File > Open, or give the full path:
-  `lemma.exe E:\Programming\lemma\examples\algebra.lnb`.
+- Graphics appear in the notebook as pictures. Drag a 3D graphic to turn it
+  (double-click puts it back). Right-click any graphic to save it as an SVG
+  file or copy it as SVG text.
+- Notebooks are saved as `.lnb` files (plain JSON: inputs, labels and outputs,
+  graphics included). In `examples\`: `tour.lnb` is a short tour of the
+  language, `algebra.lnb` of the round-two algebra, `calculus.lnb` of round
+  three and `plotting.lnb` of the graphics. Open them with File > Open, or give
+  the full path: `lemma.exe E:\Programming\lemma\examples\plotting.lnb`.
 
 ## The language
 
@@ -163,11 +171,61 @@ Sum[1/i^2, {i, 1, Infinity}]         (* Pi^2/6 *)
 Integrals were checked against SymPy by differentiating Lemma's answer and
 comparing with the integrand; limits, series and sums against SymPy's own.
 
+### Round four: graphics
+
+```
+Plot[Sin[x], {x, 0, 2 Pi}]
+Plot[{Sin[x], Cos[x]}, {x, -Pi, Pi}, PlotLegends -> Automatic, Filling -> Axis]
+Plot[Tan[x], {x, -3, 3}]                     (* breaks at the poles *)
+ParametricPlot[{Sin[3 t], Cos[4 t]}, {t, 0, 2 Pi}]
+PolarPlot[Sin[5 t], {t, 0, 2 Pi}]
+ListPlot[Table[Prime[n], {n, 40}]]
+ContourPlot[Sin[x] Cos[y], {x, -3, 3}, {y, -3, 3}]
+ContourPlot[x^2 + y^2 == 4, {x, -3, 3}, {y, -3, 3}]   (* implicit curves *)
+DensityPlot[Sin[x y], {x, -3, 3}, {y, -3, 3}, ColorFunction -> "SunsetColors"]
+Plot3D[Sin[x] Cos[y], {x, -3, 3}, {y, -3, 3}]
+ParametricPlot3D[{Cos[t], Sin[t], t/5}, {t, 0, 6 Pi}]
+Graphics[{Red, Disk[{0, 0}, 1], Blue, Thick, Circle[{1, 0}, 1]}, Axes -> True]
+Show[Plot[Sin[x], {x, 0, 6}], ListPlot[Table[{x, Sin[x]}, {x, 0, 6, 0.5}]]]
+Export["E:/Pictures/wave.svg", Plot[Sin[x], {x, 0, 10}]]
+```
+
+- **Plots** are ordinary `Graphics[...]` and `Graphics3D[...]` expressions
+  (they print as `-Graphics-`), so they can be combined with `Show`, put in
+  lists (shown side by side), or built by hand from primitives.
+- **Plot** samples adaptively: it adds points where the curve bends, leaves
+  gaps where the function is not real (`Sqrt[x]` for x < 0), and breaks the
+  line at jumps and poles (`Tan`, `Floor`, `1/x`). When there are spikes, the
+  vertical range follows the bulk of the curve; `PlotRange -> All` shows
+  everything. Functions are compiled to fast machine arithmetic when
+  possible; anything else (`NIntegrate`, `FindRoot`, your own definitions with
+  `_?NumericQ`) is evaluated point by point.
+- **Also:** `ParametricPlot`, `PolarPlot`, `ListPlot`, `ListLinePlot`,
+  `ContourPlot` (filled bands, or curves for equations), `DensityPlot`,
+  `Plot3D`, `ParametricPlot3D` (surfaces and space curves).
+- **Primitives:** `Point`, `Line`, `Polygon`, `Rectangle`, `Circle`, `Disk`,
+  `Arrow`, `Text`, `GraphicsComplex`; in 3D `Sphere`, `Cuboid`, `Cylinder`.
+  **Directives:** colors (`Red`, `RGBColor`, `Hue`, `GrayLevel`, `Lighter`,
+  `Darker`, `Blend`), `Opacity`, `Thickness`, `Thick`, `Dashed`, `Dotted`,
+  `PointSize`, `EdgeForm`, `FaceForm`, `Directive`.
+- **Options:** `PlotRange`, `AspectRatio`, `Axes`, `AxesLabel`, `AxesOrigin`,
+  `PlotLabel`, `Frame`, `FrameLabel`, `GridLines`, `ImageSize`, `Background`,
+  `PlotStyle`, `PlotPoints`, `MaxRecursion`, `PlotLegends`, `Filling`,
+  `Exclusions`, `Contours`, `ColorFunction` (`"Rainbow"`, `"TemperatureMap"`,
+  `"SunsetColors"`, `"GrayTones"`, ... or a function), `Mesh`, `MeshStyle`,
+  `BoxRatios`, `Boxed`, `ViewPoint`.
+- **Export** writes graphics as SVG (`Export["file.svg", g]`), which opens in
+  any browser and scales without blurring; it also writes plain text. A file
+  name without a folder goes in the folder Lemma was started from.
+- `Gamma` is new, and `Cases` and `Count` now take a level, as in
+  `Cases[expr, _Line, Infinity]`.
+
 Not yet: integrals with no elementary answer (`E^(-x^2)`, `Sin[x^2]`; use
 `NIntegrate`), integrands like `1/(x^4 + 1)` whose denominator has irreducible
 factors of degree 3 or more; `Solve` for equations with `Sin`, `Log` and the
 like; `Apart` with symbolic parameters; `Abs` and `Sign` in limits;
-arbitrary-precision `N`; typeset 2D output; plotting.
+arbitrary-precision `N`; typeset 2D output; PNG export; animation
+(`Manipulate`, `Animate`); legends for contour and density plots.
 
 ## Source layout
 
@@ -181,11 +239,13 @@ kernel/            the kernel library (lemma_kernel)
   src/num.rs         exact and machine arithmetic helpers
   src/builtins/      built-in functions by area
   src/algebra/       polynomials, factoring, rational functions,
-                     derivatives, Solve and numerical roots
+                     derivatives, Solve and numerical roots, series,
+                     limits, integrals and sums
+  src/graphics/      plots, Graphics to scene, 2D and 3D layout, SVG
   tests/             regression tests (cargo test)
 notebook/          the notebook window (eframe/egui)
 console/           the text front end
-examples/          sample notebooks (tour.lnb, algebra.lnb)
+examples/          sample notebooks (tour, algebra, calculus, plotting)
 ```
 
 Big-number arithmetic uses the `dashu` crates (MIT/Apache licensed).
