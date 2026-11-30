@@ -186,6 +186,13 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
         "NSolve" => solve::nsolve(k, e),
         "FindRoot" => solve::find_root(k, e),
         "Root" => none(),
+        "Series" => crate::algebra::series::series_builtin(k, e),
+        "Normal" => {
+            if !argc(k, e, 1) {
+                return Some(none());
+            }
+            crate::algebra::series::normal(k, &a[0]).map(Some)
+        }
         _ => return None,
     })
 }

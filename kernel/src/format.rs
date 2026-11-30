@@ -280,6 +280,7 @@ fn fmt(e: &Expr, ctx: u16, st: Style) -> String {
         ("Decrement", 1) => format!("{}--", fmt(&a[0], 661, st)),
         ("Out", 0) => "%".into(),
         ("HoldForm", 1) => fmt(&a[0], ctx, st),
+        ("SeriesData", 6) => paren(fmt_series(a, st), 310, ctx),
         ("FullForm", 1) => full_form(&a[0]),
         ("InputForm", 1) => input_form(&a[0]),
         _ => default_call(&n.head, a, st),
@@ -425,4 +426,78 @@ pub fn grid(e: &Expr, brackets: bool) -> String {
         }
     }
     out.join("\n")
+}
+
+/// SeriesData[x, x0, {c...}, nmin, nmax, 1] as c0 + c1 x + ... + O[x]^nmax.
+fn fmt_series(a: &[Expr], st: Style) -> String {
+    let (x, x0) = (&a[0], &a[1]);
+    let nmin = a[3].as_i64().unwrap_or(0);
+    let nmax = a[4].as_i64().unwrap_or(0);
+    let infinite = x0.contains(&Expr::sym("Infinity"));
+    let base = if infinite {
+        Expr::call("Power", vec![x.clone(), Expr::int(-1)])
+    } else if num::is_exact_zero(x0) {
+        x.clone()
+    } else {
+        Expr::call("Plus", vec![x.clone(), Expr::call("Times", vec![Expr::int(-1), x0.clone()])])
+    };
+    let base = if !infinite && !num::is_exact_zero(x0) && x0.is_number() {
+        // x - 1 rather than x + -1
+        Expr::call("Plus", vec![num::neg(x0), x.clone()])
+    } else {
+        base
+    };
+    let power = |k: i64| -> Option<Expr> {
+        if k == 0 {
+            return None;
+        }
+        Some(if infinite {
+            if k == 1 { Expr::call("Power", vec![x.clone(), Expr::int(-1)]) } else { Expr::call("Power", vec![x.clone(), Expr::int(-k)]) }
+        } else if k == 1 {
+            base.clone()
+        } else {
+            Expr::call("Power", vec![base.clone(), Expr::int(k)])
+        })
+    };
+    let mut terms: Vec<Expr> = Vec::new();
+    for (i, ci) in a[2].args().iter().enumerate() {
+        if num::is_exact_zero(ci) {
+            continue;
+        }
+        let k = nmin + i as i64;
+        let t = match power(k) {
+            None => ci.clone(),
+            Some(p) => {
+                if num::is_exact_one(ci) {
+                    p
+                } else {
+                    // canonical factor order: x Log[x], (a + b) x^2, x^2/2
+                    let mut f = if ci.has_head("Times") { ci.args().to_vec() } else { vec![ci.clone()] };
+                    f.push(p);
+                    f.sort_by(crate::expr::order);
+                    Expr::call("Times", f)
+                }
+            }
+        };
+        terms.push(t);
+    }
+    let mut s = String::new();
+    for (j, t) in terms.iter().enumerate() {
+        if j == 0 {
+            s.push_str(&fmt(t, 311, st));
+        } else if is_negative_term(t) {
+            s.push_str(" - ");
+            s.push_str(&fmt(&negate_term(t), 311, st));
+        } else {
+            s.push_str(" + ");
+            s.push_str(&fmt(t, 311, st));
+        }
+    }
+    let o = if infinite { "O[1/".to_string() + &fmt(x, 0, st) + "]" } else { format!("O[{}]", fmt(&base, 0, st)) };
+    let o = if nmax == 1 { o } else { format!("{}^{}", o, nmax) };
+    if s.is_empty() {
+        o
+    } else {
+        format!("{} + {}", s, o)
+    }
 }
