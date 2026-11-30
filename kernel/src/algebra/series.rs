@@ -310,7 +310,7 @@ impl<'a> Ctx<'a> {
                 d = self.k.eval(&super::calculus::d(&d, &y))?;
             }
             let at = self.k.eval(&c("ReplaceAll", vec![d.clone(), c("Rule", vec![y.clone(), a0.clone()])]))?;
-            if at.contains(&Expr::sym("ComplexInfinity")) || at.contains(&Expr::sym("Indeterminate")) {
+            if at.contains(&Expr::sym("ComplexInfinity")) || at.contains(&Expr::sym("Indeterminate")) || super::limit::has_unknown_derivative(&at) {
                 return Ok(None);
             }
             coefs.push(self.k.eval(&c("Times", vec![at, num::rat(num::ib(1), factorial(k as i64))]))?);

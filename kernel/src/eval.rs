@@ -99,6 +99,8 @@ pub struct Kernel {
     sink: Box<dyn FnMut(Output)>,
     pub module_n: u64,
     pub rng: u64,
+    /// while positive, messages are not shown (trial evaluations)
+    pub quiet: u32,
 }
 
 /// Smaller score = more specific rule = tried first.
@@ -135,6 +137,7 @@ impl Kernel {
             sink,
             module_n: 1,
             rng: 0x2545_F491_4F6C_DD1D,
+            quiet: 0,
         };
         for (name, a) in builtins::ATTRIBUTES {
             k.defs.entry(crate::expr::intern(name)).or_default().attrs = *a | attr::PROTECTED;
@@ -152,6 +155,9 @@ impl Kernel {
     }
 
     pub fn message(&mut self, sym: &str, tag: &str, text: &str) {
+        if self.quiet > 0 {
+            return;
+        }
         (self.sink)(Output::Message(format!("{}::{}: {}", sym, tag, text)));
     }
 
@@ -174,6 +180,7 @@ impl Kernel {
     /// Evaluate the text of a notebook cell (one or more lines).
     pub fn run_cell(&mut self, src: &str) {
         self.abort.store(false, Ordering::Relaxed);
+        self.quiet = 0;
         let exprs = match parse::parse_program(src) {
             Ok(v) => v,
             Err(e) => {
@@ -799,6 +806,14 @@ impl Kernel {
             }
         }
         Ok(true)
+    }
+
+    /// Evaluate without showing messages.
+    pub fn eval_quiet(&mut self, e: &Expr) -> R<Expr> {
+        self.quiet += 1;
+        let r = self.eval(e);
+        self.quiet -= 1;
+        r
     }
 
     pub fn random_u64(&mut self) -> u64 {

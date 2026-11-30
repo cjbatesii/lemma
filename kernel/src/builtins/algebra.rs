@@ -187,6 +187,7 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
         "FindRoot" => solve::find_root(k, e),
         "Root" => none(),
         "Series" => crate::algebra::series::series_builtin(k, e),
+        "Limit" => crate::algebra::limit::limit_builtin(k, e),
         "Normal" => {
             if !argc(k, e, 1) {
                 return Some(none());

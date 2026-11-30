@@ -215,5 +215,5 @@ pub const NAMES: &[&str] = &[
     "PolynomialQ", "PolynomialQuotient", "PolynomialRemainder", "Root", "Sech", "Simplify", "Solve", "Together",
     "Variables",
     // round three
-    "Arg", "Complex", "Conjugate", "Im", "Re", "Normal", "O", "Series", "SeriesData",
+    "Arg", "Complex", "Conjugate", "Im", "Re", "Normal", "O", "Series", "SeriesData", "Limit", "Direction",
 ];
