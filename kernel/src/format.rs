@@ -442,8 +442,8 @@ fn fmt_series(a: &[Expr], st: Style) -> String {
         Expr::call("Plus", vec![x.clone(), Expr::call("Times", vec![Expr::int(-1), x0.clone()])])
     };
     let base = if !infinite && !num::is_exact_zero(x0) && x0.is_number() {
-        // x - 1 rather than x + -1
-        Expr::call("Plus", vec![num::neg(x0), x.clone()])
+        // x - 1, as Mathematica writes the expansion point
+        Expr::call("Plus", vec![x.clone(), num::neg(x0)])
     } else {
         base
     };

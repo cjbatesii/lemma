@@ -1,0 +1,141 @@
+{
+  "format": "lemma-notebook",
+  "version": 1,
+  "cells": [
+    {
+      "input": "(* Round three: calculus.\n   Shift+Enter through the cells. *)\n(1 + I) (2 - I)",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "{Abs[3 + 4 I], Arg[1 + I], Conjugate[2 - 5 I]}",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "E^(I Pi)",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "N[Exp[I]]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Series *)\nSeries[Exp[x], {x, 0, 6}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Series[Tan[x], {x, 0, 7}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Series[Log[x], {x, 1, 4}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Normal[Series[Cos[x], {x, 0, 6}]]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Limits *)\nLimit[Sin[x]/x, x -> 0]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Limit[(1 + 1/x)^x, x -> Infinity]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "{Limit[1/x, x -> 0, Direction -> \"FromAbove\"], Limit[1/x, x -> 0, Direction -> \"FromBelow\"]}",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Limit[x^x, x -> 0]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Integrals *)\nIntegrate[x E^x, x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Integrate[1/(x^2 - 1), x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Integrate[E^x Sin[x], x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Integrate[Sin[x]^3 Cos[x]^2, x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Integrate[1/Sqrt[1 - x^2], x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Check an answer by differentiating it *)\nSimplify[D[Integrate[x^2 Log[x], x], x]]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Integrate[Sin[x], {x, 0, Pi}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Integrate[1/(1 + x^2), {x, -Infinity, Infinity}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Integrate[1/x, {x, -1, 1}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "NIntegrate[E^(-x^2), {x, -Infinity, Infinity}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Sums *)\nSum[i^3, {i, 1, n}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Sum[1/2^i, {i, 0, Infinity}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Sum[1/i^2, {i, 1, Infinity}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Sum[1/(i (i + 1)), {i, 1, Infinity}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Sum[1/i!, {i, 0, Infinity}]",
+      "label": "",
+      "outputs": []
+    }
+  ]
+}

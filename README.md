@@ -122,10 +122,52 @@ Simplify[Sin[x]^2 + Cos[x]^2]        (* 1 *)
 - **Simplify** tries the combined, factored and expanded forms plus a few
   trigonometric identities and keeps the simplest.
 
-Not yet: `Integrate`, limits and series; `Solve` for equations with
-`Sin`, `Log` and the like; `Apart` with symbolic parameters; complex arithmetic
-beyond `I` and its powers (so `Abs[1 + I]` stays unevaluated); arbitrary-precision
-`N`; typeset 2D output; plotting.
+### Round three: calculus
+
+```
+(1 + I) (2 - I)                      (* 3 + I *)
+E^(I Pi)                             (* -1 *)
+Series[Tan[x], {x, 0, 7}]            (* x + x^3/3 + (2 x^5)/15 + (17 x^7)/315 + O[x]^8 *)
+Limit[(1 + 1/x)^x, x -> Infinity]    (* E *)
+Limit[1/x, x -> 0, Direction -> "FromBelow"]   (* -Infinity *)
+Integrate[x E^x, x]                  (* E^x (-1 + x) *)
+Integrate[E^x Sin[x], x]             (* (E^x (-Cos[x] + Sin[x]))/2 *)
+Integrate[1/(1 + x^2), {x, -Infinity, Infinity}]   (* Pi *)
+NIntegrate[E^(-x^2), {x, -Infinity, Infinity}]     (* 1.77245 *)
+Sum[i^2, {i, 1, n}]                  (* (n (1 + n) (1 + 2 n))/6 *)
+Sum[1/i^2, {i, 1, Infinity}]         (* Pi^2/6 *)
+```
+
+- **Complex numbers** are a real number type: exact (`2 + 3 I`) and machine
+  (`0.54 + 0.84 I`). `Re`, `Im`, `Abs`, `Arg`, `Conjugate`; complex powers,
+  `Sqrt` of negatives, `Log` of negatives, `E^(I Pi)`; the elementary
+  functions evaluate numerically at complex arguments.
+- **Series** gives a truncated power (or Laurent) series about a point or at
+  `Infinity`, including `Log` terms where needed; `Normal` turns it back into
+  an ordinary expression.
+- **Limit** tries substitution, then the leading term of a series, then
+  L'Hôpital's rule and rules for sums, products and powers. `Direction`
+  picks a one-sided limit; two-sided limits that disagree come back
+  `Indeterminate`.
+- **Integrate:** rational functions (partial fractions, with `Log` and
+  `ArcTan` terms), substitution, integration by parts, powers of trig
+  functions, `E^x` times `Sin`/`Cos`, square roots of quadratics.
+  Definite integrals use limits at the endpoints and check for poles inside
+  the interval (`Integrate::idiv` if the integral does not converge);
+  `Integrate[f, {x, ...}, {y, ...}]` does multiple integrals.
+  `NIntegrate` is adaptive Gauss–Kronrod and handles infinite ranges.
+- **Sum** with a symbolic or infinite bound: polynomials (Faulhaber),
+  geometric series, `1/i^p` (`Zeta`, `HarmonicNumber`), `x^i/i!`, and
+  telescoping rational sums. Also `Zeta`, `BernoulliB`, `HarmonicNumber`.
+
+Integrals were checked against SymPy by differentiating Lemma's answer and
+comparing with the integrand; limits, series and sums against SymPy's own.
+
+Not yet: integrals with no elementary answer (`E^(-x^2)`, `Sin[x^2]`; use
+`NIntegrate`), integrands like `1/(x^4 + 1)` whose denominator has irreducible
+factors of degree 3 or more; `Solve` for equations with `Sin`, `Log` and the
+like; `Apart` with symbolic parameters; `Abs` and `Sign` in limits;
+arbitrary-precision `N`; typeset 2D output; plotting.
 
 ## Source layout
 
