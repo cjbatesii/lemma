@@ -1,0 +1,368 @@
+//! Text formatting of expressions: StandardForm-like output, InputForm,
+//! FullForm, and simple grid layouts for MatrixForm / TableForm.
+
+use crate::expr::Expr;
+use crate::num::{self, IBig};
+use dashu::base::Signed;
+
+#[derive(Clone, Copy)]
+struct Style {
+    quotes: bool,
+    full_reals: bool,
+}
+
+const STD: Style = Style { quotes: false, full_reals: false };
+const INPUT: Style = Style { quotes: true, full_reals: true };
+
+/// Text shown for a result in the notebook.
+pub fn output(e: &Expr) -> String {
+    match e.head_name() {
+        Some("FullForm") if e.args().len() == 1 => full_form(&e.args()[0]),
+        Some("InputForm") if e.args().len() == 1 => input_form(&e.args()[0]),
+        Some("MatrixForm") | Some("TableForm") if e.args().len() == 1 => grid(&e.args()[0], e.has_head("MatrixForm")),
+        _ => standard(e),
+    }
+}
+
+pub fn standard(e: &Expr) -> String {
+    fmt(e, 0, STD)
+}
+
+pub fn input_form(e: &Expr) -> String {
+    fmt(e, 0, INPUT)
+}
+
+pub fn full_form(e: &Expr) -> String {
+    match e {
+        Expr::Int(i) => i.to_string(),
+        Expr::Rat(r) => format!("Rational[{}, {}]", r.numerator(), r.denominator()),
+        Expr::Real(f) => num::format_real_full(*f),
+        Expr::Str(s) => quote(s),
+        Expr::Sym(s) => s.to_string(),
+        Expr::Fn(n) => {
+            let args: Vec<String> = n.args.iter().map(full_form).collect();
+            format!("{}[{}]", full_form(&n.head), args.join(", "))
+        }
+    }
+}
+
+fn quote(s: &str) -> String {
+    let mut o = String::from("\"");
+    for c in s.chars() {
+        match c {
+            '"' => o.push_str("\\\""),
+            '\\' => o.push_str("\\\\"),
+            '\n' => o.push_str("\\n"),
+            '\t' => o.push_str("\\t"),
+            _ => o.push(c),
+        }
+    }
+    o.push('"');
+    o
+}
+
+fn paren(s: String, p: u16, ctx: u16) -> String {
+    if p < ctx {
+        format!("({})", s)
+    } else {
+        s
+    }
+}
+
+fn num_prec(e: &Expr) -> u16 {
+    match e {
+        Expr::Int(i) if i.is_negative() => 480,
+        Expr::Real(f) if *f < 0.0 => 480,
+        Expr::Rat(_) => 470,
+        _ => 1000,
+    }
+}
+
+fn atom(e: &Expr, st: Style) -> String {
+    match e {
+        Expr::Int(i) => i.to_string(),
+        Expr::Rat(r) => format!("{}/{}", r.numerator(), r.denominator()),
+        Expr::Real(f) => {
+            if st.full_reals {
+                num::format_real_full(*f)
+            } else {
+                num::format_real(*f)
+            }
+        }
+        Expr::Str(s) => {
+            if st.quotes {
+                quote(s)
+            } else {
+                s.to_string()
+            }
+        }
+        Expr::Sym(s) => s.to_string(),
+        Expr::Fn(_) => unreachable!(),
+    }
+}
+
+/// Is this term printed with a leading minus sign?
+fn is_negative_term(e: &Expr) -> bool {
+    if e.is_number() {
+        return num::is_neg(e);
+    }
+    if e.has_head("Times") {
+        if let Some(c) = e.args().first() {
+            return c.is_number() && num::is_neg(c);
+        }
+    }
+    false
+}
+
+fn negate_term(e: &Expr) -> Expr {
+    if e.is_number() {
+        return num::neg(e);
+    }
+    let a = e.args();
+    let c = num::neg(&a[0]);
+    let mut rest: Vec<Expr> = Vec::new();
+    if !num::is_exact_one(&c) {
+        rest.push(c);
+    }
+    rest.extend(a[1..].iter().cloned());
+    if rest.len() == 1 {
+        rest.pop().unwrap()
+    } else {
+        Expr::call("Times", rest)
+    }
+}
+
+fn binop(n: &[Expr], op: &str, p: u16, ctx: u16, st: Style) -> String {
+    let s: Vec<String> = n.iter().map(|a| fmt(a, p + 1, st)).collect();
+    paren(s.join(op), p, ctx)
+}
+
+fn fmt(e: &Expr, ctx: u16, st: Style) -> String {
+    let n = match e {
+        Expr::Fn(n) => n,
+        _ => {
+            let s = atom(e, st);
+            return paren(s, num_prec(e), ctx);
+        }
+    };
+    let a = &n.args;
+    let h = n.head.sym_name().unwrap_or("");
+    match (h, a.len()) {
+        ("List", _) => {
+            let s: Vec<String> = a.iter().map(|x| fmt(x, 0, st)).collect();
+            format!("{{{}}}", s.join(", "))
+        }
+        ("Plus", l) if l >= 2 => {
+            let mut s = fmt(&a[0], 311, st);
+            for t in &a[1..] {
+                if is_negative_term(t) {
+                    s.push_str(" - ");
+                    s.push_str(&fmt(&negate_term(t), 311, st));
+                } else {
+                    s.push_str(" + ");
+                    s.push_str(&fmt(t, 311, st));
+                }
+            }
+            paren(s, 310, ctx)
+        }
+        ("Times", l) if l >= 2 => fmt_times(a, ctx, st),
+        ("Power", 2) => fmt_power(&a[0], &a[1], ctx, st),
+        ("Rule", 2) => paren(format!("{} -> {}", fmt(&a[0], 121, st), fmt(&a[1], 120, st)), 120, ctx),
+        ("RuleDelayed", 2) => paren(format!("{} :> {}", fmt(&a[0], 121, st), fmt(&a[1], 120, st)), 120, ctx),
+        ("Set", 2) => paren(format!("{} = {}", fmt(&a[0], 41, st), fmt(&a[1], 40, st)), 40, ctx),
+        ("SetDelayed", 2) => paren(format!("{} := {}", fmt(&a[0], 41, st), fmt(&a[1], 40, st)), 40, ctx),
+        ("CompoundExpression", l) if l >= 1 => {
+            let s: Vec<String> = a.iter().map(|x| if x.is_null() { String::new() } else { fmt(x, 11, st) }).collect();
+            paren(s.join("; ").trim_end().to_string(), 10, ctx)
+        }
+        ("Condition", 2) => paren(format!("{} /; {}", fmt(&a[0], 131, st), fmt(&a[1], 131, st)), 130, ctx),
+        ("ReplaceAll", 2) => paren(format!("{} /. {}", fmt(&a[0], 111, st), fmt(&a[1], 111, st)), 110, ctx),
+        ("ReplaceRepeated", 2) => paren(format!("{} //. {}", fmt(&a[0], 111, st), fmt(&a[1], 111, st)), 110, ctx),
+        ("Alternatives", l) if l >= 2 => binop(a, " | ", 160, ctx, st),
+        ("Or", l) if l >= 2 => binop(a, " || ", 214, ctx, st),
+        ("And", l) if l >= 2 => binop(a, " && ", 215, ctx, st),
+        ("Not", 1) => paren(format!("!{}", fmt(&a[0], 231, st)), 230, ctx),
+        ("SameQ", l) if l >= 2 => binop(a, " === ", 290, ctx, st),
+        ("UnsameQ", l) if l >= 2 => binop(a, " =!= ", 290, ctx, st),
+        ("Equal", l) if l >= 2 => binop(a, " == ", 290, ctx, st),
+        ("Unequal", l) if l >= 2 => binop(a, " != ", 290, ctx, st),
+        ("Less", l) if l >= 2 => binop(a, " < ", 290, ctx, st),
+        ("Greater", l) if l >= 2 => binop(a, " > ", 290, ctx, st),
+        ("LessEqual", l) if l >= 2 => binop(a, " <= ", 290, ctx, st),
+        ("GreaterEqual", l) if l >= 2 => binop(a, " >= ", 290, ctx, st),
+        ("Span", 2) => paren(format!("{};;{}", fmt(&a[0], 306, st), fmt(&a[1], 306, st)), 305, ctx),
+        ("Dot", l) if l >= 2 => binop(a, ".", 490, ctx, st),
+        ("StringJoin", l) if l >= 2 => binop(a, " <> ", 600, ctx, st),
+        ("Factorial", 1) => paren(format!("{}!", fmt(&a[0], 611, st)), 610, ctx),
+        ("Function", 1) => paren(format!("{} &", fmt(&a[0], 91, st)), 90, ctx),
+        ("Slot", 1) => match a[0].as_i64() {
+            Some(i) => format!("#{}", i),
+            None => default_call(&n.head, a, st),
+        },
+        ("SlotSequence", 1) => match a[0].as_i64() {
+            Some(1) => "##".into(),
+            Some(i) => format!("##{}", i),
+            None => default_call(&n.head, a, st),
+        },
+        ("Part", l) if l >= 2 => {
+            let idx: Vec<String> = a[1..].iter().map(|x| fmt(x, 0, st)).collect();
+            format!("{}[[{}]]", fmt(&a[0], 1000, st), idx.join(", "))
+        }
+        ("Blank", 0) => "_".into(),
+        ("Blank", 1) => format!("_{}", fmt(&a[0], 1000, st)),
+        ("BlankSequence", 0) => "__".into(),
+        ("BlankSequence", 1) => format!("__{}", fmt(&a[0], 1000, st)),
+        ("BlankNullSequence", 0) => "___".into(),
+        ("BlankNullSequence", 1) => format!("___{}", fmt(&a[0], 1000, st)),
+        ("Pattern", 2) if matches!(a[0], Expr::Sym(_)) && a[1].head_name().map_or(false, |h| h.starts_with("Blank")) => {
+            format!("{}{}", fmt(&a[0], 1000, st), fmt(&a[1], 1000, st))
+        }
+        ("Optional", 1) => format!("{}.", fmt(&a[0], 1000, st)),
+        ("Optional", 2) => format!("{}:{}", fmt(&a[0], 1000, st), fmt(&a[1], 1000, st)),
+        ("PatternTest", 2) => paren(format!("{}?{}", fmt(&a[0], 681, st), fmt(&a[1], 681, st)), 680, ctx),
+        ("Increment", 1) => format!("{}++", fmt(&a[0], 661, st)),
+        ("Decrement", 1) => format!("{}--", fmt(&a[0], 661, st)),
+        ("Out", 0) => "%".into(),
+        ("HoldForm", 1) => fmt(&a[0], ctx, st),
+        ("FullForm", 1) => full_form(&a[0]),
+        ("InputForm", 1) => input_form(&a[0]),
+        _ => default_call(&n.head, a, st),
+    }
+}
+
+fn default_call(head: &Expr, a: &[Expr], st: Style) -> String {
+    let s: Vec<String> = a.iter().map(|x| fmt(x, 0, st)).collect();
+    format!("{}[{}]", fmt(head, 1000, st), s.join(", "))
+}
+
+fn fmt_power(b: &Expr, x: &Expr, ctx: u16, st: Style) -> String {
+    if let Expr::Rat(r) = x {
+        let half = r.denominator() == &dashu::integer::UBig::from(2u8);
+        if half && r.numerator() == &IBig::ONE {
+            return format!("Sqrt[{}]", fmt(b, 0, st));
+        }
+        if half && r.numerator() == &IBig::from(-1) {
+            return paren(format!("1/Sqrt[{}]", fmt(b, 0, st)), 470, ctx);
+        }
+    }
+    if num::is_neg(x) && x.is_number() {
+        let pos = num::neg(x);
+        let den = if num::is_exact_one(&pos) { fmt(b, 471, st) } else { fmt_power(b, &pos, 471, st) };
+        return paren(format!("1/{}", den), 470, ctx);
+    }
+    paren(format!("{}^{}", fmt(b, 591, st), fmt(x, 590, st)), 590, ctx)
+}
+
+fn fmt_times(a: &[Expr], ctx: u16, st: Style) -> String {
+    let mut coef: Option<Expr> = None;
+    let mut rest = a;
+    if a[0].is_number() {
+        coef = Some(a[0].clone());
+        rest = &a[1..];
+    }
+    let mut neg = false;
+    let mut cnum: Option<String> = None;
+    let mut cden: Option<String> = None;
+    if let Some(c) = &coef {
+        let c = if num::is_neg(c) {
+            neg = true;
+            num::neg(c)
+        } else {
+            c.clone()
+        };
+        match &c {
+            Expr::Rat(r) => {
+                if r.numerator() != &IBig::ONE {
+                    cnum = Some(r.numerator().to_string());
+                }
+                cden = Some(r.denominator().to_string());
+            }
+            _ if num::is_exact_one(&c) => {}
+            _ => cnum = Some(fmt(&c, 401, st)),
+        }
+    }
+    let mut num_f: Vec<String> = cnum.into_iter().collect();
+    let mut den_f: Vec<String> = cden.into_iter().collect();
+    for f in rest {
+        if f.has_head("Power") && f.args().len() == 2 && f.args()[1].is_number() && num::is_neg(&f.args()[1]) {
+            let pos = num::neg(&f.args()[1]);
+            if num::is_exact_one(&pos) {
+                den_f.push(fmt(&f.args()[0], 401, st));
+            } else {
+                den_f.push(fmt_power(&f.args()[0], &pos, 401, st));
+            }
+        } else {
+            num_f.push(fmt(f, 401, st));
+        }
+    }
+    if den_f.is_empty() {
+        let s = if num_f.is_empty() { "1".to_string() } else { num_f.join(" ") };
+        if neg {
+            return paren(format!("-{}", s), 480, ctx);
+        }
+        return paren(s, 400, ctx);
+    }
+    let n = if num_f.is_empty() {
+        "1".to_string()
+    } else if num_f.len() == 1 {
+        num_f[0].clone()
+    } else {
+        format!("({})", num_f.join(" "))
+    };
+    let d = if den_f.len() == 1 { den_f[0].clone() } else { format!("({})", den_f.join(" ")) };
+    let body = format!("{}/{}", n, d);
+    if neg {
+        paren(format!("-{}", body), 480, ctx)
+    } else {
+        paren(body, 470, ctx)
+    }
+}
+
+/// MatrixForm / TableForm as aligned text.
+pub fn grid(e: &Expr, brackets: bool) -> String {
+    let rows: Vec<Vec<String>> = if e.is_list() && e.args().iter().all(|r| r.is_list()) {
+        e.args().iter().map(|r| r.args().iter().map(standard).collect()).collect()
+    } else if e.is_list() {
+        e.args().iter().map(|x| vec![standard(x)]).collect()
+    } else {
+        return standard(e);
+    };
+    let ncol = rows.iter().map(|r| r.len()).max().unwrap_or(0);
+    let mut w = vec![0usize; ncol];
+    for r in &rows {
+        for (i, c) in r.iter().enumerate() {
+            w[i] = w[i].max(c.chars().count());
+        }
+    }
+    let mut out = Vec::new();
+    let nrows = rows.len();
+    for (ri, r) in rows.iter().enumerate() {
+        let cells: Vec<String> = (0..ncol)
+            .map(|i| {
+                let c = r.get(i).cloned().unwrap_or_default();
+                let pad = w[i] - c.chars().count();
+                if brackets {
+                    format!("{}{}", " ".repeat(pad), c)
+                } else {
+                    format!("{}{}", c, " ".repeat(pad))
+                }
+            })
+            .collect();
+        let line = cells.join("   ");
+        if brackets {
+            let (l, rr) = if nrows == 1 {
+                ("(", ")")
+            } else if ri == 0 {
+                ("\u{250c}", "\u{2510}")
+            } else if ri == nrows - 1 {
+                ("\u{2514}", "\u{2518}")
+            } else {
+                ("\u{2502}", "\u{2502}")
+            };
+            out.push(format!("{} {} {}", l, line, rr));
+        } else {
+            out.push(line.trim_end().to_string());
+        }
+    }
+    out.join("\n")
+}

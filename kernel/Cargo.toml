@@ -1,0 +1,10 @@
+[package]
+name = "lemma-kernel"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "lemma_kernel"
+
+[dependencies]
+dashu = "0.6"

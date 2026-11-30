@@ -1,0 +1,1177 @@
+//! Plus, Times, Power and the elementary functions, comparisons and N.
+
+use super::{argc, argr, c};
+use crate::eval::{attr, Kernel, R};
+use crate::expr::{order, Expr};
+use crate::num::{self, ib, IBig, RBig};
+use dashu::base::{BitTest, Signed};
+use std::cmp::Ordering;
+use std::collections::HashMap;
+
+pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
+    let a = e.args();
+    Some(match name {
+        "Plus" => Ok(plus(a)),
+        "Times" => Ok(times(k, a)),
+        "Power" => match a.len() {
+            0 => Ok(Some(Expr::int(1))),
+            1 => Ok(Some(a[0].clone())),
+            2 => Ok(power(k, &a[0], &a[1])),
+            _ => {
+                // right-associative: a^b^c
+                let mut r = a[a.len() - 1].clone();
+                for x in a[..a.len() - 1].iter().rev() {
+                    r = c("Power", vec![x.clone(), r]);
+                }
+                Ok(Some(r))
+            }
+        },
+        "Minus" if a.len() == 1 => Ok(Some(c("Times", vec![Expr::int(-1), a[0].clone()]))),
+        "Subtract" if a.len() == 2 => Ok(Some(c("Plus", vec![a[0].clone(), c("Times", vec![Expr::int(-1), a[1].clone()])]))),
+        "Divide" if a.len() == 2 => Ok(Some(c("Times", vec![a[0].clone(), c("Power", vec![a[1].clone(), Expr::int(-1)])]))),
+        "Sqrt" => {
+            if !argc(k, e, 1) {
+                return Some(Ok(None));
+            }
+            Ok(Some(c("Power", vec![a[0].clone(), half()])))
+        }
+        "Exp" => {
+            if !argc(k, e, 1) {
+                return Some(Ok(None));
+            }
+            Ok(Some(c("Power", vec![Expr::sym("E"), a[0].clone()])))
+        }
+        "Log" => log(k, e),
+        "Sin" | "Cos" | "Tan" | "Cot" | "Sec" | "Csc" => trig(k, name, e),
+        "ArcSin" | "ArcCos" | "ArcTan" | "Sinh" | "Cosh" | "Tanh" => inverse_trig(k, name, e),
+        "Abs" => unary_num(k, e, |x| Some(num::abs(x))),
+        "Sign" => unary_num(k, e, |x| Some(Expr::int(num::sign(x) as i64))),
+        "Floor" => rounding(k, e, num::floor),
+        "Ceiling" => rounding(k, e, num::ceil),
+        "Round" => rounding(k, e, round_half_even),
+        "IntegerPart" => rounding(k, e, |x| if num::is_neg(x) { num::ceil(x) } else { num::floor(x) }),
+        "FractionalPart" => unary_num(k, e, |x| {
+            let ip = if num::is_neg(x) { num::ceil(x)? } else { num::floor(x)? };
+            Some(num::sub(x, &Expr::Int(ip)))
+        }),
+        "Mod" => modulo(k, e),
+        "Quotient" => quotient(k, e),
+        "Max" | "Min" => maxmin(k, name == "Max", a),
+        "Numerator" | "Denominator" => numer_denom(k, name == "Numerator", e),
+        "N" => {
+            if !argr(k, e, 1, 2) {
+                return Some(Ok(None));
+            }
+            if a.len() == 2 {
+                if let Some(p) = num::num_f64(&a[1]) {
+                    if p > 16.0 {
+                        k.message("N", "prec", "Arbitrary-precision N is planned for a later round; using machine precision.");
+                    }
+                }
+            }
+            to_numeric(k, &a[0]).map(Some)
+        }
+        "Equal" | "Unequal" => equal(k, name == "Equal", a),
+        "Less" | "Greater" | "LessEqual" | "GreaterEqual" => inequality(k, name, a),
+        "NumericQ" => {
+            if !argc(k, e, 1) {
+                return Some(Ok(None));
+            }
+            Ok(Some(Expr::boolean(numeric_q(k, &a[0]))))
+        }
+        "Positive" | "Negative" | "NonNegative" | "NonPositive" => {
+            if !argc(k, e, 1) {
+                return Some(Ok(None));
+            }
+            match nvalue(k, &a[0]) {
+                Ok(Some(v)) => Ok(Some(Expr::boolean(match name {
+                    "Positive" => v > 0.0,
+                    "Negative" => v < 0.0,
+                    "NonNegative" => v >= 0.0,
+                    _ => v <= 0.0,
+                }))),
+                Ok(None) => Ok(None),
+                Err(f) => Err(f),
+            }
+        }
+        _ => return None,
+    })
+}
+
+// ---------------------------------------------------------------------------
+// Plus
+// ---------------------------------------------------------------------------
+
+fn split_coeff(a: &Expr) -> (Expr, Expr) {
+    if a.has_head("Times") && a.args().len() >= 2 && a.args()[0].is_number() {
+        let rest = &a.args()[1..];
+        let r = if rest.len() == 1 { rest[0].clone() } else { c("Times", rest.to_vec()) };
+        (a.args()[0].clone(), r)
+    } else {
+        (Expr::int(1), a.clone())
+    }
+}
+
+fn mul_coef(cf: &Expr, r: Expr) -> Expr {
+    if num::is_exact_one(cf) {
+        return r;
+    }
+    if r.has_head("Times") {
+        let mut v = vec![cf.clone()];
+        v.extend(r.args().iter().cloned());
+        c("Times", v)
+    } else {
+        c("Times", vec![cf.clone(), r])
+    }
+}
+
+fn is_neg_infinity(a: &Expr) -> bool {
+    a.has_head("Times")
+        && a.args().len() == 2
+        && a.args()[1].is_sym("Infinity")
+        && a.args()[0].is_number()
+        && num::is_neg(&a.args()[0])
+}
+
+pub fn plus(args: &[Expr]) -> Option<Expr> {
+    if args.is_empty() {
+        return Some(Expr::int(0));
+    }
+    if args.len() == 1 {
+        return Some(args[0].clone());
+    }
+    let mut numsum: Option<Expr> = None;
+    let (mut pinf, mut ninf, mut cinf) = (false, false, false);
+    let mut terms: Vec<(Expr, Expr)> = Vec::new();
+    let mut index: HashMap<Expr, usize> = HashMap::new();
+    for a in args {
+        if a.is_number() {
+            numsum = Some(match numsum {
+                None => a.clone(),
+                Some(s) => num::add(&s, a),
+            });
+            continue;
+        }
+        if a.is_sym("Indeterminate") {
+            return Some(Expr::sym("Indeterminate"));
+        }
+        if a.is_sym("ComplexInfinity") {
+            cinf = true;
+            continue;
+        }
+        if a.is_sym("Infinity") {
+            pinf = true;
+            continue;
+        }
+        if is_neg_infinity(a) {
+            ninf = true;
+            continue;
+        }
+        let (cf, r) = split_coeff(a);
+        match index.get(&r) {
+            Some(&i) => terms[i].1 = num::add(&terms[i].1, &cf),
+            None => {
+                index.insert(r.clone(), terms.len());
+                terms.push((r, cf));
+            }
+        }
+    }
+    if (pinf && ninf) || (cinf && (pinf || ninf)) {
+        return Some(Expr::sym("Indeterminate"));
+    }
+    let mut out = Vec::new();
+    for (r, cf) in terms {
+        if num::is_exact_zero(&cf) {
+            continue;
+        }
+        if let Expr::Real(z) = cf {
+            if z == 0.0 {
+                // 1.5 x - 1.5 x leaves 0., as Mathematica does
+                numsum = Some(match numsum {
+                    None => Expr::Real(0.0),
+                    Some(s) => num::add(&s, &Expr::Real(0.0)),
+                });
+                continue;
+            }
+        }
+        out.push(mul_coef(&cf, r));
+    }
+    let infinite = pinf || ninf || cinf;
+    if pinf {
+        out.push(Expr::sym("Infinity"));
+    }
+    if ninf {
+        out.push(c("Times", vec![Expr::int(-1), Expr::sym("Infinity")]));
+    }
+    if cinf {
+        out.push(Expr::sym("ComplexInfinity"));
+    }
+    if let Some(s) = numsum {
+        if !infinite && !(num::is_exact_zero(&s) && !out.is_empty()) {
+            out.push(s);
+        }
+    }
+    out.sort_by(order);
+    Some(match out.len() {
+        0 => Expr::int(0),
+        1 => out.pop().unwrap(),
+        _ => c("Plus", out),
+    })
+}
+
+// ---------------------------------------------------------------------------
+// Times
+// ---------------------------------------------------------------------------
+
+fn split_power(a: &Expr) -> (Expr, Expr) {
+    if a.has_head("Power") && a.args().len() == 2 {
+        (a.args()[0].clone(), a.args()[1].clone())
+    } else {
+        (a.clone(), Expr::int(1))
+    }
+}
+
+fn add_exprs(a: &Expr, b: &Expr) -> Expr {
+    if a.is_number() && b.is_number() {
+        return num::add(a, b);
+    }
+    let mut v = Vec::new();
+    for x in [a, b] {
+        if x.has_head("Plus") {
+            v.extend(x.args().iter().cloned());
+        } else {
+            v.push(x.clone());
+        }
+    }
+    plus(&v).unwrap()
+}
+
+pub fn times(k: &mut Kernel, args: &[Expr]) -> Option<Expr> {
+    if args.is_empty() {
+        return Some(Expr::int(1));
+    }
+    if args.len() == 1 {
+        return Some(args[0].clone());
+    }
+    let mut prod = Expr::int(1);
+    let mut zero = false;
+    let mut infinite = false;
+    let mut groups: Vec<(Expr, Expr)> = Vec::new();
+    let mut index: HashMap<Expr, usize> = HashMap::new();
+    for a in args {
+        if a.is_number() {
+            if num::is_exact_zero(a) {
+                zero = true;
+            }
+            prod = num::mul(&prod, a);
+            continue;
+        }
+        if a.is_sym("Indeterminate") {
+            return Some(a.clone());
+        }
+        if a.is_sym("Infinity") || a.is_sym("ComplexInfinity") {
+            infinite = true;
+        }
+        let (b, x) = split_power(a);
+        match index.get(&b) {
+            Some(&i) => groups[i].1 = add_exprs(&groups[i].1, &x),
+            None => {
+                index.insert(b.clone(), groups.len());
+                groups.push((b, x));
+            }
+        }
+    }
+    if zero {
+        if infinite {
+            k.message("Infinity", "indet", "Indeterminate expression 0 Infinity encountered.");
+            return Some(Expr::sym("Indeterminate"));
+        }
+        return Some(Expr::int(0));
+    }
+    if let Expr::Real(z) = prod {
+        if z == 0.0 {
+            return Some(Expr::Real(0.0));
+        }
+    }
+    let mut factors: Vec<Expr> = Vec::new();
+    for (b, x) in groups {
+        let p = if num::is_exact_one(&x) {
+            b.clone()
+        } else {
+            match power(k, &b, &x) {
+                Some(v) => v,
+                None => c("Power", vec![b.clone(), x.clone()]),
+            }
+        };
+        push_factor(&mut prod, &mut factors, p);
+    }
+    combine_numeric_roots(k, &mut prod, &mut factors);
+    if infinite {
+        if num::is_neg(&prod) {
+            prod = Expr::int(-1);
+        } else if prod.is_number() && !num::is_zero(&prod) {
+            prod = Expr::int(1);
+        }
+    }
+    if num::is_exact_zero(&prod) {
+        return Some(Expr::int(0));
+    }
+    factors.sort_by(order);
+    // -(a + b) distributes
+    if factors.len() == 1 && factors[0].has_head("Plus") && matches!(&prod, Expr::Int(i) if *i == ib(-1)) {
+        let mut flat = Vec::new();
+        for t in factors[0].args() {
+            let t = times(k, &[Expr::int(-1), t.clone()]).unwrap();
+            if t.has_head("Plus") {
+                flat.extend(t.args().iter().cloned());
+            } else {
+                flat.push(t);
+            }
+        }
+        return plus(&flat);
+    }
+    let one = num::is_exact_one(&prod);
+    Some(match (factors.len(), one) {
+        (0, _) => prod,
+        (1, true) => factors.pop().unwrap(),
+        (_, true) => c("Times", factors),
+        _ => {
+            let mut v = vec![prod];
+            v.extend(factors);
+            c("Times", v)
+        }
+    })
+}
+
+fn push_factor(prod: &mut Expr, factors: &mut Vec<Expr>, p: Expr) {
+    if p.is_number() {
+        *prod = num::mul(prod, &p);
+    } else if p.has_head("Times") {
+        for f in p.args() {
+            push_factor(prod, factors, f.clone());
+        }
+    } else {
+        factors.push(p);
+    }
+}
+
+/// Sqrt[2] Sqrt[3] -> Sqrt[6]: merge numeric bases that share an exponent.
+fn combine_numeric_roots(k: &mut Kernel, prod: &mut Expr, factors: &mut Vec<Expr>) {
+    let mut by_exp: Vec<(Expr, Vec<usize>)> = Vec::new();
+    for (i, f) in factors.iter().enumerate() {
+        if f.has_head("Power") && num::is_exact(&f.args()[0]) && matches!(f.args()[1], Expr::Rat(_)) {
+            let x = &f.args()[1];
+            match by_exp.iter_mut().find(|(e, _)| e == x) {
+                Some((_, v)) => v.push(i),
+                None => by_exp.push((x.clone(), vec![i])),
+            }
+        }
+    }
+    let mut remove = Vec::new();
+    let mut add = Vec::new();
+    for (x, idx) in by_exp {
+        if idx.len() < 2 {
+            continue;
+        }
+        let mut base = Expr::int(1);
+        for &i in &idx {
+            base = num::mul(&base, &factors[i].args()[0]);
+            remove.push(i);
+        }
+        let p = power(k, &base, &x).unwrap_or_else(|| c("Power", vec![base, x]));
+        add.push(p);
+    }
+    if remove.is_empty() {
+        return;
+    }
+    remove.sort_unstable();
+    for i in remove.into_iter().rev() {
+        factors.remove(i);
+    }
+    for p in add {
+        push_factor(prod, factors, p);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Power
+// ---------------------------------------------------------------------------
+
+fn half() -> Expr {
+    num::rat(ib(1), ib(2))
+}
+
+pub fn power(k: &mut Kernel, b: &Expr, x: &Expr) -> Option<Expr> {
+    if num::is_exact_zero(x) {
+        if num::is_exact_zero(b) {
+            k.message("Power", "indet", "Indeterminate expression 0^0 encountered.");
+            return Some(Expr::sym("Indeterminate"));
+        }
+        return Some(Expr::int(1));
+    }
+    if num::is_exact_one(x) {
+        return Some(b.clone());
+    }
+    if num::is_exact_one(b) {
+        return Some(Expr::int(1));
+    }
+    if b.is_number() && x.is_number() {
+        return numeric_power(k, b, x);
+    }
+    if b.is_sym("I") {
+        if let Some(n) = x.as_i64() {
+            return Some(match n.rem_euclid(4) {
+                0 => Expr::int(1),
+                1 => Expr::sym("I"),
+                2 => Expr::int(-1),
+                _ => c("Times", vec![Expr::int(-1), Expr::sym("I")]),
+            });
+        }
+    }
+    if b.is_sym("E") {
+        if let Expr::Real(f) = x {
+            return Some(Expr::Real(f.exp()));
+        }
+        if x.has_head("Log") && x.args().len() == 1 {
+            return Some(x.args()[0].clone());
+        }
+    }
+    if let Expr::Real(f) = x {
+        if let Some(v) = constant_value(b) {
+            return Some(Expr::Real(v.powf(*f)));
+        }
+    }
+    if let Expr::Real(bf) = b {
+        if let Some(v) = constant_value(x) {
+            return Some(Expr::Real(bf.powf(v)));
+        }
+    }
+    // (b^e)^n with integer n
+    if b.has_head("Power") && b.args().len() == 2 && matches!(x, Expr::Int(_)) {
+        let e2 = mul_exprs(k, &b.args()[1], x);
+        return Some(c("Power", vec![b.args()[0].clone(), e2]));
+    }
+    if b.has_head("Times") {
+        if matches!(x, Expr::Int(_)) {
+            let fs: Vec<Expr> = b.args().iter().map(|f| c("Power", vec![f.clone(), x.clone()])).collect();
+            return Some(c("Times", fs));
+        }
+        // pull out a positive numeric coefficient: Sqrt[4 x] -> 2 Sqrt[x]
+        let a = b.args();
+        if a[0].is_number() && !num::is_neg(&a[0]) {
+            let rest = if a.len() == 2 { a[1].clone() } else { c("Times", a[1..].to_vec()) };
+            return Some(c("Times", vec![c("Power", vec![a[0].clone(), x.clone()]), c("Power", vec![rest, x.clone()])]));
+        }
+    }
+    if num::is_exact_zero(b) && x.is_number() {
+        if num::is_neg(x) {
+            k.message("Power", "infy", "Infinite expression 1/0 encountered.");
+            return Some(Expr::sym("ComplexInfinity"));
+        }
+        return Some(Expr::int(0));
+    }
+    if (b.is_sym("Infinity") || b.is_sym("ComplexInfinity")) && x.is_number() {
+        return Some(if num::is_neg(x) { Expr::int(0) } else { b.clone() });
+    }
+    None
+}
+
+fn mul_exprs(k: &mut Kernel, a: &Expr, b: &Expr) -> Expr {
+    if a.is_number() && b.is_number() {
+        return num::mul(a, b);
+    }
+    times(k, &[a.clone(), b.clone()]).unwrap()
+}
+
+/// Value of a numeric constant symbol (Pi, E, ...).
+pub fn constant_value(e: &Expr) -> Option<f64> {
+    match e.sym_name()? {
+        "Pi" => Some(std::f64::consts::PI),
+        "E" => Some(std::f64::consts::E),
+        "Degree" => Some(std::f64::consts::PI / 180.0),
+        "GoldenRatio" => Some((1.0 + 5f64.sqrt()) / 2.0),
+        "EulerGamma" => Some(0.577_215_664_901_532_9),
+        "Catalan" => Some(0.915_965_594_177_219_0),
+        _ => None,
+    }
+}
+
+fn numeric_power(k: &mut Kernel, b: &Expr, x: &Expr) -> Option<Expr> {
+    if matches!(b, Expr::Real(_)) || matches!(x, Expr::Real(_)) {
+        let (bf, xf) = (num::num_f64(b)?, num::num_f64(x)?);
+        if bf == 0.0 && xf < 0.0 {
+            k.message("Power", "infy", "Infinite expression 1/0 encountered.");
+            return Some(Expr::sym("ComplexInfinity"));
+        }
+        if bf < 0.0 && xf.fract() != 0.0 {
+            if xf.fract().abs() == 0.5 {
+                // (-a)^(n + 1/2) = a^(n+1/2) * I^(2n+1)
+                let m = (-bf).powf(xf);
+                let quarter = ((2.0 * xf).round() as i64).rem_euclid(4);
+                return Some(match quarter {
+                    1 => c("Times", vec![Expr::Real(m), Expr::sym("I")]),
+                    _ => c("Times", vec![Expr::Real(-m), Expr::sym("I")]),
+                });
+            }
+            // general complex results arrive with complex numbers in a later round
+            return None;
+        }
+        return Some(Expr::Real(bf.powf(xf)));
+    }
+    match x {
+        Expr::Int(n) => {
+            if num::is_exact_zero(b) {
+                if n.is_negative() {
+                    k.message("Power", "infy", "Infinite expression 1/0 encountered.");
+                    return Some(Expr::sym("ComplexInfinity"));
+                }
+                return Some(Expr::int(0));
+            }
+            let mag = num::ib_abs(n);
+            let e = match usize::try_from(&mag) {
+                Ok(e) => e,
+                Err(_) => {
+                    k.message("General", "ovfl", "Overflow occurred in computation.");
+                    return None;
+                }
+            };
+            let br = num::to_rat(b)?;
+            let bits = (br.numerator().bit_len().max(br.denominator().bit_len()) as f64) * e as f64;
+            if bits > 4.0e9 {
+                k.message("General", "ovfl", "Overflow occurred in computation.");
+                return None;
+            }
+            let pn = br.numerator().pow(e);
+            let pd = IBig::from(br.denominator().pow(e));
+            Some(if n.is_negative() { num::rat(pd, pn) } else { num::rat(pn, pd) })
+        }
+        Expr::Rat(r) => {
+            if let Expr::Rat(br) = b {
+                // (p/q)^x = p^x q^-x
+                let p = Expr::Int(br.numerator().clone());
+                let q = Expr::Int(IBig::from(br.denominator().clone()));
+                return Some(c("Times", vec![c("Power", vec![p, x.clone()]), c("Power", vec![q, num::neg(x)])]));
+            }
+            let n = match b {
+                Expr::Int(i) => i.clone(),
+                _ => return None,
+            };
+            let p = r.numerator().clone();
+            let q = IBig::from(r.denominator().clone());
+            if n.is_negative() {
+                if q == ib(2) && n != ib(-1) {
+                    // (-n)^(p/2) = I^p n^(p/2)
+                    let pos = Expr::Int(-n);
+                    return Some(c("Times", vec![c("Power", vec![Expr::sym("I"), Expr::Int(p)]), c("Power", vec![pos, x.clone()])]));
+                }
+                if q == ib(2) && n == ib(-1) {
+                    // (-1)^(p/2) = I^p
+                    return Some(c("Power", vec![Expr::sym("I"), Expr::Int(p)]));
+                }
+                return None;
+            }
+            root_power(&n, &p, &q)
+        }
+        _ => None,
+    }
+}
+
+/// n^(p/q) for a positive integer n, pulling out perfect powers.
+fn root_power(n: &IBig, p: &IBig, q: &IBig) -> Option<Expr> {
+    let qq = usize::try_from(q).ok()?;
+    // integer part of the exponent (toward zero)
+    let w = p / q;
+    let r = p - &w * q;
+    let rr = usize::try_from(&num::ib_abs(&r)).ok()?;
+    let wi = i64::try_from(&w).ok()?;
+    let mut outside = RBig::from(1);
+    if wi != 0 {
+        let m = n.pow(wi.unsigned_abs() as usize);
+        outside = if wi > 0 { RBig::from(m) } else { RBig::from_parts_signed(ib(1), m) };
+    }
+    if rr == 0 {
+        return Some(num::mk_rat(outside));
+    }
+    let fac = crate::builtins::numtheory::factor_for_roots(n);
+    let mut out_int = ib(1);
+    let mut inside: Vec<(IBig, usize)> = Vec::new();
+    for (prime, a) in fac {
+        let total = a * rr;
+        let o = total / qq;
+        let i = total % qq;
+        if o > 0 {
+            out_int *= prime.pow(o);
+        }
+        if i > 0 {
+            inside.push((prime, i));
+        }
+    }
+    let neg = r.is_negative();
+    let out_expr = if neg { num::mk_rat(outside / RBig::from(out_int)) } else { num::mk_rat(outside * RBig::from(out_int)) };
+    if inside.is_empty() {
+        return Some(out_expr);
+    }
+    // what is left inside is s^(g/q) where g divides every remaining exponent
+    let mut g = 0;
+    for (_, i) in &inside {
+        g = gcd_usize(g, *i);
+    }
+    let mut s = ib(1);
+    for (prime, i) in &inside {
+        s *= prime.pow(i / g);
+    }
+    let ex_num = if neg { -(g as i64) } else { g as i64 };
+    let ex = num::rat(ib(ex_num), ib(qq as i64));
+    let root = c("Power", vec![Expr::Int(s), ex]);
+    if num::is_exact_one(&out_expr) {
+        Some(root)
+    } else {
+        Some(c("Times", vec![out_expr, root]))
+    }
+}
+
+fn gcd_usize(a: usize, b: usize) -> usize {
+    if b == 0 {
+        a
+    } else {
+        gcd_usize(b, a % b)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Elementary functions
+// ---------------------------------------------------------------------------
+
+fn unary_num(k: &mut Kernel, e: &Expr, f: impl Fn(&Expr) -> Option<Expr>) -> R<Option<Expr>> {
+    if !argc(k, e, 1) {
+        return Ok(None);
+    }
+    let x = &e.args()[0];
+    if x.is_number() {
+        return Ok(f(x));
+    }
+    Ok(None)
+}
+
+fn round_half_even(x: &Expr) -> Option<IBig> {
+    let fl = num::floor(x)?;
+    let frac = num::sub(x, &Expr::Int(fl.clone()));
+    let h = if matches!(x, Expr::Real(_)) { Expr::Real(0.5) } else { half() };
+    match num::cmp(&frac, &h)? {
+        Ordering::Less => Some(fl),
+        Ordering::Greater => Some(fl + ib(1)),
+        Ordering::Equal => {
+            if (&fl % ib(2)) == ib(0) {
+                Some(fl)
+            } else {
+                Some(fl + ib(1))
+            }
+        }
+    }
+}
+
+fn rounding(k: &mut Kernel, e: &Expr, f: impl Fn(&Expr) -> Option<IBig>) -> R<Option<Expr>> {
+    if !argc(k, e, 1) {
+        return Ok(None);
+    }
+    let x = &e.args()[0];
+    if x.is_number() {
+        return Ok(f(x).map(Expr::Int));
+    }
+    if numeric_q(k, x) {
+        let v = to_numeric(k, x)?;
+        if let Expr::Real(_) = v {
+            return Ok(f(&v).map(Expr::Int));
+        }
+    }
+    Ok(None)
+}
+
+fn modulo(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
+    if !argc(k, e, 2) {
+        return Ok(None);
+    }
+    let (m, n) = (&e.args()[0], &e.args()[1]);
+    if !(m.is_number() && n.is_number()) {
+        return Ok(None);
+    }
+    if num::is_zero(n) {
+        k.message("Mod", "indet", "Indeterminate expression Mod[_, 0] encountered.");
+        return Ok(Some(Expr::sym("Indeterminate")));
+    }
+    if let (Expr::Int(a), Expr::Int(b)) = (m, n) {
+        return Ok(Some(Expr::Int(num::floor_divmod(a, b).1)));
+    }
+    let q = num::div(m, n);
+    let fl = Expr::Int(num::floor(&q).unwrap());
+    Ok(Some(num::sub(m, &num::mul(n, &fl))))
+}
+
+fn quotient(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
+    if !argc(k, e, 2) {
+        return Ok(None);
+    }
+    let (m, n) = (&e.args()[0], &e.args()[1]);
+    if !(m.is_number() && n.is_number()) {
+        return Ok(None);
+    }
+    if num::is_zero(n) {
+        k.message("Quotient", "infy", "Infinite expression Quotient[_, 0] encountered.");
+        return Ok(Some(Expr::sym("ComplexInfinity")));
+    }
+    Ok(num::floor(&num::div(m, n)).map(Expr::Int))
+}
+
+fn maxmin(k: &mut Kernel, is_max: bool, a: &[Expr]) -> R<Option<Expr>> {
+    fn flat(v: &mut Vec<Expr>, e: &Expr) {
+        if e.is_list() {
+            for x in e.args() {
+                flat(v, x);
+            }
+        } else {
+            v.push(e.clone());
+        }
+    }
+    let mut items = Vec::new();
+    for x in a {
+        flat(&mut items, x);
+    }
+    if items.is_empty() {
+        return Ok(Some(if is_max { c("Times", vec![Expr::int(-1), Expr::sym("Infinity")]) } else { Expr::sym("Infinity") }));
+    }
+    let mut best: Option<(Expr, f64)> = None;
+    let mut others = Vec::new();
+    for x in items {
+        match nvalue(k, &x)? {
+            Some(v) => {
+                let better = match &best {
+                    None => true,
+                    Some((bx, bv)) => {
+                        let ord = if x.is_number() && bx.is_number() {
+                            num::cmp(&x, bx).unwrap_or(Ordering::Equal)
+                        } else {
+                            v.partial_cmp(bv).unwrap_or(Ordering::Equal)
+                        };
+                        if is_max {
+                            ord == Ordering::Greater
+                        } else {
+                            ord == Ordering::Less
+                        }
+                    }
+                };
+                if better {
+                    best = Some((x, v));
+                }
+            }
+            None => {
+                if !others.contains(&x) {
+                    others.push(x);
+                }
+            }
+        }
+    }
+    if others.is_empty() {
+        return Ok(best.map(|b| b.0));
+    }
+    let mut v: Vec<Expr> = best.into_iter().map(|b| b.0).collect();
+    v.extend(others);
+    if v.len() == 1 {
+        return Ok(Some(v.pop().unwrap()));
+    }
+    v.sort_by(order);
+    Ok(Some(c(if is_max { "Max" } else { "Min" }, v)))
+}
+
+fn numer_denom(k: &mut Kernel, numer: bool, e: &Expr) -> R<Option<Expr>> {
+    if !argc(k, e, 1) {
+        return Ok(None);
+    }
+    let x = &e.args()[0];
+    match x {
+        Expr::Int(_) | Expr::Real(_) => return Ok(Some(if numer { x.clone() } else { Expr::int(1) })),
+        Expr::Rat(r) => {
+            return Ok(Some(if numer { Expr::Int(r.numerator().clone()) } else { Expr::Int(IBig::from(r.denominator().clone())) }))
+        }
+        _ => {}
+    }
+    let factors: Vec<Expr> = if x.has_head("Times") { x.args().to_vec() } else { vec![x.clone()] };
+    let mut nf = Vec::new();
+    let mut df = Vec::new();
+    for f in factors {
+        match &f {
+            Expr::Rat(r) => {
+                nf.push(Expr::Int(r.numerator().clone()));
+                df.push(Expr::Int(IBig::from(r.denominator().clone())));
+            }
+            _ if f.has_head("Power") && f.args()[1].is_number() && num::is_neg(&f.args()[1]) => {
+                df.push(c("Power", vec![f.args()[0].clone(), num::neg(&f.args()[1])]));
+            }
+            _ => nf.push(f),
+        }
+    }
+    Ok(Some(c("Times", if numer { nf } else { df })))
+}
+
+fn log(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
+    if !argr(k, e, 1, 2) {
+        return Ok(None);
+    }
+    let a = e.args();
+    if a.len() == 2 {
+        let (b, z) = (&a[0], &a[1]);
+        if let (Expr::Int(bi), Expr::Int(zi)) = (b, z) {
+            if *bi > ib(1) && *zi > ib(0) {
+                let mut p = ib(1);
+                let mut n = 0i64;
+                while p < *zi {
+                    p *= bi;
+                    n += 1;
+                }
+                if p == *zi {
+                    return Ok(Some(Expr::int(n)));
+                }
+            }
+        }
+        if let (Some(bf), Some(zf)) = (num::num_f64(b), num::num_f64(z)) {
+            if matches!(b, Expr::Real(_)) || matches!(z, Expr::Real(_)) {
+                return Ok(Some(Expr::Real(zf.ln() / bf.ln())));
+            }
+        }
+        return Ok(Some(c("Times", vec![c("Log", vec![z.clone()]), c("Power", vec![c("Log", vec![b.clone()]), Expr::int(-1)])])));
+    }
+    let x = &a[0];
+    match x {
+        Expr::Real(f) => {
+            if *f > 0.0 {
+                return Ok(Some(Expr::Real(f.ln())));
+            }
+            if *f < 0.0 {
+                return Ok(Some(c("Plus", vec![Expr::Real((-f).ln()), c("Times", vec![Expr::Real(std::f64::consts::PI), Expr::sym("I")])])));
+            }
+            return Ok(Some(c("Times", vec![Expr::int(-1), Expr::sym("Infinity")])));
+        }
+        Expr::Int(i) => {
+            if *i == ib(1) {
+                return Ok(Some(Expr::int(0)));
+            }
+            if *i == ib(0) {
+                return Ok(Some(c("Times", vec![Expr::int(-1), Expr::sym("Infinity")])));
+            }
+        }
+        Expr::Rat(r) => {
+            if r.numerator() == &ib(1) {
+                return Ok(Some(c("Times", vec![Expr::int(-1), c("Log", vec![Expr::Int(IBig::from(r.denominator().clone()))])])));
+            }
+        }
+        _ => {}
+    }
+    if x.is_sym("E") {
+        return Ok(Some(Expr::int(1)));
+    }
+    if x.has_head("Power") && x.args()[0].is_sym("E") && x.args()[1].is_number() {
+        return Ok(Some(x.args()[1].clone()));
+    }
+    if x.is_sym("Infinity") {
+        return Ok(Some(x.clone()));
+    }
+    Ok(None)
+}
+
+/// Rational multiple of Pi, if the argument is one.
+fn pi_multiple(x: &Expr) -> Option<RBig> {
+    if num::is_exact_zero(x) {
+        return Some(RBig::from(0));
+    }
+    if x.is_sym("Pi") {
+        return Some(RBig::from(1));
+    }
+    if x.has_head("Times") && x.args().len() == 2 && x.args()[1].is_sym("Pi") {
+        return num::to_rat(&x.args()[0]);
+    }
+    None
+}
+
+/// Exact Sin[r Pi] for denominators 1, 2, 3, 4, 6.
+fn sin_pi(k: &mut Kernel, r: &RBig) -> R<Option<Expr>> {
+    let mut r = r.clone() - RBig::from((r.clone() / RBig::from(2)).floor() * IBig::from(2));
+    let mut sign = 1i64;
+    if r >= RBig::from(1) {
+        r -= RBig::from(1);
+        sign = -1;
+    }
+    let num = r.numerator().clone();
+    let den = IBig::from(r.denominator().clone());
+    let key = (i64::try_from(&num).unwrap_or(-1), i64::try_from(&den).unwrap_or(-1));
+    let h = half();
+    let v = match key {
+        (0, _) => Expr::int(0),
+        (1, 6) | (5, 6) => h,
+        (1, 4) | (3, 4) => c("Power", vec![Expr::int(2), num::rat(ib(-1), ib(2))]),
+        (1, 3) | (2, 3) => c("Times", vec![h, c("Power", vec![Expr::int(3), half()])]),
+        (1, 2) => Expr::int(1),
+        _ => return Ok(None),
+    };
+    let v = if sign < 0 { c("Times", vec![Expr::int(-1), v]) } else { v };
+    k.eval(&v).map(Some)
+}
+
+fn is_negated(x: &Expr) -> bool {
+    (x.is_number() && num::is_neg(x)) || (x.has_head("Times") && x.args()[0].is_number() && num::is_neg(&x.args()[0]))
+}
+
+fn trig(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
+    if !argc(k, e, 1) {
+        return Ok(None);
+    }
+    let x = &e.args()[0];
+    if let Expr::Real(f) = x {
+        let v = match name {
+            "Sin" => f.sin(),
+            "Cos" => f.cos(),
+            "Tan" => f.tan(),
+            "Cot" => 1.0 / f.tan(),
+            "Sec" => 1.0 / f.cos(),
+            _ => 1.0 / f.sin(),
+        };
+        return Ok(Some(Expr::Real(v)));
+    }
+    if let Some(r) = pi_multiple(x) {
+        let s = sin_pi(k, &r)?;
+        let co = sin_pi(k, &(r.clone() + RBig::from_parts_signed(ib(1), ib(2))))?;
+        if let (Some(s), Some(co)) = (s, co) {
+            let div = |k: &mut Kernel, a: Expr, b: Expr| -> R<Option<Expr>> {
+                if num::is_exact_zero(&b) {
+                    return Ok(Some(Expr::sym("ComplexInfinity")));
+                }
+                k.eval(&c("Times", vec![a, c("Power", vec![b, Expr::int(-1)])])).map(Some)
+            };
+            return match name {
+                "Sin" => Ok(Some(s)),
+                "Cos" => Ok(Some(co)),
+                "Tan" => div(k, s, co),
+                "Cot" => div(k, co, s),
+                "Sec" => div(k, Expr::int(1), co),
+                _ => div(k, Expr::int(1), s),
+            };
+        }
+    }
+    if is_negated(x) {
+        let nx = k.eval(&c("Times", vec![Expr::int(-1), x.clone()]))?;
+        let f = c(name, vec![nx]);
+        return Ok(Some(if name == "Cos" || name == "Sec" { f } else { c("Times", vec![Expr::int(-1), f]) }));
+    }
+    Ok(None)
+}
+
+fn inverse_trig(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
+    let a = e.args();
+    if name == "ArcTan" && a.len() == 2 {
+        if let (Some(x), Some(y)) = (num::num_f64(&a[0]), num::num_f64(&a[1])) {
+            if matches!(a[0], Expr::Real(_)) || matches!(a[1], Expr::Real(_)) {
+                return Ok(Some(Expr::Real(y.atan2(x))));
+            }
+        }
+        return Ok(None);
+    }
+    if !argc(k, e, 1) {
+        return Ok(None);
+    }
+    let x = &a[0];
+    if let Expr::Real(f) = x {
+        let v = match name {
+            "ArcSin" => f.asin(),
+            "ArcCos" => f.acos(),
+            "ArcTan" => f.atan(),
+            "Sinh" => f.sinh(),
+            "Cosh" => f.cosh(),
+            _ => f.tanh(),
+        };
+        if v.is_nan() {
+            return Ok(None);
+        }
+        return Ok(Some(Expr::Real(v)));
+    }
+    if num::is_exact_zero(x) {
+        return Ok(Some(match name {
+            "ArcCos" => c("Times", vec![half(), Expr::sym("Pi")]),
+            "Cosh" => Expr::int(1),
+            _ => Expr::int(0),
+        }));
+    }
+    if num::is_exact_one(x) {
+        let v = match name {
+            "ArcSin" => Some(c("Times", vec![half(), Expr::sym("Pi")])),
+            "ArcCos" => Some(Expr::int(0)),
+            "ArcTan" => Some(c("Times", vec![num::rat(ib(1), ib(4)), Expr::sym("Pi")])),
+            _ => None,
+        };
+        return Ok(v);
+    }
+    Ok(None)
+}
+
+// ---------------------------------------------------------------------------
+// Numeric evaluation and comparison
+// ---------------------------------------------------------------------------
+
+pub fn numeric_q(k: &Kernel, e: &Expr) -> bool {
+    match e {
+        Expr::Int(_) | Expr::Rat(_) | Expr::Real(_) => true,
+        Expr::Sym(_) => constant_value(e).is_some(),
+        Expr::Fn(n) => match n.head.sym_name() {
+            Some(h) => k.attrs(h) & attr::NUMERIC_FUNCTION != 0 && n.args.iter().all(|a| numeric_q(k, a)),
+            None => false,
+        },
+        _ => false,
+    }
+}
+
+fn numericize(e: &Expr) -> Expr {
+    match e {
+        Expr::Int(_) | Expr::Rat(_) => Expr::Real(num::num_f64(e).unwrap()),
+        Expr::Sym(_) => match constant_value(e) {
+            Some(v) => Expr::Real(v),
+            None => e.clone(),
+        },
+        Expr::Fn(n) => {
+            if matches!(n.head.sym_name(), Some("Hold") | Some("HoldForm") | Some("HoldComplete")) {
+                return e.clone();
+            }
+            // keep exponents like x^2 exact, as Mathematica does
+            if n.head.is_sym("Power") && n.args.len() == 2 && matches!(n.args[1], Expr::Int(_)) && !n.args[0].is_number() {
+                return Expr::new(n.head.clone(), vec![numericize(&n.args[0]), n.args[1].clone()]);
+            }
+            Expr::new(n.head.clone(), n.args.iter().map(numericize).collect())
+        }
+        _ => e.clone(),
+    }
+}
+
+/// N[e]: machine-precision numeric value.
+pub fn to_numeric(k: &mut Kernel, e: &Expr) -> R<Expr> {
+    let x = numericize(e);
+    k.eval(&x)
+}
+
+/// A real-number value for numeric quantities (None if not numeric).
+pub fn nvalue(k: &mut Kernel, e: &Expr) -> R<Option<f64>> {
+    if let Some(v) = num::num_f64(e) {
+        return Ok(Some(v));
+    }
+    if e.is_sym("Infinity") {
+        return Ok(Some(f64::INFINITY));
+    }
+    if is_neg_infinity(e) {
+        return Ok(Some(f64::NEG_INFINITY));
+    }
+    if numeric_q(k, e) {
+        let v = to_numeric(k, e)?;
+        return Ok(num::num_f64(&v));
+    }
+    Ok(None)
+}
+
+fn close(a: f64, b: f64) -> bool {
+    a == b || (a - b).abs() <= 1e-12 * a.abs().max(b.abs())
+}
+
+/// Some(true/false) when equality can be decided.
+fn equal_pair(k: &mut Kernel, a: &Expr, b: &Expr) -> R<Option<bool>> {
+    if a == b {
+        return Ok(Some(true));
+    }
+    if a.is_number() && b.is_number() {
+        if num::is_exact(a) && num::is_exact(b) {
+            return Ok(Some(false));
+        }
+        return Ok(Some(close(num::num_f64(a).unwrap(), num::num_f64(b).unwrap())));
+    }
+    if let (Expr::Str(_), Expr::Str(_)) = (a, b) {
+        return Ok(Some(false));
+    }
+    if (matches!(a, Expr::Str(_)) && b.is_number()) || (a.is_number() && matches!(b, Expr::Str(_))) {
+        return Ok(Some(false));
+    }
+    if a.is_list() && b.is_list() {
+        if a.args().len() != b.args().len() {
+            return Ok(Some(false));
+        }
+        let mut all = true;
+        for (x, y) in a.args().iter().zip(b.args()) {
+            match equal_pair(k, x, y)? {
+                Some(false) => return Ok(Some(false)),
+                Some(true) => {}
+                None => all = false,
+            }
+        }
+        return Ok(if all { Some(true) } else { None });
+    }
+    if numeric_q(k, a) && numeric_q(k, b) {
+        if let (Some(x), Some(y)) = (nvalue(k, a)?, nvalue(k, b)?) {
+            return Ok(Some(close(x, y)));
+        }
+    }
+    if (a.is_true() || a.is_false()) && (b.is_true() || b.is_false()) {
+        return Ok(Some(false));
+    }
+    Ok(None)
+}
+
+fn equal(k: &mut Kernel, is_equal: bool, a: &[Expr]) -> R<Option<Expr>> {
+    if a.len() < 2 {
+        return Ok(Some(Expr::tru()));
+    }
+    let mut undecided = false;
+    if is_equal {
+        for w in a.windows(2) {
+            match equal_pair(k, &w[0], &w[1])? {
+                Some(false) => return Ok(Some(Expr::fals())),
+                Some(true) => {}
+                None => undecided = true,
+            }
+        }
+    } else {
+        // Unequal: all pairs distinct
+        for i in 0..a.len() {
+            for j in i + 1..a.len() {
+                match equal_pair(k, &a[i], &a[j])? {
+                    Some(true) => return Ok(Some(Expr::fals())),
+                    Some(false) => {}
+                    None => undecided = true,
+                }
+            }
+        }
+    }
+    Ok(if undecided { None } else { Some(Expr::tru()) })
+}
+
+fn inequality(k: &mut Kernel, name: &str, a: &[Expr]) -> R<Option<Expr>> {
+    if a.len() < 2 {
+        return Ok(Some(Expr::tru()));
+    }
+    let ok = |o: Ordering| match name {
+        "Less" => o == Ordering::Less,
+        "Greater" => o == Ordering::Greater,
+        "LessEqual" => o != Ordering::Greater,
+        _ => o != Ordering::Less,
+    };
+    for w in a.windows(2) {
+        let o = if w[0].is_number() && w[1].is_number() {
+            num::cmp(&w[0], &w[1])
+        } else {
+            match (nvalue(k, &w[0])?, nvalue(k, &w[1])?) {
+                (Some(x), Some(y)) => x.partial_cmp(&y),
+                _ => return Ok(None),
+            }
+        };
+        match o {
+            Some(o) => {
+                if !ok(o) {
+                    return Ok(Some(Expr::fals()));
+                }
+            }
+            None => return Ok(None),
+        }
+    }
+    Ok(Some(Expr::tru()))
+}

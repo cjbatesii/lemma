@@ -1,0 +1,11 @@
+[package]
+name = "lemma-console"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "lemma-console"
+path = "src/main.rs"
+
+[dependencies]
+lemma-kernel = { path = "../kernel" }

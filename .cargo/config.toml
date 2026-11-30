@@ -1,0 +1,4 @@
+# Test threads get a large stack, like the kernel thread in the app does,
+# so deep-recursion tests reach $RecursionLimit instead of overflowing.
+[env]
+RUST_MIN_STACK = "536870912"

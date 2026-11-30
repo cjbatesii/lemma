@@ -1,0 +1,81 @@
+{
+  "format": "lemma-notebook",
+  "version": 1,
+  "cells": [
+    {
+      "input": "(* Welcome to Lemma. Click a cell and press Shift+Enter to evaluate it. *)\n2^100",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "1/3 + 1/6",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Sqrt[72]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(x + y) + 3 x - y",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "N[Pi]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Exact values of trig functions at multiples of Pi *)\nTable[Sin[k Pi/6], {k, 0, 6}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Define a function with a pattern, then use it *)\nf[x_] := x^2 + 1\nf /@ {1, 2, 3, a}",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Rules and replacement *)\nx^2 + 2 x + 1 /. x -> 3",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Recursion with memoization *)\nfib[0] = 0; fib[1] = 1;\nfib[n_] := fib[n] = fib[n - 1] + fib[n - 2]\nfib[150]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Pattern conditions *)\ncollatz[n_ /; EvenQ[n]] := n/2\ncollatz[n_] := 3 n + 1\nNestList[collatz, 27, 20]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Pure functions *)\nSelect[Range[50], PrimeQ[#] && Mod[#, 4] == 1 &]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "FactorInteger[2^64 + 1]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "m = {{1, 2}, {3, 4}};\nMatrixForm[m . m]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Procedural code works too *)\nModule[{s = 0}, Do[s += 1/k^2, {k, 1, 1000}]; N[s]]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* An endless loop: press Alt+. to abort it *)\n(* While[True, Null] *)",
+      "label": "",
+      "outputs": []
+    }
+  ]
+}

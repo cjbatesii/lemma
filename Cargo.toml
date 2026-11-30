@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["kernel", "notebook", "console"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Proprietary"
+
+[profile.release]
+opt-level = 3
+debug = false
+strip = true
+panic = "unwind"
+
+[profile.dev]
+opt-level = 1

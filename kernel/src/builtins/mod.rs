@@ -1,0 +1,201 @@
+//! Built-in functions. Each submodule exposes
+//! `call(k, name, e) -> Option<R<Option<Expr>>>`: `None` when the name is not
+//! one of its functions, otherwise the rewrite result (`Ok(None)` = leave
+//! the expression unevaluated).
+
+pub mod arith;
+pub mod control;
+pub mod lists;
+pub mod numtheory;
+pub mod strings;
+
+use crate::eval::attr::*;
+use crate::eval::{Kernel, R};
+use crate::expr::Expr;
+
+pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
+    if let Some(r) = arith::call(k, name, e) {
+        return r;
+    }
+    if let Some(r) = control::call(k, name, e) {
+        return r;
+    }
+    if let Some(r) = lists::call(k, name, e) {
+        return r;
+    }
+    if let Some(r) = numtheory::call(k, name, e) {
+        return r;
+    }
+    if let Some(r) = strings::call(k, name, e) {
+        return r;
+    }
+    Ok(None)
+}
+
+pub(crate) fn c(h: &str, args: Vec<Expr>) -> Expr {
+    Expr::call(h, args)
+}
+
+fn plural(n: usize, w: &str) -> String {
+    if n == 1 {
+        format!("1 {}", w)
+    } else {
+        format!("{} {}s", n, w)
+    }
+}
+
+/// Check the argument count; emits a message like Mathematica's f::argx.
+pub(crate) fn argc(k: &mut Kernel, e: &Expr, n: usize) -> bool {
+    argr(k, e, n, n)
+}
+
+pub(crate) fn argr(k: &mut Kernel, e: &Expr, min: usize, max: usize) -> bool {
+    let got = e.args().len();
+    if got >= min && got <= max {
+        return true;
+    }
+    let name = e.head_name().unwrap_or("f").to_string();
+    let expected = if min == max {
+        format!("{} {} expected", plural(min, "argument"), if min == 1 { "is" } else { "are" })
+    } else if max == usize::MAX {
+        format!("at least {} expected", plural(min, "argument"))
+    } else {
+        format!("between {} and {} arguments are expected", min, max)
+    };
+    k.message(&name, "argx", &format!("{} called with {}; {}.", name, plural(got, "argument"), expected));
+    false
+}
+
+pub const ATTRIBUTES: &[(&str, u32)] = &[
+    ("Plus", FLAT | ORDERLESS | ONE_IDENTITY | LISTABLE | NUMERIC_FUNCTION),
+    ("Times", FLAT | ORDERLESS | ONE_IDENTITY | LISTABLE | NUMERIC_FUNCTION),
+    ("Power", LISTABLE | NUMERIC_FUNCTION | ONE_IDENTITY),
+    ("Sqrt", LISTABLE | NUMERIC_FUNCTION),
+    ("Exp", LISTABLE | NUMERIC_FUNCTION),
+    ("Log", LISTABLE | NUMERIC_FUNCTION),
+    ("Sin", LISTABLE | NUMERIC_FUNCTION),
+    ("Cos", LISTABLE | NUMERIC_FUNCTION),
+    ("Tan", LISTABLE | NUMERIC_FUNCTION),
+    ("Cot", LISTABLE | NUMERIC_FUNCTION),
+    ("Sec", LISTABLE | NUMERIC_FUNCTION),
+    ("Csc", LISTABLE | NUMERIC_FUNCTION),
+    ("ArcSin", LISTABLE | NUMERIC_FUNCTION),
+    ("ArcCos", LISTABLE | NUMERIC_FUNCTION),
+    ("ArcTan", LISTABLE | NUMERIC_FUNCTION),
+    ("Sinh", LISTABLE | NUMERIC_FUNCTION),
+    ("Cosh", LISTABLE | NUMERIC_FUNCTION),
+    ("Tanh", LISTABLE | NUMERIC_FUNCTION),
+    ("Abs", LISTABLE | NUMERIC_FUNCTION),
+    ("Sign", LISTABLE | NUMERIC_FUNCTION),
+    ("Floor", LISTABLE | NUMERIC_FUNCTION),
+    ("Ceiling", LISTABLE | NUMERIC_FUNCTION),
+    ("Round", LISTABLE | NUMERIC_FUNCTION),
+    ("IntegerPart", LISTABLE | NUMERIC_FUNCTION),
+    ("FractionalPart", LISTABLE | NUMERIC_FUNCTION),
+    ("Mod", LISTABLE | NUMERIC_FUNCTION),
+    ("Quotient", LISTABLE | NUMERIC_FUNCTION),
+    ("Factorial", LISTABLE | NUMERIC_FUNCTION),
+    ("Binomial", LISTABLE | NUMERIC_FUNCTION),
+    ("Numerator", LISTABLE),
+    ("Denominator", LISTABLE),
+    ("GCD", FLAT | ORDERLESS | ONE_IDENTITY | LISTABLE),
+    ("LCM", FLAT | ORDERLESS | ONE_IDENTITY | LISTABLE),
+    ("Max", FLAT | ORDERLESS | ONE_IDENTITY | NUMERIC_FUNCTION),
+    ("Min", FLAT | ORDERLESS | ONE_IDENTITY | NUMERIC_FUNCTION),
+    ("PrimeQ", LISTABLE),
+    ("Prime", LISTABLE),
+    ("PrimePi", LISTABLE),
+    ("NextPrime", LISTABLE),
+    ("EulerPhi", LISTABLE),
+    ("MoebiusMu", LISTABLE),
+    ("Fibonacci", LISTABLE),
+    ("DivisorSigma", LISTABLE),
+    ("PowerMod", LISTABLE),
+    ("JacobiSymbol", LISTABLE),
+    ("Divisors", LISTABLE),
+    ("IntegerDigits", LISTABLE),
+    ("And", FLAT | HOLD_ALL | ONE_IDENTITY),
+    ("Or", FLAT | HOLD_ALL | ONE_IDENTITY),
+    ("Xor", FLAT | ORDERLESS | ONE_IDENTITY),
+    ("If", HOLD_REST),
+    ("Which", HOLD_ALL),
+    ("Switch", HOLD_REST),
+    ("Do", HOLD_ALL),
+    ("For", HOLD_ALL),
+    ("While", HOLD_ALL),
+    ("Table", HOLD_ALL),
+    ("Sum", HOLD_ALL),
+    ("Product", HOLD_ALL),
+    ("CompoundExpression", HOLD_ALL),
+    ("Module", HOLD_ALL),
+    ("Block", HOLD_ALL),
+    ("With", HOLD_ALL),
+    ("Function", HOLD_ALL),
+    ("Set", HOLD_FIRST | SEQUENCE_HOLD),
+    ("SetDelayed", HOLD_ALL | SEQUENCE_HOLD),
+    ("Unset", HOLD_FIRST),
+    ("Clear", HOLD_ALL),
+    ("ClearAll", HOLD_ALL),
+    ("Hold", HOLD_ALL),
+    ("HoldForm", HOLD_ALL),
+    ("HoldPattern", HOLD_ALL),
+    ("HoldComplete", HOLD_ALL_COMPLETE),
+    ("RuleDelayed", HOLD_REST | SEQUENCE_HOLD),
+    ("Rule", SEQUENCE_HOLD),
+    ("Condition", HOLD_ALL),
+    ("Pattern", HOLD_FIRST),
+    ("Timing", HOLD_ALL),
+    ("AbsoluteTiming", HOLD_ALL),
+    ("Attributes", HOLD_ALL),
+    ("SetAttributes", HOLD_FIRST),
+    ("ClearAttributes", HOLD_FIRST),
+    ("Protect", HOLD_ALL),
+    ("Unprotect", HOLD_ALL),
+    ("Increment", HOLD_FIRST),
+    ("Decrement", HOLD_FIRST),
+    ("PreIncrement", HOLD_FIRST),
+    ("PreDecrement", HOLD_FIRST),
+    ("AddTo", HOLD_FIRST),
+    ("SubtractFrom", HOLD_FIRST),
+    ("TimesBy", HOLD_FIRST),
+    ("DivideBy", HOLD_FIRST),
+    ("AppendTo", HOLD_FIRST),
+    ("PrependTo", HOLD_FIRST),
+    ("Catch", HOLD_FIRST),
+    ("Definition", HOLD_ALL),
+    ("Dot", FLAT | ONE_IDENTITY),
+    ("StringJoin", FLAT | ONE_IDENTITY),
+    ("Unevaluated", HOLD_ALL_COMPLETE),
+];
+
+/// Every built-in symbol, so they can be Protected and shown as known in the notebook.
+pub const NAMES: &[&str] = &[
+    "Abs", "AbsoluteTiming", "Accumulate", "AddTo", "All", "Alternatives", "And", "Append", "AppendTo", "Apply",
+    "ArcCos", "ArcSin", "ArcTan", "Array", "AtomQ", "Attributes", "Binomial", "Blank", "BlankNullSequence",
+    "BlankSequence", "Block", "Boole", "Break", "Cases", "Catalan", "Catch", "Ceiling", "Characters",
+    "ChineseRemainder", "Clear", "ClearAll", "ClearAttributes", "Complement", "ComplexInfinity",
+    "CompoundExpression", "Condition", "ConstantArray", "Continue", "Cos", "Cosh", "Cot", "Count", "Csc",
+    "Decrement", "Definition", "Degree", "DeleteCases", "DeleteDuplicates", "Denominator", "Depth",
+    "Differences", "Divide", "DivideBy", "Divisors", "DivisorSigma", "Do", "Dot", "Drop", "E", "Echo",
+    "Equal", "EulerGamma", "EulerPhi", "Evaluate", "EvenQ", "Exp", "ExtendedGCD", "FactorInteger",
+    "Factorial", "False", "Fibonacci", "First", "FixedPoint", "FixedPointList", "Flatten", "Floor", "Fold",
+    "FoldList", "For", "FractionalPart", "FreeQ", "FromCharacterCode", "FromDigits", "FullForm", "Function",
+    "GCD", "GoldenRatio", "Greater", "GreaterEqual", "Head", "Hold", "HoldComplete", "HoldForm", "HoldPattern",
+    "I", "Identity", "If", "Increment", "Indeterminate", "Infinity", "InputForm", "Integer", "IntegerDigits",
+    "IntegerPart", "IntegerQ", "IntegerString", "Intersection", "JacobiSymbol", "Join", "Last", "LCM",
+    "LeafCount", "Length", "Less", "LessEqual", "List", "ListQ", "Log", "Map", "MapIndexed", "MatchQ",
+    "MatrixForm", "MatrixQ", "Max", "Mean", "MemberQ", "Min", "Minus", "Mod", "Module", "MoebiusMu", "Most",
+    "N", "Negative", "Nest", "NestList", "NestWhile", "NextPrime", "NonNegative", "NonPositive", "Not", "Null",
+    "NumberQ", "Numerator", "NumericQ", "OddQ", "Optional", "Or", "OrderedQ", "Out", "Outer", "Part",
+    "Partition", "Pattern", "PatternTest", "Permutations", "Pi", "Plus", "Position", "Positive", "Power",
+    "PowerMod", "PreDecrement", "PreIncrement", "Prepend", "PrependTo", "Prime", "PrimePi", "PrimeQ", "Print",
+    "Product", "Protect", "Quotient", "RandomInteger", "RandomReal", "Range", "Rational", "Real", "ReleaseHold",
+    "Replace", "ReplaceAll", "ReplaceRepeated", "Rest", "Return", "Reverse", "Riffle", "Round", "Rule",
+    "RuleDelayed", "SameQ", "Sec", "SeedRandom", "Select", "Sequence", "Set", "SetAttributes", "SetDelayed",
+    "Sign", "Sin", "Sinh", "Slot", "SlotSequence", "Sort", "SortBy", "Span", "Sqrt", "String", "StringDrop",
+    "StringJoin", "StringLength", "StringQ", "StringReplace", "StringReverse", "StringSplit", "StringTake",
+    "Subsets", "Subtract", "SubtractFrom", "Sum", "Switch", "Symbol", "Table", "TableForm", "Take", "Tan",
+    "Tanh", "Thread", "Throw", "Times", "TimesBy", "Timing", "ToCharacterCode", "ToExpression", "ToLowerCase",
+    "ToString", "ToUpperCase", "Total", "Transpose", "True", "TrueQ", "Tuples", "Unevaluated", "Union",
+    "Unequal", "Unprotect", "UnsameQ", "Unset", "VectorQ", "Verbatim", "Which", "While", "With", "Xor",
+];

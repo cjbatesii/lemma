@@ -1,0 +1,851 @@
+//! The evaluator: Mathematica's standard evaluation sequence.
+//!
+//! An expression is rewritten repeatedly until it stops changing:
+//! the head is evaluated, then the arguments (unless held), Sequence and
+//! Flat arguments are spliced, Listable functions thread over lists,
+//! Orderless arguments are sorted, and finally user definitions and then
+//! built-in rules are tried.
+
+use crate::builtins;
+use crate::expr::{order, Expr, Normal};
+use crate::format;
+use crate::parse;
+use crate::pattern::{has_pattern, subst, subst_with};
+use std::collections::HashMap;
+use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+
+pub mod attr {
+    pub const HOLD_FIRST: u32 = 1;
+    pub const HOLD_REST: u32 = 2;
+    pub const HOLD_ALL: u32 = 3;
+    pub const HOLD_ALL_COMPLETE: u32 = 4;
+    pub const FLAT: u32 = 8;
+    pub const ORDERLESS: u32 = 16;
+    pub const ONE_IDENTITY: u32 = 32;
+    pub const LISTABLE: u32 = 64;
+    pub const PROTECTED: u32 = 128;
+    pub const NUMERIC_FUNCTION: u32 = 256;
+    pub const SEQUENCE_HOLD: u32 = 512;
+    pub const LOCKED: u32 = 1024;
+    pub const TEMPORARY: u32 = 2048;
+
+    pub const NAMES: &[(&str, u32)] = &[
+        ("Flat", FLAT),
+        ("HoldAll", HOLD_ALL),
+        ("HoldAllComplete", HOLD_ALL_COMPLETE),
+        ("HoldFirst", HOLD_FIRST),
+        ("HoldRest", HOLD_REST),
+        ("Listable", LISTABLE),
+        ("Locked", LOCKED),
+        ("NumericFunction", NUMERIC_FUNCTION),
+        ("OneIdentity", ONE_IDENTITY),
+        ("Orderless", ORDERLESS),
+        ("Protected", PROTECTED),
+        ("SequenceHold", SEQUENCE_HOLD),
+        ("Temporary", TEMPORARY),
+    ];
+}
+
+/// Non-local control flow travels as the error side of a Result.
+#[derive(Debug, Clone)]
+pub enum Flow {
+    Abort,
+    Return(Expr),
+    Break,
+    Continue,
+    Throw(Expr, Option<Expr>),
+}
+
+pub type R<T> = Result<T, Flow>;
+
+#[derive(Clone, Debug)]
+pub struct Rule {
+    pub lhs: Expr,
+    pub rhs: Expr,
+    pub delayed: bool,
+}
+
+#[derive(Clone, Default, Debug)]
+pub struct Defs {
+    pub own: Option<(Expr, bool)>,
+    pub down: Vec<Rc<Rule>>,
+    pub sub: Vec<Rc<Rule>>,
+    pub attrs: u32,
+}
+
+/// What the kernel reports while evaluating a cell.
+#[derive(Clone, Debug)]
+pub enum Output {
+    Print(String),
+    Message(String),
+    Result { line: usize, text: String },
+}
+
+enum Step {
+    Done(Expr),
+    Again(Expr),
+}
+
+pub struct Kernel {
+    pub defs: HashMap<Rc<str>, Defs>,
+    pub line: usize,
+    pub outs: HashMap<usize, Expr>,
+    pub abort: Arc<AtomicBool>,
+    depth: usize,
+    pub recursion_limit: usize,
+    pub iteration_limit: usize,
+    sink: Box<dyn FnMut(Output)>,
+    pub module_n: u64,
+    pub rng: u64,
+}
+
+/// Smaller score = more specific rule = tried first.
+fn rule_score(lhs: &Expr) -> u32 {
+    fn walk(e: &Expr, s: &mut u32) {
+        if let Expr::Fn(n) = e {
+            match n.head.sym_name() {
+                Some("Blank") => *s += if n.args.is_empty() { 10 } else { 1 },
+                Some("BlankSequence") => *s += 100,
+                Some("BlankNullSequence") => *s += 200,
+                _ => {}
+            }
+            walk(&n.head, s);
+            for a in &n.args {
+                walk(a, s);
+            }
+        }
+    }
+    let mut s = 0;
+    walk(lhs, &mut s);
+    s
+}
+
+impl Kernel {
+    pub fn new(sink: Box<dyn FnMut(Output)>) -> Kernel {
+        let mut k = Kernel {
+            defs: HashMap::new(),
+            line: 0,
+            outs: HashMap::new(),
+            abort: Arc::new(AtomicBool::new(false)),
+            depth: 0,
+            recursion_limit: 1024,
+            iteration_limit: 4096,
+            sink,
+            module_n: 1,
+            rng: 0x2545_F491_4F6C_DD1D,
+        };
+        for (name, a) in builtins::ATTRIBUTES {
+            k.defs.entry(crate::expr::intern(name)).or_default().attrs = *a | attr::PROTECTED;
+        }
+        for name in builtins::NAMES {
+            k.defs.entry(crate::expr::intern(name)).or_default().attrs |= attr::PROTECTED;
+        }
+        k
+    }
+
+    pub fn attrs(&self, name: &str) -> u32 {
+        self.defs.get(name).map(|d| d.attrs).unwrap_or(0)
+    }
+
+    pub fn message(&mut self, sym: &str, tag: &str, text: &str) {
+        (self.sink)(Output::Message(format!("{}::{}: {}", sym, tag, text)));
+    }
+
+    pub fn print(&mut self, text: String) {
+        (self.sink)(Output::Print(text));
+    }
+
+    pub fn check_abort(&self) -> R<()> {
+        if self.abort.load(Ordering::Relaxed) {
+            Err(Flow::Abort)
+        } else {
+            Ok(())
+        }
+    }
+
+    // -----------------------------------------------------------------
+    // Top level
+    // -----------------------------------------------------------------
+
+    /// Evaluate the text of a notebook cell (one or more lines).
+    pub fn run_cell(&mut self, src: &str) {
+        self.abort.store(false, Ordering::Relaxed);
+        let exprs = match parse::parse_program(src) {
+            Ok(v) => v,
+            Err(e) => {
+                let near: String = src.get(e.pos.min(src.len())..).unwrap_or("").chars().take(20).collect();
+                let near = near.lines().next().unwrap_or("").to_string();
+                let msg = if near.is_empty() {
+                    format!("{} at end of input.", e.msg)
+                } else {
+                    format!("{} in or before \"{}\".", e.msg, near)
+                };
+                self.message("Syntax", "sntx", &msg);
+                return;
+            }
+        };
+        for e in exprs {
+            self.line += 1;
+            let line = self.line;
+            self.depth = 0;
+            let res = match self.eval(&e) {
+                Ok(v) => v,
+                Err(Flow::Abort) => Expr::sym("$Aborted"),
+                Err(Flow::Return(v)) => v,
+                Err(Flow::Break) => {
+                    self.message("Break", "nofwd", "No enclosing For, While, or Do found for Break[].");
+                    Expr::call("Hold", vec![Expr::call("Break", vec![])])
+                }
+                Err(Flow::Continue) => {
+                    self.message("Continue", "nofwd", "No enclosing For, While, or Do found for Continue[].");
+                    Expr::call("Hold", vec![Expr::call("Continue", vec![])])
+                }
+                Err(Flow::Throw(v, _)) => {
+                    self.message("Throw", "nocatch", &format!("Uncaught Throw[{}] returned to top level.", format::input_form(&v)));
+                    Expr::call("Hold", vec![Expr::call("Throw", vec![v])])
+                }
+            };
+            if res.is_null() {
+                continue;
+            }
+            self.outs.insert(line, res.clone());
+            let text = format::output(&res);
+            (self.sink)(Output::Result { line, text });
+            if res.is_sym("$Aborted") {
+                break;
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------
+    // Evaluation
+    // -----------------------------------------------------------------
+
+    pub fn eval(&mut self, e: &Expr) -> R<Expr> {
+        match e {
+            Expr::Int(_) | Expr::Rat(_) | Expr::Real(_) | Expr::Str(_) => return Ok(e.clone()),
+            _ => {}
+        }
+        self.depth += 1;
+        if self.depth > self.recursion_limit {
+            self.depth -= 1;
+            self.message("$RecursionLimit", "reclim", &format!("Recursion depth of {} exceeded.", self.recursion_limit));
+            return Err(Flow::Abort);
+        }
+        let r = self.eval_inner(e);
+        self.depth -= 1;
+        r
+    }
+
+    fn eval_inner(&mut self, e: &Expr) -> R<Expr> {
+        self.check_abort()?;
+        let mut cur = e.clone();
+        let mut count = 0usize;
+        loop {
+            let next = match &cur {
+                Expr::Sym(s) => match self.defs.get(s).and_then(|d| d.own.clone()) {
+                    Some((v, _)) => v,
+                    None => return Ok(cur),
+                },
+                Expr::Fn(n) => {
+                    let n = n.clone();
+                    match self.eval_normal(&n)? {
+                        Step::Done(x) => return Ok(x),
+                        Step::Again(x) => x,
+                    }
+                }
+                _ => return Ok(cur),
+            };
+            if next == cur {
+                return Ok(next);
+            }
+            cur = next;
+            count += 1;
+            if count > self.iteration_limit {
+                self.message("$IterationLimit", "itlim", &format!("Iteration limit of {} exceeded.", self.iteration_limit));
+                return Ok(Expr::call("Hold", vec![cur]));
+            }
+            if cur.is_atom() && !matches!(cur, Expr::Sym(_)) {
+                return Ok(cur);
+            }
+            self.check_abort()?;
+        }
+    }
+
+    fn eval_normal(&mut self, n: &Normal) -> R<Step> {
+        let head = self.eval(&n.head)?;
+        let (attrs, hname) = match &head {
+            Expr::Sym(s) => (self.attrs(s), Some(s.clone())),
+            _ => (0, None),
+        };
+        let mut args = Vec::with_capacity(n.args.len());
+        let complete = attrs & attr::HOLD_ALL_COMPLETE != 0;
+        for (i, a) in n.args.iter().enumerate() {
+            let hold = complete || if i == 0 { attrs & attr::HOLD_FIRST != 0 } else { attrs & attr::HOLD_REST != 0 };
+            if hold {
+                if !complete && a.has_head("Evaluate") && a.args().len() == 1 {
+                    args.push(self.eval(&a.args()[0])?);
+                } else {
+                    args.push(a.clone());
+                }
+            } else {
+                args.push(self.eval(a)?);
+            }
+        }
+        if !complete && attrs & attr::SEQUENCE_HOLD == 0 && args.iter().any(|a| a.has_head("Sequence")) {
+            let mut v = Vec::with_capacity(args.len());
+            for a in args {
+                if a.has_head("Sequence") {
+                    v.extend(a.args().iter().cloned());
+                } else {
+                    v.push(a);
+                }
+            }
+            args = v;
+        }
+        if attrs & attr::FLAT != 0 && args.iter().any(|a| matches!(a, Expr::Fn(x) if x.head == head)) {
+            let mut v = Vec::with_capacity(args.len());
+            for a in args {
+                match &a {
+                    Expr::Fn(x) if x.head == head => v.extend(x.args.iter().cloned()),
+                    _ => v.push(a),
+                }
+            }
+            args = v;
+        }
+        if attrs & attr::LISTABLE != 0 && args.iter().any(|a| a.is_list()) {
+            if let Some(t) = self.thread_listable(&head, &args) {
+                return Ok(Step::Again(t));
+            }
+        }
+        if attrs & attr::ORDERLESS != 0 {
+            args.sort_by(order);
+        }
+        let new = Expr::new(head.clone(), args);
+        if let Some(name) = hname {
+            if let Some(v) = self.apply_defs(&name, &new, false)? {
+                return Ok(Step::Done(v));
+            }
+            if let Some(r) = builtins::call(self, &name, &new)? {
+                if r != new {
+                    return Ok(Step::Again(r));
+                }
+            }
+        } else if head.has_head("Function") {
+            let r = self.apply_function(&head, new.args())?;
+            return Ok(Step::Again(r));
+        } else if let Some(sym) = innermost_symbol(&head) {
+            if let Some(v) = self.apply_defs(&sym, &new, true)? {
+                return Ok(Step::Done(v));
+            }
+        }
+        Ok(Step::Done(new))
+    }
+
+    fn thread_listable(&mut self, head: &Expr, args: &[Expr]) -> Option<Expr> {
+        let mut len = None;
+        for a in args {
+            if a.is_list() {
+                let l = a.args().len();
+                match len {
+                    None => len = Some(l),
+                    Some(x) if x != l => {
+                        self.message("Thread", "tdlen", "Objects of unequal length cannot be combined.");
+                        return None;
+                    }
+                    _ => {}
+                }
+            }
+        }
+        let len = len?;
+        let items = (0..len)
+            .map(|i| {
+                let v = args.iter().map(|a| if a.is_list() { a.args()[i].clone() } else { a.clone() }).collect();
+                Expr::new(head.clone(), v)
+            })
+            .collect();
+        Some(Expr::list(items))
+    }
+
+    /// Try user definitions for `name` (down values, or sub values for f[a][b]).
+    fn apply_defs(&mut self, name: &Rc<str>, e: &Expr, sub: bool) -> R<Option<Expr>> {
+        let rules: Vec<Rc<Rule>> = match self.defs.get(name) {
+            Some(d) => {
+                let r = if sub { &d.sub } else { &d.down };
+                if r.is_empty() {
+                    return Ok(None);
+                }
+                r.clone()
+            }
+            None => return Ok(None),
+        };
+        for rule in rules {
+            let mut body = None;
+            let rhs = &rule.rhs;
+            let delayed = rule.delayed;
+            self.m(&rule.lhs, e, &mut Vec::new(), &mut |kk, bb| {
+                if delayed && rhs.has_head("Condition") && rhs.args().len() == 2 {
+                    let t = subst(&rhs.args()[1], bb);
+                    if !kk.eval(&t)?.is_true() {
+                        return Ok(false);
+                    }
+                    body = Some(subst(&rhs.args()[0], bb));
+                } else {
+                    body = Some(subst(rhs, bb));
+                }
+                Ok(true)
+            })?;
+            if let Some(b) = body {
+                return match self.eval(&b) {
+                    Ok(v) => Ok(Some(v)),
+                    Err(Flow::Return(v)) => Ok(Some(v)),
+                    Err(f) => Err(f),
+                };
+            }
+        }
+        Ok(None)
+    }
+
+    /// Apply a pure function to arguments (returns the unevaluated body).
+    pub fn apply_function(&mut self, f: &Expr, args: &[Expr]) -> R<Expr> {
+        let fa = f.args();
+        if fa.is_empty() {
+            return Ok(Expr::new(f.clone(), args.to_vec()));
+        }
+        if fa.len() == 1 || fa[0].is_null() {
+            let body = if fa.len() == 1 { &fa[0] } else { &fa[1] };
+            let mut missing = false;
+            let r = subst_slots(body, args, f, &mut missing);
+            if missing {
+                self.message("Function", "slotn", "Slot number exceeds the number of arguments.");
+            }
+            return Ok(r);
+        }
+        let params: Vec<Rc<str>> = if let Expr::Sym(s) = &fa[0] {
+            vec![s.clone()]
+        } else {
+            fa[0]
+                .args()
+                .iter()
+                .filter_map(|p| match p {
+                    Expr::Sym(s) => Some(s.clone()),
+                    _ => None,
+                })
+                .collect()
+        };
+        if args.len() < params.len() {
+            self.message("Function", "fpct", "Too few arguments given to the function.");
+            return Ok(Expr::new(f.clone(), args.to_vec()));
+        }
+        let b: crate::pattern::Binds = params.into_iter().zip(args.iter().cloned()).collect();
+        Ok(subst(&fa[1], &b))
+    }
+
+    /// Evaluate `f[args...]` for an arbitrary head.
+    pub fn apply(&mut self, f: &Expr, args: Vec<Expr>) -> R<Expr> {
+        self.eval(&Expr::new(f.clone(), args))
+    }
+
+    // -----------------------------------------------------------------
+    // Assignment
+    // -----------------------------------------------------------------
+
+    fn protected(&mut self, name: &str, who: &str) -> bool {
+        if self.attrs(name) & attr::PROTECTED != 0 {
+            self.message(who, "wrsym", &format!("Symbol {} is Protected.", name));
+            true
+        } else {
+            false
+        }
+    }
+
+    /// Set (`delayed` = false, rhs already evaluated) or SetDelayed.
+    pub fn assign(&mut self, lhs: &Expr, rhs: Expr, delayed: bool) -> R<bool> {
+        let who = if delayed { "SetDelayed" } else { "Set" };
+        match lhs {
+            Expr::Sym(s) => {
+                if self.protected(s, who) {
+                    return Ok(false);
+                }
+                self.defs.entry(s.clone()).or_default().own = Some((rhs, delayed));
+                Ok(true)
+            }
+            Expr::Fn(n) => {
+                if lhs.is_list() && !delayed {
+                    if rhs.is_list() && rhs.args().len() == n.args.len() {
+                        for (l, r) in n.args.iter().zip(rhs.args()) {
+                            self.assign(l, r.clone(), false)?;
+                        }
+                        return Ok(true);
+                    }
+                    self.message("Set", "shape", "Lists are not the same shape.");
+                    return Ok(false);
+                }
+                if lhs.has_head("Part") && !n.args.is_empty() {
+                    return self.assign_part(lhs, rhs);
+                }
+                let (lhs, hp) = if lhs.has_head("HoldPattern") && n.args.len() == 1 {
+                    (n.args[0].clone(), true)
+                } else {
+                    (lhs.clone(), false)
+                };
+                let ln = match &lhs {
+                    Expr::Fn(x) => x.clone(),
+                    _ => return self.assign(&lhs, rhs, delayed),
+                };
+                let (sym, sub) = match &ln.head {
+                    Expr::Sym(s) => (s.clone(), false),
+                    h => match innermost_symbol(h) {
+                        Some(s) => (s, true),
+                        None => {
+                            self.message(who, "setraw", "Cannot assign to raw object.");
+                            return Ok(false);
+                        }
+                    },
+                };
+                if self.protected(&sym, who) {
+                    return Ok(false);
+                }
+                // evaluate the arguments of the left side (not the head)
+                let lhs = if hp || sub {
+                    lhs.clone()
+                } else {
+                    let a = self.attrs(&sym);
+                    let mut args = Vec::new();
+                    for (i, x) in ln.args.iter().enumerate() {
+                        let hold = a & attr::HOLD_ALL_COMPLETE != 0
+                            || if i == 0 { a & attr::HOLD_FIRST != 0 } else { a & attr::HOLD_REST != 0 };
+                        if hold || has_pattern(x) {
+                            args.push(x.clone());
+                        } else {
+                            args.push(self.eval(x)?);
+                        }
+                    }
+                    Expr::new(ln.head.clone(), args)
+                };
+                let rule = Rc::new(Rule { lhs: lhs.clone(), rhs, delayed });
+                let d = self.defs.entry(sym).or_default();
+                let list = if sub { &mut d.sub } else { &mut d.down };
+                if let Some(pos) = list.iter().position(|r| r.lhs == lhs) {
+                    list[pos] = rule;
+                } else {
+                    let score = rule_score(&lhs);
+                    let pos = list.iter().position(|r| rule_score(&r.lhs) > score).unwrap_or(list.len());
+                    list.insert(pos, rule);
+                }
+                Ok(true)
+            }
+            _ => {
+                self.message(who, "setraw", &format!("Cannot assign to raw object {}.", format::input_form(lhs)));
+                Ok(false)
+            }
+        }
+    }
+
+    fn assign_part(&mut self, lhs: &Expr, rhs: Expr) -> R<bool> {
+        let var = &lhs.args()[0];
+        let name = match var {
+            Expr::Sym(s) => s.clone(),
+            _ => {
+                self.message("Set", "setps", "Part assignment requires a symbol.");
+                return Ok(false);
+            }
+        };
+        let cur = match self.defs.get(&name).and_then(|d| d.own.clone()) {
+            Some((v, _)) => self.eval(&v)?,
+            None => {
+                self.message("Set", "noval", &format!("Symbol {} in part assignment does not have an immediate value.", name));
+                return Ok(false);
+            }
+        };
+        let mut idx = Vec::new();
+        for a in &lhs.args()[1..] {
+            idx.push(self.eval(a)?);
+        }
+        match builtins::lists::set_part(&cur, &idx, &rhs) {
+            Some(v) => {
+                self.defs.entry(name).or_default().own = Some((v, false));
+                Ok(true)
+            }
+            None => {
+                self.message("Set", "partw", "Part specification is longer than depth of object.");
+                Ok(false)
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------
+    // Scoping
+    // -----------------------------------------------------------------
+
+    fn local_specs(&mut self, spec: &Expr, who: &str) -> Option<Vec<(Rc<str>, Option<Expr>)>> {
+        if !spec.is_list() {
+            self.message(who, "lvlist", "Local variable specification is not a List.");
+            return None;
+        }
+        let mut v = Vec::new();
+        for s in spec.args() {
+            match s {
+                Expr::Sym(n) => v.push((n.clone(), None)),
+                _ if (s.has_head("Set") || s.has_head("SetDelayed")) && s.args().len() == 2 => match &s.args()[0] {
+                    Expr::Sym(n) => v.push((n.clone(), Some(s.args()[1].clone()))),
+                    _ => {
+                        self.message(who, "lvsym", "Local variable is not a symbol.");
+                        return None;
+                    }
+                },
+                _ => {
+                    self.message(who, "lvset", "Local variable specification is not valid.");
+                    return None;
+                }
+            }
+        }
+        Some(v)
+    }
+
+    pub fn module(&mut self, spec: &Expr, body: &Expr) -> R<Option<Expr>> {
+        let vars = match self.local_specs(spec, "Module") {
+            Some(v) => v,
+            None => return Ok(None),
+        };
+        let n = self.module_n;
+        self.module_n += 1;
+        let mut map: HashMap<Rc<str>, Expr> = HashMap::new();
+        let mut inits = Vec::new();
+        for (name, init) in &vars {
+            let local = crate::expr::intern(&format!("{}${}", name, n));
+            map.insert(name.clone(), Expr::Sym(local.clone()));
+            if let Some(i) = init {
+                inits.push((local, self.eval(i)?));
+            }
+        }
+        for (l, v) in inits {
+            let d = self.defs.entry(l).or_default();
+            d.own = Some((v, false));
+            d.attrs |= attr::TEMPORARY;
+        }
+        let body = subst_with(body, &|s| map.get(s).cloned());
+        let r = self.eval(&body);
+        // locals that escape in the result survive; the rest are removed
+        for v in map.values() {
+            let name = v.sym_name().unwrap().to_string();
+            let still_used = match &r {
+                Ok(x) | Err(Flow::Return(x)) | Err(Flow::Throw(x, _)) => x.contains_sym(&name),
+                _ => false,
+            };
+            if !still_used {
+                self.defs.remove(name.as_str());
+            }
+        }
+        r.map(Some)
+    }
+
+    pub fn with(&mut self, spec: &Expr, body: &Expr) -> R<Option<Expr>> {
+        let vars = match self.local_specs(spec, "With") {
+            Some(v) => v,
+            None => return Ok(None),
+        };
+        let mut b = Vec::new();
+        for (name, init) in vars {
+            let v = match init {
+                Some(i) => self.eval(&i)?,
+                None => {
+                    self.message("With", "lvset", "With requires initial values.");
+                    return Ok(None);
+                }
+            };
+            b.push((name, v));
+        }
+        Ok(Some(subst(body, &b)))
+    }
+
+    pub fn block(&mut self, spec: &Expr, body: &Expr) -> R<Option<Expr>> {
+        let vars = match self.local_specs(spec, "Block") {
+            Some(v) => v,
+            None => return Ok(None),
+        };
+        let mut saved = Vec::new();
+        let mut inits = Vec::new();
+        for (name, init) in &vars {
+            if let Some(i) = init {
+                inits.push((name.clone(), self.eval(i)?));
+            }
+        }
+        for (name, _) in &vars {
+            let old = self.defs.get(name).cloned();
+            let attrs = old.as_ref().map(|d| d.attrs).unwrap_or(0);
+            self.defs.insert(name.clone(), Defs { attrs, ..Default::default() });
+            saved.push((name.clone(), old));
+        }
+        for (name, v) in inits {
+            self.defs.get_mut(&name).unwrap().own = Some((v, false));
+        }
+        let r = self.eval(body);
+        for (name, old) in saved {
+            match old {
+                Some(d) => {
+                    self.defs.insert(name, d);
+                }
+                None => {
+                    self.defs.remove(&name);
+                }
+            }
+        }
+        r.map(Some)
+    }
+
+    /// Temporarily give `var` the value `v` while running `f` (Block-style).
+    pub fn with_var<T>(&mut self, var: &Rc<str>, v: Expr, f: &mut dyn FnMut(&mut Kernel) -> R<T>) -> R<T> {
+        let old = self.defs.get(var).and_then(|d| d.own.clone());
+        self.defs.entry(var.clone()).or_default().own = Some((v, false));
+        let r = f(self);
+        if let Some(d) = self.defs.get_mut(var) {
+            d.own = old;
+        }
+        r
+    }
+
+    /// Run `f` once for each value of an iterator specification.
+    /// Returns Ok(false) if the specification is invalid.
+    pub fn iterate(&mut self, who: &str, spec: &Expr, f: &mut dyn FnMut(&mut Kernel) -> R<bool>) -> R<bool> {
+        // {n} or n: repeat n times
+        let simple = if spec.is_list() && spec.args().len() == 1 {
+            Some(&spec.args()[0])
+        } else if !spec.is_list() {
+            Some(spec)
+        } else {
+            None
+        };
+        if let Some(n) = simple {
+            let n = self.eval(n)?;
+            let count = match crate::num::floor(&n) {
+                Some(c) if n.is_number() => c,
+                _ => {
+                    self.message(who, "iterb", "Iterator does not have appropriate bounds.");
+                    return Ok(false);
+                }
+            };
+            let count = crate::num::ib_to_i64(&count).unwrap_or(0);
+            for _ in 0..count.max(0) {
+                self.check_abort()?;
+                if !f(self)? {
+                    break;
+                }
+            }
+            return Ok(true);
+        }
+        let a = spec.args();
+        let var = match &a[0] {
+            Expr::Sym(s) => s.clone(),
+            _ => {
+                self.message(who, "itraw", "Raw object cannot be used as an iterator.");
+                return Ok(false);
+            }
+        };
+        if a.len() == 2 {
+            let r = self.eval(&a[1])?;
+            if r.is_list() {
+                for v in r.args().to_vec() {
+                    self.check_abort()?;
+                    if !self.with_var(&var, v, &mut |k| f(k))? {
+                        break;
+                    }
+                }
+                return Ok(true);
+            }
+        }
+        let (min, max, step) = match a.len() {
+            2 => (Expr::int(1), self.eval(&a[1])?, Expr::int(1)),
+            3 => (self.eval(&a[1])?, self.eval(&a[2])?, Expr::int(1)),
+            4 => (self.eval(&a[1])?, self.eval(&a[2])?, self.eval(&a[3])?),
+            _ => {
+                self.message(who, "iterb", "Iterator does not have appropriate bounds.");
+                return Ok(false);
+            }
+        };
+        // number of steps: Floor[(max - min)/step] + 1
+        let span = self.eval(&Expr::call(
+            "Times",
+            vec![
+                Expr::call("Plus", vec![max.clone(), Expr::call("Times", vec![Expr::int(-1), min.clone()])]),
+                Expr::call("Power", vec![step.clone(), Expr::int(-1)]),
+            ],
+        ))?;
+        let span = if span.is_number() { span } else { builtins::arith::to_numeric(self, &span)? };
+        let count = match crate::num::floor(&span) {
+            Some(c) if span.is_number() => crate::num::ib_to_i64(&c).unwrap_or(-1) + 1,
+            _ => {
+                self.message(who, "iterb", "Iterator does not have appropriate bounds.");
+                return Ok(false);
+            }
+        };
+        let numeric = min.is_number() && step.is_number();
+        let mut v = min.clone();
+        for i in 0..count.max(0) {
+            self.check_abort()?;
+            if i > 0 {
+                v = if numeric { crate::num::add(&v, &step) } else { self.eval(&Expr::call("Plus", vec![v.clone(), step.clone()]))? };
+            }
+            if !self.with_var(&var, v.clone(), &mut |k| f(k))? {
+                break;
+            }
+        }
+        Ok(true)
+    }
+
+    pub fn random_u64(&mut self) -> u64 {
+        // xorshift64*
+        let mut x = self.rng;
+        x ^= x >> 12;
+        x ^= x << 25;
+        x ^= x >> 27;
+        self.rng = x;
+        x.wrapping_mul(0x2545_F491_4F6C_DD1D)
+    }
+}
+
+fn innermost_symbol(e: &Expr) -> Option<Rc<str>> {
+    match e {
+        Expr::Sym(s) => Some(s.clone()),
+        Expr::Fn(n) => innermost_symbol(&n.head),
+        _ => None,
+    }
+}
+
+/// Replace #n / ## in a pure-function body, not entering nested functions.
+fn subst_slots(e: &Expr, args: &[Expr], f: &Expr, missing: &mut bool) -> Expr {
+    match e {
+        Expr::Fn(n) => {
+            match n.head.sym_name() {
+                Some("Slot") if n.args.len() == 1 => {
+                    if let Some(i) = n.args[0].as_i64() {
+                        if i == 0 {
+                            return f.clone();
+                        }
+                        return match args.get(i as usize - 1) {
+                            Some(v) => v.clone(),
+                            None => {
+                                *missing = true;
+                                e.clone()
+                            }
+                        };
+                    }
+                }
+                Some("SlotSequence") if n.args.len() == 1 => {
+                    if let Some(i) = n.args[0].as_i64() {
+                        let from = (i as usize).saturating_sub(1).min(args.len());
+                        return Expr::call("Sequence", args[from..].to_vec());
+                    }
+                }
+                Some("Function") => return e.clone(),
+                _ => {}
+            }
+            let h = subst_slots(&n.head, args, f, missing);
+            let a = n.args.iter().map(|x| subst_slots(x, args, f, missing)).collect();
+            Expr::new(h, a)
+        }
+        _ => e.clone(),
+    }
+}

@@ -1,0 +1,12 @@
+//! Lemma kernel: expressions, parser, evaluator and built-in functions.
+
+pub mod builtins;
+pub mod eval;
+pub mod expr;
+pub mod format;
+pub mod num;
+pub mod parse;
+pub mod pattern;
+
+pub use eval::{Kernel, Output};
+pub use expr::Expr;
