@@ -24,6 +24,8 @@ enum Tok {
     RBracket,
     LPart,
     RPart,
+    /// f' and f'': number of primes
+    Primes(usize),
     Comma,
     Newline,
     Eof,
@@ -309,6 +311,14 @@ impl<'a> Lexer<'a> {
                     self.pos += 1;
                     Tok::Comma
                 }
+                b'\'' => {
+                    let mut n = 0;
+                    while self.peek(0) == b'\'' {
+                        n += 1;
+                        self.pos += 1;
+                    }
+                    Tok::Primes(n)
+                }
                 _ => {
                     let rest = &self.text[self.pos..];
                     match OPS.iter().find(|o| rest.starts_with(**o)) {
@@ -539,6 +549,12 @@ impl Parser {
                     let mut args = vec![lhs];
                     args.extend(self.seq(Tok::RPart, "]]")?);
                     lhs = c("Part", args);
+                    continue;
+                }
+                Tok::Primes(n) => {
+                    let n = *n;
+                    self.bump();
+                    lhs = Expr::new(c("Derivative", vec![Expr::int(n as i64)]), vec![lhs]);
                     continue;
                 }
                 _ => {}

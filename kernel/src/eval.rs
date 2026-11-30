@@ -333,6 +333,10 @@ impl Kernel {
                     return Ok(Step::Again(r));
                 }
             }
+        } else if head.has_head("Derivative") {
+            if let Some(r) = crate::algebra::calculus::derivative(self, &head, new.args())? {
+                return Ok(Step::Again(r));
+            }
         } else if head.has_head("Function") {
             let r = self.apply_function(&head, new.args())?;
             return Ok(Step::Again(r));

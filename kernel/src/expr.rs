@@ -146,6 +146,16 @@ impl Expr {
     pub fn with_args(&self, args: Vec<Expr>) -> Expr {
         Expr::new(self.head(), args)
     }
+    /// Does `sub` occur anywhere in this expression (including itself)?
+    pub fn contains(&self, sub: &Expr) -> bool {
+        if self == sub {
+            return true;
+        }
+        match self {
+            Expr::Fn(n) => n.head.contains(sub) || n.args.iter().any(|a| a.contains(sub)),
+            _ => false,
+        }
+    }
     pub fn contains_sym(&self, name: &str) -> bool {
         match self {
             Expr::Sym(s) => &**s == name,
@@ -277,8 +287,40 @@ fn monomial(e: &Expr) -> (Option<&Expr>, Vec<(&Expr, Option<&Expr>)>) {
     (coef, fs)
 }
 
-/// Order of "bases": numbers < strings < symbols < normal expressions.
+/// Order of "bases": numbers < I < strings < symbols < normal expressions,
+/// except that a sum is placed by its first term: (a + b) x but x (y + z).
 fn base_order(a: &Expr, b: &Expr) -> Ordering {
+    let ai = a.is_sym("I");
+    let bi = b.is_sym("I");
+    if ai || bi {
+        if ai && bi {
+            return Ordering::Equal;
+        }
+        // I behaves like a number: I Sqrt[3], I x
+        return if ai { Ordering::Less } else { Ordering::Greater };
+    }
+    // sums compare by their terms from the highest down, like monomials:
+    // (a + b) x, x (1 + x), (1 + x) (1 - x + x^2)
+    let a_sum = a.has_head("Plus") && !a.args().is_empty();
+    let b_sum = b.has_head("Plus") && !b.args().is_empty();
+    if a_sum && b_sum {
+        let (x, y) = (a.args(), b.args());
+        for (p, q) in x.iter().rev().zip(y.iter().rev()) {
+            let c = order(p, q);
+            if c != Ordering::Equal {
+                return c;
+            }
+        }
+        return x.len().cmp(&y.len());
+    }
+    if a_sum != b_sum && !a.is_number() && !b.is_number() {
+        if a_sum {
+            let c = order(a.args().last().unwrap(), b);
+            return if c == Ordering::Equal { Ordering::Greater } else { c };
+        }
+        let c = order(a, b.args().last().unwrap());
+        return if c == Ordering::Equal { Ordering::Less } else { c };
+    }
     match (a, b) {
         (Expr::Sym(x), Expr::Sym(y)) => name_order(x, y),
         (Expr::Fn(x), Expr::Fn(y)) => {
@@ -367,8 +409,18 @@ pub fn order(a: &Expr, b: &Expr) -> Ordering {
                 return c;
             }
         }
-        (None, Some(_)) => return Ordering::Less,
-        (Some(_), None) => return Ordering::Greater,
+        (None, Some(y)) => {
+            let c = number_order(&Expr::int(1), y);
+            if c != Ordering::Equal {
+                return c;
+            }
+        }
+        (Some(x), None) => {
+            let c = number_order(x, &Expr::int(1));
+            if c != Ordering::Equal {
+                return c;
+            }
+        }
         _ => {}
     }
     // fall back to a structural comparison so the order is total

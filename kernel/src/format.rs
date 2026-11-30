@@ -146,6 +146,12 @@ fn fmt(e: &Expr, ctx: u16, st: Style) -> String {
         }
     };
     let a = &n.args;
+    // Derivative[2][f] prints as f''
+    if n.head.has_head("Derivative") && n.head.args().len() == 1 && a.len() == 1 {
+        if let Some(k) = n.head.args()[0].as_i64().filter(|&k| (1..=4).contains(&k)) {
+            return format!("{}{}", fmt(&a[0], 1000, st), "'".repeat(k as usize));
+        }
+    }
     let h = n.head.sym_name().unwrap_or("");
     match (h, a.len()) {
         ("List", _) => {
@@ -298,6 +304,10 @@ fn fmt_times(a: &[Expr], ctx: u16, st: Style) -> String {
     if den_f.is_empty() {
         let s = if num_f.is_empty() { "1".to_string() } else { num_f.join(" ") };
         if neg {
+            // -((1 + x) (2 + x)) rather than the ambiguous -(1 + x) (2 + x)
+            if num_f.len() > 1 && num_f[0].starts_with('(') {
+                return paren(format!("-({})", s), 480, ctx);
+            }
             return paren(format!("-{}", s), 480, ctx);
         }
         return paren(s, 400, ctx);

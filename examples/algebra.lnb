@@ -1,0 +1,91 @@
+{
+  "format": "lemma-notebook",
+  "version": 1,
+  "cells": [
+    {
+      "input": "(* Round two: algebra, calculus and equation solving.\n   Shift+Enter through the cells. *)\nExpand[(x + y)^3]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Factor[x^6 - 1]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Factor[x^3 + y^3]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Combine fractions, or split them apart *)\nTogether[1/(x + 1) + 1/(x - 1)]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Apart[1/((x - 1)^2 (x + 2))]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Collect[a x + b x + c x^2 + d, x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Derivatives *)\nD[x^2 Sin[x], x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "D[x^x, x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "f[x_] := x^3 - 2 x\n{f'[x], f''[x], f'[2]}",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Equations *)\nSolve[x^2 - 5 x + 6 == 0, x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Solve[a x^2 + b x + c == 0, x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Solve[{x + y == 3, x y == 2}, {x, y}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* No formula for these roots, so Solve gives Root objects; N evaluates them *)\nsols = Solve[x^3 - x - 1 == 0, x]\nN[sols]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "NSolve[x^5 - x + 1 == 0, x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "FindRoot[Cos[x] == x, {x, 1}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Simplify tries several forms and keeps the simplest *)\nSimplify[Sin[x]^2 + Cos[x]^2]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Simplify[(x^2 - 1)/(x - 1)]",
+      "label": "",
+      "outputs": []
+    }
+  ]
+}

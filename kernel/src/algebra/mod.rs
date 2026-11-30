@@ -1,0 +1,9 @@
+//! Polynomial algebra, calculus and equation solving.
+
+pub mod apart;
+pub mod calculus;
+pub mod factor;
+pub mod poly;
+pub mod ratfun;
+pub mod roots;
+pub mod solve;

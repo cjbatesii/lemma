@@ -3,6 +3,7 @@
 //! one of its functions, otherwise the rewrite result (`Ok(None)` = leave
 //! the expression unevaluated).
 
+pub mod algebra;
 pub mod arith;
 pub mod control;
 pub mod lists;
@@ -27,6 +28,9 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
         return r;
     }
     if let Some(r) = strings::call(k, name, e) {
+        return r;
+    }
+    if let Some(r) = algebra::call(k, name, e) {
         return r;
     }
     Ok(None)
@@ -85,6 +89,9 @@ pub const ATTRIBUTES: &[(&str, u32)] = &[
     ("Sinh", LISTABLE | NUMERIC_FUNCTION),
     ("Cosh", LISTABLE | NUMERIC_FUNCTION),
     ("Tanh", LISTABLE | NUMERIC_FUNCTION),
+    ("Coth", LISTABLE | NUMERIC_FUNCTION),
+    ("Sech", LISTABLE | NUMERIC_FUNCTION),
+    ("Csch", LISTABLE | NUMERIC_FUNCTION),
     ("Abs", LISTABLE | NUMERIC_FUNCTION),
     ("Sign", LISTABLE | NUMERIC_FUNCTION),
     ("Floor", LISTABLE | NUMERIC_FUNCTION),
@@ -198,4 +205,9 @@ pub const NAMES: &[&str] = &[
     "Tanh", "Thread", "Throw", "Times", "TimesBy", "Timing", "ToCharacterCode", "ToExpression", "ToLowerCase",
     "ToString", "ToUpperCase", "Total", "Transpose", "True", "TrueQ", "Tuples", "Unevaluated", "Union",
     "Unequal", "Unprotect", "UnsameQ", "Unset", "VectorQ", "Verbatim", "Which", "While", "With", "Xor",
+    // round two
+    "Apart", "Cancel", "Coefficient", "CoefficientList", "Collect", "Coth", "Csch", "D", "Derivative", "Expand",
+    "ExpandAll", "Exponent", "Factor", "FactorList", "FindRoot", "NSolve", "PolynomialGCD", "PolynomialLCM",
+    "PolynomialQ", "PolynomialQuotient", "PolynomialRemainder", "Root", "Sech", "Simplify", "Solve", "Together",
+    "Variables",
 ];

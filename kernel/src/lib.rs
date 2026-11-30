@@ -1,5 +1,6 @@
 //! Lemma kernel: expressions, parser, evaluator and built-in functions.
 
+pub mod algebra;
 pub mod builtins;
 pub mod eval;
 pub mod expr;

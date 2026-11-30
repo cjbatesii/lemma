@@ -1,8 +1,11 @@
 # Lemma
 
 A symbolic mathematics system with a Wolfram-style language, written in Rust.
-This is round one: the kernel (parser, evaluator, pattern matcher, exact
-arithmetic, about 200 built-in functions) and a notebook window.
+
+- **Round one:** the kernel (parser, evaluator, pattern matcher, exact
+  arithmetic, about 200 built-in functions) and a notebook window.
+- **Round two:** polynomial algebra (Expand, Factor, Together, Apart,
+  Simplify), derivatives, and equation solving (Solve, NSolve, FindRoot).
 
 ## Build and run
 
@@ -45,7 +48,9 @@ Run the test suite with `cargo test`.
   function name stands out), pattern variables like `x_` are green, comments grey.
 - Messages such as `Power::infy` appear in orange above the result.
 - Notebooks are saved as `.lnb` files (plain JSON: inputs, labels and outputs).
-  `examples\tour.lnb` is a short tour.
+  `examples\tour.lnb` is a short tour of the language, `examples\algebra.lnb`
+  of the round-two algebra. Open them with File > Open, or give the full path:
+  `lemma.exe E:\Programming\lemma\examples\algebra.lnb`.
 
 ## The language
 
@@ -65,7 +70,7 @@ What works in round one:
 - **Numbers:** exact big integers and rationals, machine reals, `N[...]`.
   Radicals simplify (`Sqrt[72]` gives `6 Sqrt[2]`, `Sqrt[-4]` gives `2 I`).
 - **Algebra:** like terms collect and products combine powers automatically,
-  in Mathematica's term order. `Expand`, `Factor`, `D` and `Solve` arrive in round two.
+  in Mathematica's term order.
 - **Patterns:** `_`, `__`, `___`, `x_Integer`, `x_.`, `/;`, `?test`, `|`,
   with correct matching inside `Plus` and `Times` (in any order and grouping).
 - **Attributes:** `Listable`, `Orderless`, `Flat`, `OneIdentity`, `HoldAll`,
@@ -80,8 +85,47 @@ What works in round one:
 - **Output forms:** `FullForm`, `InputForm`, `MatrixForm`, `TableForm`.
 - `$RecursionLimit` (1024) and `$IterationLimit` (4096) stop runaway definitions.
 
-Not yet: complex arithmetic beyond `I` powers, arbitrary-precision `N`,
-typeset 2D output, plotting, and the symbolic algebra and calculus functions.
+### Round two: algebra, calculus, equations
+
+```
+Expand[(x + y)^3]                    (* x^3 + 3 x^2 y + 3 x y^2 + y^3 *)
+Factor[x^6 - 1]                      (* (-1 + x) (1 + x) (1 - x + x^2) (1 + x + x^2) *)
+Together[1/(x + 1) + 1/(x - 1)]      (* (2 x)/((-1 + x) (1 + x)) *)
+Apart[1/(x^2 - 1)]                   (* 1/(2 (-1 + x)) - 1/(2 (1 + x)) *)
+D[x^x, x]                            (* x^x (1 + Log[x]) *)
+f[x_] := x^3 - 2 x;  f'[2]           (* 10 *)
+Solve[a x^2 + b x + c == 0, x]
+Solve[{x + y == 3, x y == 2}, {x, y}]
+NSolve[x^5 - x + 1 == 0, x]
+FindRoot[Cos[x] == x, {x, 1}]
+Simplify[Sin[x]^2 + Cos[x]^2]        (* 1 *)
+```
+
+- **Polynomials:** `Expand`, `ExpandAll`, `Factor`, `FactorList`, `Together`,
+  `Cancel`, `Apart`, `Collect`, `Coefficient`, `CoefficientList`, `Exponent`,
+  `Variables`, `PolynomialQ`, `PolynomialGCD`, `PolynomialLCM`,
+  `PolynomialQuotient`, `PolynomialRemainder`.
+  `Factor` is exact over the integers, in any number of variables
+  (Zassenhaus for one variable: factoring modulo a prime, Hensel lifting,
+  recombination; Kronecker substitution for several). Anything that is not
+  arithmetic (`Sin[x]`, `Sqrt[2]`) is treated as a variable, so
+  `Factor[Sin[x]^2 - 1]` works.
+- **Calculus:** `D` (including `D[f, {x, n}]` and mixed partials) with the
+  chain, product and quotient rules and derivatives of the elementary
+  functions; `f'`, `f''` and `Derivative` for your own and built-in functions.
+- **Equations:** `Solve` for polynomial and rational equations and systems.
+  Single equations are factored, then solved with the linear and quadratic
+  formulas or n-th roots; higher-degree irreducible factors come back as
+  `Root[...]` objects, which `N` evaluates. Systems are solved by elimination.
+  Solutions that would divide by zero are dropped. `NSolve` gives all complex
+  roots numerically; `FindRoot` uses Newton's method from a starting point.
+- **Simplify** tries the combined, factored and expanded forms plus a few
+  trigonometric identities and keeps the simplest.
+
+Not yet: `Integrate`, limits and series; `Solve` for equations with
+`Sin`, `Log` and the like; `Apart` with symbolic parameters; complex arithmetic
+beyond `I` and its powers (so `Abs[1 + I]` stays unevaluated); arbitrary-precision
+`N`; typeset 2D output; plotting.
 
 ## Source layout
 
@@ -94,10 +138,12 @@ kernel/            the kernel library (lemma_kernel)
   src/format.rs      output text: StandardForm-like, InputForm, FullForm
   src/num.rs         exact and machine arithmetic helpers
   src/builtins/      built-in functions by area
-  tests/kernel.rs    regression tests
+  src/algebra/       polynomials, factoring, rational functions,
+                     derivatives, Solve and numerical roots
+  tests/             regression tests (cargo test)
 notebook/          the notebook window (eframe/egui)
 console/           the text front end
-examples/tour.lnb  sample notebook
+examples/          sample notebooks (tour.lnb, algebra.lnb)
 ```
 
 Big-number arithmetic uses the `dashu` crates (MIT/Apache licensed).

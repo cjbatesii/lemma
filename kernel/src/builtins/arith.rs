@@ -43,7 +43,7 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
         }
         "Log" => log(k, e),
         "Sin" | "Cos" | "Tan" | "Cot" | "Sec" | "Csc" => trig(k, name, e),
-        "ArcSin" | "ArcCos" | "ArcTan" | "Sinh" | "Cosh" | "Tanh" => inverse_trig(k, name, e),
+        "ArcSin" | "ArcCos" | "ArcTan" | "Sinh" | "Cosh" | "Tanh" | "Coth" | "Sech" | "Csch" => inverse_trig(k, name, e),
         "Abs" => unary_num(k, e, |x| Some(num::abs(x))),
         "Sign" => unary_num(k, e, |x| Some(Expr::int(num::sign(x) as i64))),
         "Floor" => rounding(k, e, num::floor),
@@ -359,7 +359,8 @@ fn push_factor(prod: &mut Expr, factors: &mut Vec<Expr>, p: Expr) {
 fn combine_numeric_roots(k: &mut Kernel, prod: &mut Expr, factors: &mut Vec<Expr>) {
     let mut by_exp: Vec<(Expr, Vec<usize>)> = Vec::new();
     for (i, f) in factors.iter().enumerate() {
-        if f.has_head("Power") && num::is_exact(&f.args()[0]) && matches!(f.args()[1], Expr::Rat(_)) {
+        // positive bases only: (-1)^(1/3) (-8)^(1/3) is not 8^(1/3)
+        if f.has_head("Power") && num::is_exact(&f.args()[0]) && !num::is_neg(&f.args()[0]) && matches!(f.args()[1], Expr::Rat(_)) {
             let x = &f.args()[1];
             match by_exp.iter_mut().find(|(e, _)| e == x) {
                 Some((_, v)) => v.push(i),
@@ -567,6 +568,21 @@ fn numeric_power(k: &mut Kernel, b: &Expr, x: &Expr) -> Option<Expr> {
                 if q == ib(2) && n == ib(-1) {
                     // (-1)^(p/2) = I^p
                     return Some(c("Power", vec![Expr::sym("I"), Expr::Int(p)]));
+                }
+                if n == ib(-1) {
+                    // reduce the exponent into (0, 1): (-1)^(4/3) = -(-1)^(1/3)
+                    let two = RBig::from(2);
+                    let mut red = r.clone() - RBig::from((r.clone() / two.clone()).floor()) * two;
+                    let mut neg = false;
+                    if red > RBig::ONE {
+                        red -= RBig::ONE;
+                        neg = true;
+                    }
+                    if red == *r {
+                        return None;
+                    }
+                    let pw = c("Power", vec![Expr::int(-1), num::mk_rat(red)]);
+                    return Some(if neg { c("Times", vec![Expr::int(-1), pw]) } else { pw });
                 }
                 return None;
             }
@@ -984,7 +1000,10 @@ fn inverse_trig(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
             "ArcTan" => f.atan(),
             "Sinh" => f.sinh(),
             "Cosh" => f.cosh(),
-            _ => f.tanh(),
+            "Tanh" => f.tanh(),
+            "Coth" => 1.0 / f.tanh(),
+            "Sech" => 1.0 / f.cosh(),
+            _ => 1.0 / f.sinh(),
         };
         if v.is_nan() {
             return Ok(None);
@@ -992,11 +1011,12 @@ fn inverse_trig(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
         return Ok(Some(Expr::Real(v)));
     }
     if num::is_exact_zero(x) {
-        return Ok(Some(match name {
-            "ArcCos" => c("Times", vec![half(), Expr::sym("Pi")]),
-            "Cosh" => Expr::int(1),
-            _ => Expr::int(0),
-        }));
+        return Ok(match name {
+            "ArcCos" => Some(c("Times", vec![half(), Expr::sym("Pi")])),
+            "Cosh" | "Sech" => Some(Expr::int(1)),
+            "Coth" | "Csch" => Some(Expr::sym("ComplexInfinity")),
+            _ => Some(Expr::int(0)),
+        });
     }
     if num::is_exact_one(x) {
         let v = match name {
@@ -1019,6 +1039,7 @@ pub fn numeric_q(k: &Kernel, e: &Expr) -> bool {
         Expr::Int(_) | Expr::Rat(_) | Expr::Real(_) => true,
         Expr::Sym(_) => constant_value(e).is_some(),
         Expr::Fn(n) => match n.head.sym_name() {
+            Some("Root") => n.args.len() == 2 && n.args[0].has_head("Function") && n.args[1].as_i64().is_some(),
             Some(h) => k.attrs(h) & attr::NUMERIC_FUNCTION != 0 && n.args.iter().all(|a| numeric_q(k, a)),
             None => false,
         },
@@ -1049,8 +1070,34 @@ fn numericize(e: &Expr) -> Expr {
 
 /// N[e]: machine-precision numeric value.
 pub fn to_numeric(k: &mut Kernel, e: &Expr) -> R<Expr> {
-    let x = numericize(e);
+    let e = replace_roots(k, e)?;
+    let x = numericize(&e);
     k.eval(&x)
+}
+
+/// Replace Root[f, j] objects by their numerical values.
+fn replace_roots(k: &mut Kernel, e: &Expr) -> R<Expr> {
+    match e {
+        Expr::Fn(n) => {
+            if e.has_head("Root") && n.args.len() == 2 {
+                if let Some(j) = n.args[1].as_i64() {
+                    if let Some(v) = crate::algebra::solve::root_value(k, &n.args[0], j)? {
+                        return Ok(v);
+                    }
+                }
+                return Ok(e.clone());
+            }
+            if !e.contains_sym("Root") {
+                return Ok(e.clone());
+            }
+            let mut args = Vec::new();
+            for a in &n.args {
+                args.push(replace_roots(k, a)?);
+            }
+            Ok(Expr::new(n.head.clone(), args))
+        }
+        _ => Ok(e.clone()),
+    }
 }
 
 /// A real-number value for numeric quantities (None if not numeric).
