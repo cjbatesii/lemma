@@ -437,9 +437,26 @@ typing 2D math in input cells; PNG export; animation (`Manipulate`,
 `Animate`); legends for contour and density plots; `LUDecomposition`,
 `JordanDecomposition` and exact singular value decompositions.
 
+## Planned: programming (next round)
+
+The language already programs: pattern-defined functions, `Module`/`Block`/`With`,
+loops, `Catch`/`Throw`, pure functions, `Map`/`Fold`/`Nest`, rules, attributes
+and strings all work today. The next round fills the gaps:
+
+- **Code in files:** `Get`, `Needs` and `BeginPackage` for `.wl` files, so a
+  library of your own functions can be loaded into any notebook; and
+  `lemma-console script.wl` to run an analysis as a script (load the data,
+  compute, `Export` the results).
+- **Collecting results:** `Reap` and `Sow`.
+- **Options for your own functions:** `OptionsPattern`, `OptionValue`,
+  `Options`; the repeated patterns `p..` and `p...`.
+- **Debugging:** `Trace`, and messages that name the line that failed.
+- **Speed:** `Compile` for tight numeric loops.
+- **Interactive controls:** `Manipulate` (sliders that redraw a plot).
+
 ## Planned: physics and chemistry
 
-Not scheduled yet; it comes after the core math and data work.
+Not scheduled yet; it comes after the programming round.
 
 - **Units:** `Quantity[9.8, "Meters"/"Seconds"^2]`, arithmetic that carries
   units through, `UnitConvert`, and dimension checks that catch adding metres
