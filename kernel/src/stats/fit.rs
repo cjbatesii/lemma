@@ -288,6 +288,11 @@ pub fn fit(k: &mut Kernel, e: &Expr, model: bool) -> R<Option<Expr>> {
         (Expr::string("PredictedResponse"), reals(&pred)),
         (Expr::string("Response"), reals(&pr.y)),
         (Expr::string("DegreesOfFreedom"), Expr::int(df as i64)),
+        (Expr::string("ParameterConfidenceIntervals"), {
+            // 95% intervals: estimate ± t(0.975, df) standard error
+            let t = if df > 0.0 { super::dist::t_ppf(0.975, df) } else { f64::NAN };
+            Expr::list(coef.iter().zip(&se).map(|(b, s)| Expr::list(vec![Expr::Real(b - t * s), Expr::Real(b + t * s)])).collect())
+        }),
     ]);
     Ok(Some(c("FittedModel", vec![info])))
 }
@@ -323,8 +328,20 @@ pub fn apply_model(k: &mut Kernel, info: &Expr, args: &[Expr]) -> R<Option<Expr>
                 }
                 Some(c("TableForm", vec![Expr::list(rows)]))
             }
+            "ParameterConfidenceIntervalTable" => {
+                let funs = prop(info, "BasisFunctions").unwrap_or(Expr::list(vec![]));
+                let est = prop(info, "BestFitParameters").unwrap_or(Expr::list(vec![]));
+                let se = prop(info, "ParameterErrors").unwrap_or(Expr::list(vec![]));
+                let ci = prop(info, "ParameterConfidenceIntervals").unwrap_or(Expr::list(vec![]));
+                let mut rows = vec![Expr::list(vec![Expr::string(""), Expr::string("Estimate"), Expr::string("Standard Error"), Expr::string("Confidence Interval")])];
+                for (i, f) in funs.args().iter().enumerate() {
+                    let g = |l: &Expr| l.args().get(i).cloned().unwrap_or(Expr::null());
+                    rows.push(Expr::list(vec![f.clone(), g(&est), g(&se), g(&ci)]));
+                }
+                Some(c("TableForm", vec![Expr::list(rows)]))
+            }
             "Properties" => Some(Expr::list(
-                info.args().iter().map(|r| r.args()[0].clone()).chain(std::iter::once(Expr::string("ParameterTable"))).collect(),
+                info.args().iter().map(|r| r.args()[0].clone()).chain([Expr::string("ParameterTable"), Expr::string("ParameterConfidenceIntervalTable")]).collect(),
             )),
             _ => match prop(info, name) {
                 Some(v) => Some(v),

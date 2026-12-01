@@ -397,7 +397,52 @@ Histogram[ds[All, "progression"]]
 - Fixed: `Sqrt[0]` (and any exact zero to a fractional power) hung the
   kernel; `Factor` with decimals in a denominator returned `1`.
 
-Not yet: probability distributions (`NormalDistribution`, `RandomVariate`), `NonlinearModelFit`, `PieChart`, Excel and JSON import, dates in data, `DSolve` for linear equations with variable coefficients other than
+### Round nine: probability and statistical inference
+
+Lemma now answers "is this difference real, or chance?" The data-analysis
+notebook continues with it: the 7-point difference between the sexes is not
+significant (Welch's t-test, p = 0.37), the BMI bands differ strongly
+(ANOVA, F = 86.7, p < 10^-31), and BMI band is not independent of high or
+low progression (chi-square, p < 10^-18).
+
+```
+TTest[{group1, group2}, 0, "TestDataTable"]
+ANOVA[{{"a", 5.1}, {"a", 4.8}, {"b", 6.2}, ...}]
+IndependenceTest[{categories1, categories2}, "ContingencyTable"]
+MeanCI[data, ConfidenceLevel -> 0.99]
+InverseCDF[StudentTDistribution[10], 0.975]
+RandomVariate[NormalDistribution[5, 2], 1000]
+```
+
+- **Distributions:** `NormalDistribution`, `StudentTDistribution`,
+  `ChiSquareDistribution`, `FRatioDistribution`, `ExponentialDistribution`,
+  `UniformDistribution`, `BinomialDistribution`, `PoissonDistribution`, with
+  `PDF` and `CDF` (formulas, as in Mathematica, that evaluate for numbers),
+  `InverseCDF` and `Quantile`, `Mean`, `Variance`, `StandardDeviation`,
+  `Median`, and `RandomVariate` (single values, lists or arrays). Moments that
+  do not exist come out `Indeterminate` or `Infinity`.
+- **Tests:** `TTest` (one sample against a mean, or two samples; Welch's test
+  unless `VerifyTestAssumptions -> {"EqualVariance" -> True}`), `PairedTTest`,
+  `ANOVA` (one-way, from `{group, value}` pairs or a list of samples),
+  `CorrelationTest` (Pearson), `IndependenceTest` (Pearson correlation for
+  numbers, Pearson's chi-square on the contingency table for categories).
+  A test gives its p-value; ask for `"TestStatistic"`, `"TestData"`,
+  `"TestDataTable"`, `"DegreesOfFreedom"`, `"TestConclusion"` or `All`.
+  `AlternativeHypothesis -> "Less"` or `"Greater"` gives one-sided tests;
+  `SignificanceLevel` sets the level used in the conclusion.
+- **Confidence intervals:** `MeanCI`, `MeanDifferenceCI` (with
+  `ConfidenceLevel` and `EqualVariances`), and for fitted models
+  `"ParameterConfidenceIntervals"` and `"ParameterConfidenceIntervalTable"`.
+- **Special functions:** `Erf`, `Erfc`, `InverseErf`, `InverseErfc`,
+  `GammaRegularized`, `BetaRegularized`, `Beta`, `LogGamma`; `Piecewise` now
+  evaluates and plots.
+- Cross-checked against SciPy: 614 values (PDF, CDF and quantiles of the
+  eight families at many points, the special functions, one- and two-sample,
+  paired and one-sided t-tests, ANOVA, correlation and chi-square tests,
+  confidence intervals, and goodness-of-fit tests on samples from
+  `RandomVariate`), none different. The earlier cross-checks still pass.
+
+Not yet: more distributions (gamma, beta, log-normal, multivariate), nonparametric tests (Mann–Whitney, Kruskal–Wallis), `NonlinearModelFit`, `PieChart`, Excel and JSON import, dates in data, `DSolve` for linear equations with variable coefficients other than
 the cases above (Airy, Bessel and Legendre equations, which need special
 functions), Riccati equations, higher-order systems, partial differential
 equations; `NDSolve` methods for stiff systems (they run slowly) and

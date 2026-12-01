@@ -93,6 +93,46 @@
       "outputs": []
     },
     {
+      "input": "(* Round nine: is a difference real, or chance?\n   Men and women differ by about 7 points on average. A two-sample t-test\n   (Welch's, which does not assume equal variances) says whether that could\n   be chance. *)\nbySex = ds[GroupBy[\"sex\"], All, \"progression\"];\nTTest[Values[bySex], 0, \"TestDataTable\"]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "TTest[Values[bySex], 0, \"TestConclusion\"]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* The 95% confidence interval for the difference includes 0 *)\nMeanDifferenceCI @@ Values[bySex]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Do the BMI bands differ? One-way analysis of variance *)\nan = ANOVA[Normal[ds[All, {band[#bmi], #progression} &]]];\nan[\"ANOVA\"]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Categories against categories: BMI band against high or low progression\n   (above or below the median), Pearson's chi-square test of independence *)\nlevel = Normal[ds[All, If[#progression > Median[prog], \"high\", \"low\"] &]];\nIndependenceTest[{Normal[ds[All, band[#bmi] &]], level}, \"ContingencyTable\"]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "IndependenceTest[{Normal[ds[All, band[#bmi] &]], level}, \"TestDataTable\"]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* How sure is the BMI slope? 95% confidence intervals *)\nm1[\"ParameterConfidenceIntervalTable\"]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Is progression normally distributed? Standardized values against the\n   normal density: the right skew shows *)\nShow[Histogram[Standardize[N[prog]], {-2.5, 3.5, 0.5}, \"PDF\"], Plot[PDF[NormalDistribution[], x], {x, -3, 3.5}, PlotStyle -> Red]]",
+      "label": "",
+      "outputs": []
+    },
+    {
       "input": "(* Save a summary for a spreadsheet *)\nExport[\"bmi-bands.csv\", Prepend[KeyValueMap[{#1, #2} &, bands], {\"band\", \"mean progression\"}]]",
       "label": "",
       "outputs": []

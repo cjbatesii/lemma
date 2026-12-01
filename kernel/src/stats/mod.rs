@@ -4,6 +4,8 @@
 pub mod assoc;
 pub mod charts;
 pub mod describe;
+pub mod dist;
+pub mod tests;
 pub mod fit;
 pub mod io;
 
@@ -34,6 +36,17 @@ pub fn call_first(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>
     if OPERATOR_FORMS.contains(&name) && e.args().len() == 1 && !(e.args()[0].is_list() || e.args()[0].has_head("Association") || e.args()[0].has_head("Dataset")) {
         return Some(Ok(None));
     }
+    // moments and quantiles of a distribution
+    if matches!(name, "Mean" | "Variance" | "StandardDeviation" | "Median" | "Quantile") {
+        if let Some(d) = e.args().first() {
+            if dist::is_distribution(d) {
+                return match dist::moment(k, name, d, &e.args()[1..]) {
+                    Ok(None) => None,
+                    r => Some(r),
+                };
+            }
+        }
+    }
     if !matches!(name, "Map" | "Select" | "SortBy" | "Sort" | "ReverseSort" | "Round" | "Total" | "Mean" | "Max" | "Min" | "Length" | "Normal" | "Part") {
         return None;
     }
@@ -44,6 +57,12 @@ pub fn call_first(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>
 }
 
 pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
+    if let Some(r) = dist::call(k, name, e) {
+        return Some(r);
+    }
+    if let Some(r) = tests::call(k, name, e) {
+        return Some(r);
+    }
     if let Some(r) = describe::call(k, name, e) {
         return Some(r);
     }

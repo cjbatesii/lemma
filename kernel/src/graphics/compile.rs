@@ -16,6 +16,7 @@ pub enum F1 {
     Sinh, Cosh, Tanh, Coth, Sech, Csch,
     ArcSinh, ArcCosh, ArcTanh,
     Exp, Log, Abs, Sign, Floor, Ceiling, Round, IntegerPart, FractionalPart, Sqrt, Gamma, Factorial,
+    Erf, Erfc,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -83,6 +84,8 @@ fn f1(name: &str) -> Option<F1> {
         "FractionalPart" => FractionalPart,
         "Sqrt" => Sqrt,
         "Gamma" => Gamma,
+        "Erf" => Erf,
+        "Erfc" => Erfc,
         "Factorial" => Factorial,
         _ => return None,
     })
@@ -141,6 +144,20 @@ pub fn compile(e: &Expr, vars: &[&str]) -> Option<C> {
                 "Max" if !a.is_empty() => Some(C::Max(all(a)?)),
                 "Min" if !a.is_empty() => Some(C::Min(all(a)?)),
                 "Mod" if a.len() == 2 => Some(C::Mod(Box::new(compile(&a[0], vars)?), Box::new(compile(&a[1], vars)?))),
+                "Piecewise" if (a.len() == 1 || a.len() == 2) && a[0].is_list() => {
+                    // nested Ifs, the default last
+                    let mut acc = match a.get(1) {
+                        Some(d) => compile(d, vars)?,
+                        None => C::K(0.0),
+                    };
+                    for clause in a[0].args().iter().rev() {
+                        if !(clause.is_list() && clause.args().len() == 2) {
+                            return None;
+                        }
+                        acc = C::If(Box::new(cond(&clause.args()[1], vars)?), Box::new(compile(&clause.args()[0], vars)?), Box::new(acc));
+                    }
+                    Some(acc)
+                }
                 "If" if a.len() == 3 => Some(C::If(Box::new(cond(&a[0], vars)?), Box::new(compile(&a[1], vars)?), Box::new(compile(&a[2], vars)?))),
                 "Boole" if a.len() == 1 => Some(C::If(Box::new(cond(&a[0], vars)?), Box::new(C::K(1.0)), Box::new(C::K(0.0)))),
                 _ if a.len() == 1 => Some(C::F(f1(h)?, Box::new(compile(&a[0], vars)?))),
@@ -257,6 +274,8 @@ impl C {
                     IntegerPart => x.trunc(),
                     FractionalPart => x.fract(),
                     Sqrt => x.sqrt(),
+                    Erf => crate::stats::dist::erf(x),
+                    Erfc => crate::stats::dist::erfc(x),
                     Gamma | Factorial => {
                         let z = if matches!(f, Factorial) { x + 1.0 } else { x };
                         if z <= 0.0 && z.fract() == 0.0 {

@@ -148,7 +148,7 @@ impl Kernel {
         for (name, a) in builtins::ATTRIBUTES {
             k.defs.entry(crate::expr::intern(name)).or_default().attrs = *a | attr::PROTECTED;
         }
-        for name in builtins::NAMES.iter().chain(crate::stats::NAMES) {
+        for name in builtins::NAMES.iter().chain(crate::stats::NAMES).chain(crate::stats::dist::NAMES).chain(crate::stats::tests::NAMES) {
             k.defs.entry(crate::expr::intern(name)).or_default().attrs |= attr::PROTECTED;
         }
         let i = crate::num::complex(Expr::int(0), Expr::int(1));
