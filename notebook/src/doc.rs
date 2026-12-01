@@ -20,6 +20,9 @@ pub struct OutItem {
     /// the picture, for graphics results
     #[serde(default, skip_serializing_if = "Option::is_none", with = "compact")]
     pub graphics: Option<Box<lemma_kernel::graphics::Scene>>,
+    /// the result as two-dimensional math
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub boxes: Option<Box<lemma_kernel::typeset::B>>,
     /// id for caching the drawing while the notebook is open
     #[serde(skip)]
     pub gid: u64,

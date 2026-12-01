@@ -81,7 +81,8 @@ pub enum Output {
     Print(String),
     Message(String),
     /// `graphics`: the picture, when the result is graphics
-    Result { line: usize, text: String, graphics: Option<Box<crate::graphics::Scene>> },
+    /// `boxes`: the result typeset as two-dimensional math, when that differs from the text
+    Result { line: usize, text: String, graphics: Option<Box<crate::graphics::Scene>>, boxes: Option<Box<crate::typeset::B>> },
 }
 
 enum Step {
@@ -235,7 +236,8 @@ impl Kernel {
             } else {
                 None
             };
-            (self.sink)(Output::Result { line, text, graphics });
+            let boxes = if graphics.is_none() && text.len() <= 6000 { crate::typeset::boxes(&res).map(Box::new) } else { None };
+            (self.sink)(Output::Result { line, text, graphics, boxes });
             if res.is_sym("$Aborted") {
                 break;
             }

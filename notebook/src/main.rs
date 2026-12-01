@@ -5,6 +5,7 @@
 mod doc;
 mod graphic;
 mod highlight;
+mod typeset;
 mod link;
 
 use doc::{Cell, CellState, OutItem, OutKind};
@@ -74,11 +75,15 @@ struct App {
     about: bool,
     gfx: graphic::Graphics,
     next_gid: u64,
+    tset: typeset::Typeset,
+    /// show results as typeset math (otherwise as text)
+    typeset_on: bool,
 }
 
 impl App {
     fn new(cc: &eframe::CreationContext<'_>, file: Option<PathBuf>) -> App {
         let ctx = cc.egui_ctx.clone();
+        typeset::install_fonts(&ctx);
         ctx.all_styles_mut(|s| {
             s.text_styles.insert(egui::TextStyle::Body, FontId::proportional(14.5));
             s.text_styles.insert(egui::TextStyle::Button, FontId::proportional(14.0));
@@ -102,6 +107,8 @@ impl App {
             about: false,
             gfx: graphic::Graphics::default(),
             next_gid: 0,
+            tset: typeset::Typeset::default(),
+            typeset_on: true,
         };
         let first = app.new_cell(String::new());
         app.focus_req = Some(first.id);
@@ -147,10 +154,10 @@ impl App {
                 Response::Out(id, o) => {
                     if let Some(i) = self.index_of(id) {
                         let item = match o {
-                            Output::Print(t) => OutItem { kind: OutKind::Print, label: String::new(), text: t, graphics: None, gid: 0 },
-                            Output::Message(t) => OutItem { kind: OutKind::Message, label: String::new(), text: t, graphics: None, gid: 0 },
-                            Output::Result { line, text, graphics } => {
-                                OutItem { kind: OutKind::Result, label: format!("Out[{}]=", line), text, graphics, gid: 0 }
+                            Output::Print(t) => OutItem { kind: OutKind::Print, label: String::new(), text: t, graphics: None, boxes: None, gid: 0 },
+                            Output::Message(t) => OutItem { kind: OutKind::Message, label: String::new(), text: t, graphics: None, boxes: None, gid: 0 },
+                            Output::Result { line, text, graphics, boxes } => {
+                                OutItem { kind: OutKind::Result, label: format!("Out[{}]=", line), text, graphics, boxes, gid: 0 }
                             }
                         };
                         self.cells[i].outputs.push(item);
@@ -495,6 +502,8 @@ impl App {
                 if ui.button("Delete All Output").clicked() {
                     acts.push(Act::ClearOutputs);
                 }
+                ui.checkbox(&mut self.typeset_on, "Typeset Output");
+                ui.separator();
                 if ui.button("Restart Kernel").clicked() {
                     acts.push(Act::Restart);
                 }
@@ -571,7 +580,23 @@ impl App {
         });
 
         let gfx = &mut self.gfx;
+        let tset = &mut self.tset;
+        let typeset_on = self.typeset_on;
         for o in &self.cells[idx].outputs {
+            if let (Some(b), true) = (&o.boxes, typeset_on) {
+                let avail = ui.available_width() - LABEL_W - 2.0 * ui.spacing().item_spacing.x - 12.0;
+                if let Some(block) = tset.prepare(ui.ctx(), o.gid, b, avail) {
+                    ui.horizontal_top(|ui| {
+                        ui.allocate_ui_with_layout(egui::vec2(LABEL_W, CODE_SIZE + 6.0), Layout::right_to_left(Align::Min), |ui| {
+                            ui.add_space(4.0);
+                            ui.add(egui::Label::new(RichText::new(&o.label).size(12.5).color(label_col).monospace()).selectable(false));
+                        });
+                        ui.add_space(4.0);
+                        typeset::Typeset::paint(ui, &block, b, &o.text, pal.text);
+                    });
+                    continue;
+                }
+            }
             if let Some(scene) = &o.graphics {
                 ui.horizontal_top(|ui| {
                     ui.allocate_ui_with_layout(egui::vec2(LABEL_W, CODE_SIZE + 6.0), Layout::right_to_left(Align::Min), |ui| {
@@ -716,6 +741,7 @@ impl eframe::App for App {
         if ui.ctx().cumulative_frame_nr() % 120 == 0 {
             let live: std::collections::HashSet<u64> = self.cells.iter().flat_map(|c| c.outputs.iter().map(|o| o.gid)).collect();
             self.gfx.retain(&live);
+            self.tset.retain(&live);
         }
 
         if let Some(msg) = self.error.clone() {
@@ -726,7 +752,7 @@ impl eframe::App for App {
 
         if self.about {
             let body = "A symbolic mathematics system with a Wolfram-style language.\n\
-                        Algebra, calculus, equation solving, graphics and linear algebra.\n\n\
+                        Algebra, calculus, equation solving, graphics, linear algebra and typeset output.\n\n\
                         Shift+Enter evaluates, Alt+. aborts, Alt+Enter adds a cell.";
             if Self::dialog(&ctx, "about", &format!("Lemma {}", env!("CARGO_PKG_VERSION")), body, &["OK"]).is_some() {
                 self.about = false;

@@ -20,6 +20,8 @@ pub fn output(e: &Expr) -> String {
         Some("FullForm") if e.args().len() == 1 => full_form(&e.args()[0]),
         Some("InputForm") if e.args().len() == 1 => input_form(&e.args()[0]),
         Some("MatrixForm") | Some("TableForm") if e.args().len() == 1 => grid(&e.args()[0], e.has_head("MatrixForm")),
+        Some("TraditionalForm") | Some("StandardForm") if e.args().len() == 1 => output(&e.args()[0]),
+        Some("TeXForm") if e.args().len() == 1 => crate::typeset::tex::tex(&crate::typeset::boxes_traditional(&e.args()[0])),
         _ => standard(e),
     }
 }
@@ -123,7 +125,7 @@ fn complex_display(e: &Expr) -> Expr {
 }
 
 /// Is this term printed with a leading minus sign?
-fn is_negative_term(e: &Expr) -> bool {
+pub(crate) fn is_negative_term(e: &Expr) -> bool {
     if e.is_number() {
         return num::is_neg(e);
     }
@@ -135,7 +137,7 @@ fn is_negative_term(e: &Expr) -> bool {
     false
 }
 
-fn negate_term(e: &Expr) -> Expr {
+pub(crate) fn negate_term(e: &Expr) -> Expr {
     if e.is_number() {
         return num::neg(e);
     }
@@ -432,7 +434,9 @@ pub fn grid(e: &Expr, brackets: bool) -> String {
 }
 
 /// SeriesData[x, x0, {c...}, nmin, nmax, 1] as c0 + c1 x + ... + O[x]^nmax.
-fn fmt_series(a: &[Expr], st: Style) -> String {
+/// The terms of a SeriesData, in increasing order, with the base of its O term
+/// (None: O[1/x]) and the order of that term.
+pub(crate) fn series_terms(a: &[Expr]) -> (Vec<Expr>, Option<Expr>, i64) {
     let (x, x0) = (&a[0], &a[1]);
     let nmin = a[3].as_i64().unwrap_or(0);
     let nmax = a[4].as_i64().unwrap_or(0);
@@ -484,6 +488,14 @@ fn fmt_series(a: &[Expr], st: Style) -> String {
         };
         terms.push(t);
     }
+    let obase = if infinite { None } else { Some(base) };
+    (terms, obase, nmax)
+}
+
+fn fmt_series(a: &[Expr], st: Style) -> String {
+    let x = &a[0];
+    let (terms, obase, nmax) = series_terms(a);
+    let infinite = obase.is_none();
     let mut s = String::new();
     for (j, t) in terms.iter().enumerate() {
         if j == 0 {
@@ -496,7 +508,11 @@ fn fmt_series(a: &[Expr], st: Style) -> String {
             s.push_str(&fmt(t, 311, st));
         }
     }
-    let o = if infinite { "O[1/".to_string() + &fmt(x, 0, st) + "]" } else { format!("O[{}]", fmt(&base, 0, st)) };
+    let o = match &obase {
+        None => "O[1/".to_string() + &fmt(x, 0, st) + "]",
+        Some(base) => format!("O[{}]", fmt(base, 0, st)),
+    };
+    let _ = infinite;
     let o = if nmax == 1 { o } else { format!("{}^{}", o, nmax) };
     if s.is_empty() {
         o

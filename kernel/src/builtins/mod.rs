@@ -259,5 +259,6 @@ pub const NAMES: &[&str] = &[
     "MatrixPower", "CharacteristicPolynomial", "PseudoInverse", "LeastSquares", "Eigenvalues", "Eigenvectors",
     "Eigensystem", "MatrixExp", "Norm", "Normalize", "Projection", "Orthogonalize", "SingularValueList",
     "SingularValueDecomposition", "QRDecomposition", "CholeskyDecomposition", "PositiveDefiniteMatrixQ",
+    "TraditionalForm", "StandardForm", "TeXForm",
     "Gamma", "Automatic", "None", "Full", "Scaled", "Axis", "Bottom", "Top", "Tiny", "Small", "Medium", "Large",
 ];

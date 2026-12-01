@@ -12,6 +12,9 @@ A symbolic mathematics system with a Wolfram-style language, written in Rust.
   plots, 3D surfaces you can turn with the mouse, and SVG export.
 - **Round five:** linear algebra: Det, Inverse, LinearSolve, RowReduce,
   NullSpace, exact and numerical eigensystems, decompositions, MatrixExp.
+- **Round six:** typeset output: results drawn as mathematics, with real
+  fractions, exponents, radicals, matrices and big operators; TeXForm and
+  Copy as LaTeX.
 
 ## Build and run
 
@@ -59,7 +62,8 @@ Run the test suite with `cargo test`.
 - Notebooks are saved as `.lnb` files (plain JSON: inputs, labels and outputs,
   graphics included). In `examples\`: `tour.lnb` is a short tour of the
   language, `algebra.lnb` of the round-two algebra, `calculus.lnb` of round
-  three, `plotting.lnb` of the graphics and `linalg.lnb` of the linear algebra. Open them with File > Open, or give
+  three, `plotting.lnb` of the graphics, `linalg.lnb` of the linear algebra and
+  `typeset.lnb` of the typeset output. Open them with File > Open, or give
   the full path: `lemma.exe E:\Programming\lemma\examples\plotting.lnb`.
 
 ## The language
@@ -271,11 +275,31 @@ Eigenvalues[N[HilbertMatrix[4]]]     (* {1.50021, 0.169141, 0.00673827, 0.000096
   real constants like `Sqrt[2]` evaluate; `Solve` takes square factors out of a
   discriminant, so `Solve[x^2 + t^2 == 0, x]` gives `x -> -I t, I t`.
 
+### Round six: typeset output
+
+Results in the notebook are drawn as two-dimensional mathematics: fractions
+with a bar, exponents raised, square and higher roots with a radical sign,
+matrices in parentheses, ∫, ∑ and lim with their limits, and π, e, i, ∞ as
+symbols. It uses the STIX fonts (SIL Open Font License; the license is in
+`notebook/assets/fonts`), built into the program.
+
+- The style is Mathematica's StandardForm: function brackets and names as you
+  type them (`Sin[x]`), with 2D fractions, powers and radicals.
+  `TraditionalForm[expr]` uses textbook conventions instead: sin²(x), |x|,
+  tan⁻¹(x), binomial coefficients, conjugate bars.
+- `TeXForm[expr]` gives LaTeX source; right-click any result for **Copy**
+  (the text form, which you can paste back in as input) or **Copy as LaTeX**.
+- Long results are broken into lines at `+`, `−` and commas to fit the window;
+  anything that cannot be broken (a 160-digit integer, say) is shown as text.
+- **Evaluation > Typeset Output** turns it off, showing every result as text.
+- Notebooks save the typeset form with each result, so outputs look the same
+  when you open them again.
+
 Not yet: integrals with no elementary answer (`E^(-x^2)`, `Sin[x^2]`; use
 `NIntegrate`), integrands like `1/(x^4 + 1)` whose denominator has irreducible
 factors of degree 3 or more; `Solve` for equations with `Sin`, `Log` and the
 like; `Apart` with symbolic parameters; `Abs` and `Sign` in limits;
-arbitrary-precision `N`; typeset 2D output; PNG export; animation
+arbitrary-precision `N`; typing 2D math in input cells; PNG export; animation
 (`Manipulate`, `Animate`); legends for contour and density plots;
 `LUDecomposition`, `JordanDecomposition` and exact singular value
 decompositions (`SingularValueDecomposition` of an exact matrix is computed
@@ -298,10 +322,11 @@ kernel/            the kernel library (lemma_kernel)
   src/graphics/      plots, Graphics to scene, 2D and 3D layout, SVG
   src/linalg/        matrices: elimination over several number systems,
                      eigensystems, numerical algorithms
+  src/typeset/       results as boxes, their 2D layout, and LaTeX
   tests/             regression tests (cargo test)
 notebook/          the notebook window (eframe/egui)
 console/           the text front end
-examples/          sample notebooks (tour, algebra, calculus, plotting, linalg)
+examples/          sample notebooks (tour, algebra, calculus, plotting, linalg, typeset)
 ```
 
 Big-number arithmetic uses the `dashu` crates (MIT/Apache licensed).

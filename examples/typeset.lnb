@@ -1,0 +1,66 @@
+{
+  "format": "lemma-notebook",
+  "version": 1,
+  "cells": [
+    {
+      "input": "(* Round six: typeset output. Results are drawn as mathematics;\n   right-click one to copy it as text or as LaTeX.\n   Evaluation > Typeset Output switches back to plain text. *)\nx^2/2 + Sqrt[x] - 1/(1 + x^2)",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Solve[a x^2 + b x + c == 0, x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Series[Tan[x], {x, 0, 9}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Integrate[1/(1 + x^3), x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Inverse[{{a, b}, {c, d}}] // MatrixForm",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Eigenvectors[{{1, 2}, {3, 4}}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Sqrt[1 + Sqrt[1 + Sqrt[x]]] + (1 + x)^(1/5) + x^(y^z)",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Unevaluated calculus is written the textbook way *)\nHold[Integrate[f[x], {x, 0, Infinity}] + Sum[1/n^2, {n, 1, Infinity}]]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Hold[Limit[Sin[x]/x, x -> 0]]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* TraditionalForm: sin(x), |x| and friends *)\nTraditionalForm[Sin[x]^2 + Abs[y] + Binomial[n, k] + ArcTan[x] + Conjugate[z]]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* TeXForm gives the LaTeX source *)\nTeXForm[Integrate[x^2 Exp[x], x]]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Long results break into lines *)\nExpand[(1 + x + y)^6]",
+      "label": "",
+      "outputs": []
+    }
+  ]
+}
