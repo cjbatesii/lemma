@@ -338,7 +338,66 @@ Plot[{s[t], s'[t]}, {t, 0, 20}]
   exponential times sine, rational functions of `E^x`, `Log[x]` times any
   power of `x`).
 
-Not yet: `DSolve` for linear equations with variable coefficients other than
+### Round eight: data and statistics
+
+Lemma reads data files, summarizes them, groups them, fits models and draws
+statistical charts. `examples/data-analysis.lnb` works through a real study:
+442 diabetes patients (from Efron, Hastie, Johnstone and Tibshirani, "Least
+Angle Regression", 2004, as distributed with scikit-learn;
+`examples/data/diabetes.csv`),
+asking which baseline measurements predict how far the disease progressed a
+year later.
+
+```
+ds = Import["data/diabetes.csv", "Dataset"]
+ds[Mean, "bmi"]
+ds[GroupBy["sex"], Mean, "progression"]
+ds[Select[#age > 60 &], {"age", "bmi"}]
+m = LinearModelFit[Values[Normal[ds[All, {"bmi", "progression"}]]], x, x]
+m["ParameterTable"]
+Histogram[ds[All, "progression"]]
+```
+
+- **Files:** `Import` reads CSV and TSV (numbers as numbers, quoted fields,
+  empty cells as `Missing[]`); `"Dataset"` uses the first row as column
+  names. `Export` writes CSV and TSV from lists of rows or datasets.
+  Relative file names are read from the notebook's folder; `Directory[]` and
+  `SetDirectory[...]` change that.
+- **Associations:** `<|key -> value, ...|>`, `a[key]`, `Keys`, `Values`,
+  `Lookup`, `KeyTake`, `KeyDrop`, `KeySort`, `AssociationThread`,
+  `KeyValueMap`; `Map`, `Select`, `Sort` and `Total` work on them; `#name` in
+  a pure function is the value of `"name"`.
+- **Datasets:** shown as tables; `ds[op1, op2, ...]` queries as in
+  Mathematica: `ds[All, "col"]`, `ds[Mean, "col"]`,
+  `ds[GroupBy["key"], Mean, "col"]`, `ds[Select[...], {...}]`, `ds[n]`.
+- **Statistics:** `Mean`, `Median`, `Variance`, `StandardDeviation`,
+  `Quantile` (with Mathematica's parameters), `Quartiles`,
+  `InterquartileRange`, `Skewness`, `Kurtosis`, `MeanDeviation`,
+  `MedianDeviation`, `CentralMoment`, `GeometricMean`, `HarmonicMean`,
+  `RootMeanSquare`, `Standardize`, `Covariance`, `Correlation` (also as
+  matrices), `MinMax`, `Commonest`. Exact data give exact answers. A matrix
+  is treated as columns.
+- **Grouping and counting:** `Tally`, `Counts`, `CountsBy`, `Gather`,
+  `GatherBy`, `GroupBy` (with `f -> g` and a reducer), `BinCounts`,
+  `DeleteMissing`; operator forms such as `Select[crit]` and `GroupBy[f]`.
+- **Models:** `Fit` gives the least-squares expression; `LinearModelFit`
+  gives a `FittedModel` with `"ParameterTable"` (estimates, standard
+  errors, t-statistics, p-values), `"RSquared"`, `"AdjustedRSquared"`,
+  `"FitResiduals"`, `"PredictedResponse"` and more; `model[x]` evaluates it.
+- **Charts:** `Histogram` (automatic or given bins, counts, `"Probability"`
+  or `"PDF"`, several data sets overlaid), `HistogramList`, `BarChart`
+  (from lists, grouped lists or associations, with `ChartLabels` and
+  `ChartLegends`), `BoxWhiskerChart` (with `"Outliers"`). Graphics take a
+  `Ticks` option.
+- Results were cross-checked against NumPy, SciPy and pandas: 1,736 values
+  across descriptive statistics on 120 random data sets, group-by
+  aggregates, a correlation matrix, histogram counts, a CSV round trip, and
+  four regression models (coefficients, standard errors, t-statistics,
+  p-values and R²), with no differences.
+- Fixed: `Sqrt[0]` (and any exact zero to a fractional power) hung the
+  kernel; `Factor` with decimals in a denominator returned `1`.
+
+Not yet: probability distributions (`NormalDistribution`, `RandomVariate`), `NonlinearModelFit`, `PieChart`, Excel and JSON import, dates in data, `DSolve` for linear equations with variable coefficients other than
 the cases above (Airy, Bessel and Legendre equations, which need special
 functions), Riccati equations, higher-order systems, partial differential
 equations; `NDSolve` methods for stiff systems (they run slowly) and
@@ -371,10 +430,12 @@ kernel/            the kernel library (lemma_kernel)
                      eigensystems, numerical algorithms
   src/typeset/       results as boxes, their 2D layout, and LaTeX
   src/ode/           DSolve, NDSolve, Runge–Kutta, InterpolatingFunction
+  src/stats/         associations, datasets, CSV, statistics, models, charts
   tests/             regression tests (cargo test)
 notebook/          the notebook window (eframe/egui)
 console/           the text front end
-examples/          sample notebooks (tour, algebra, calculus, plotting, linalg, typeset, odes)
+examples/          sample notebooks (tour, algebra, calculus, plotting, linalg, typeset, odes,
+                   data-analysis) and data/diabetes.csv
 ```
 
 Big-number arithmetic uses the `dashu` crates (MIT/Apache licensed).

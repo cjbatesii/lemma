@@ -1,0 +1,101 @@
+{
+  "format": "lemma-notebook",
+  "version": 1,
+  "cells": [
+    {
+      "input": "(* Round eight: data analysis.\n   442 diabetes patients (Efron et al., 2004): age, sex, body mass index,\n   blood pressure and six blood serum measurements at baseline, and a\n   measure of how far the disease had progressed one year later.\n   Question: which baseline measurements predict progression?\n   Shift+Enter through the cells. *)\nds = Import[\"data/diabetes.csv\", \"Dataset\"]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* How many patients, and what one record looks like *)\n{Length[ds], ds[1]}",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Summary statistics for the main measurements *)\ncols = {\"age\", \"bmi\", \"bp\", \"ltg\", \"progression\"};\nTableForm[Prepend[\n  Table[With[{x = ds[All, c]}, {c, Round[N[Mean[x]], 0.1], Round[N[StandardDeviation[x]], 0.1], N[Median[x]], Min[x], Max[x]}], {c, cols}],\n  {\"\", \"Mean\", \"SD\", \"Median\", \"Min\", \"Max\"}]]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* The outcome is skewed to the right: most patients progressed little *)\nprog = ds[All, \"progression\"];\nHistogram[prog, {0, 360, 20}, AxesLabel -> {\"progression\", \"patients\"}, PlotLabel -> \"Disease progression after one year\"]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "{Mean[prog] // N, Median[prog], Skewness[prog] // N, Quartiles[prog]}",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* By sex: similar outcomes *)\nds[GroupBy[\"sex\"], Mean, \"progression\"] // N",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "BoxWhiskerChart[ds[GroupBy[\"sex\"], All, \"progression\"], ChartLabels -> {\"sex 2\", \"sex 1\"}, PlotLabel -> \"Progression by sex\"]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Which measurements move with progression? *)\npredictors = {\"age\", \"sex\", \"bmi\", \"bp\", \"tc\", \"ldl\", \"hdl\", \"tch\", \"ltg\", \"glu\"};\ncorr = ReverseSort[AssociationThread[predictors, Table[Round[N[Correlation[ds[All, p], prog]], 0.01], {p, predictors}]]]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "BarChart[corr, PlotLabel -> \"Correlation with progression\"]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* The strongest single predictor: body mass index *)\nbmiData = ds[All, \"bmi\"];\nm1 = LinearModelFit[Transpose[{bmiData, prog}], x, x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "m1[\"RSquared\"]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "m1[\"ParameterTable\"]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Show[ListPlot[Transpose[{bmiData, prog}], PlotStyle -> Opacity[0.5]], Plot[m1[x], {x, 18, 43}, PlotStyle -> Red], AxesLabel -> {\"BMI\", \"progression\"}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* All ten measurements together *)\nrows = Values[Normal[ds[All, Append[predictors, \"progression\"]]]];\nvars = Symbol /@ predictors;\nm2 = LinearModelFit[rows, vars, vars];\nm2[\"ParameterTable\"]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Adding nine measurements raises the explained variance from 34% to 51% *)\n{m1[\"AdjustedRSquared\"], m2[\"AdjustedRSquared\"]}",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* BMI bands, as a clinician would read them *)\nband[b_] := Which[b < 25, \"normal\", b < 30, \"overweight\", True, \"obese\"];\nbands = ds[GroupBy[band[#bmi] &], Mean, \"progression\"] // N",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "BarChart[KeyTake[bands, {\"normal\", \"overweight\", \"obese\"}], PlotLabel -> \"Mean progression by BMI band\"]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Patients in each band *)\nCountsBy[Normal[ds], band[#bmi] &]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Save a summary for a spreadsheet *)\nExport[\"bmi-bands.csv\", Prepend[KeyValueMap[{#1, #2} &, bands], {\"band\", \"mean progression\"}]]",
+      "label": "",
+      "outputs": []
+    }
+  ]
+}

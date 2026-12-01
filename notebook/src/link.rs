@@ -15,14 +15,14 @@ pub enum Response {
 }
 
 pub struct Link {
-    tx: Sender<(u64, String)>,
+    tx: Sender<(u64, String, Option<std::path::PathBuf>)>,
     pub rx: Receiver<Response>,
     abort: Arc<AtomicBool>,
 }
 
 impl Link {
     pub fn start(ctx: egui::Context) -> Link {
-        let (tx, req_rx) = channel::<(u64, String)>();
+        let (tx, req_rx) = channel::<(u64, String, Option<std::path::PathBuf>)>();
         let (resp_tx, rx) = channel::<Response>();
         let abort = Arc::new(AtomicBool::new(false));
         let abort2 = abort.clone();
@@ -39,8 +39,15 @@ impl Link {
                     ctx2.request_repaint();
                 }));
                 k.abort = abort2;
-                while let Ok((id, src)) = req_rx.recv() {
+                // relative file names are read from the notebook's folder,
+                // unless SetDirectory has chosen another one
+                let mut auto_dir: Option<std::path::PathBuf> = None;
+                while let Ok((id, src, dir)) = req_rx.recv() {
                     current.store(id, Ordering::Relaxed);
+                    if k.dir == auto_dir {
+                        k.dir = dir.clone();
+                        auto_dir = dir;
+                    }
                     let first = k.line + 1;
                     // a panic in one evaluation must not take the kernel down
                     let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| k.run_cell(&src)));
@@ -56,9 +63,9 @@ impl Link {
         Link { tx, rx, abort }
     }
 
-    pub fn eval(&self, id: u64, src: String) {
+    pub fn eval(&self, id: u64, src: String, dir: Option<std::path::PathBuf>) {
         self.abort.store(false, Ordering::Relaxed);
-        let _ = self.tx.send((id, src));
+        let _ = self.tx.send((id, src, dir));
     }
 
     pub fn interrupt(&self) {

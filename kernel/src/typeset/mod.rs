@@ -547,6 +547,34 @@ fn conv(e: &Expr, cx: Cx) -> B {
                 ("C", 1) if matches!(a[0], Expr::Int(_)) => B::Sub(Box::new(B::T("c".into(), St::It)), Box::new(conv(&a[0], Cx { script: true, ..cx }))),
                 ("List", _) => B::Fence('{', Box::new(args_row(a, cx)), '}'),
                 ("MatrixForm", 1) => grid(&a[0], cx),
+                ("TableForm", 1) if a[0].is_list() && a[0].args().iter().all(|r| r.is_list()) => {
+                    B::Grid(a[0].args().iter().map(|r| r.args().iter().map(|x| conv(x, cx)).collect()).collect())
+                }
+                ("Association", _) => {
+                    let mut v = vec![t("<|")];
+                    v.push(args_row(a, cx));
+                    v.push(t("|>"));
+                    row(v)
+                }
+                ("FittedModel", 1) => match a[0].args().iter().find(|r| r.args().len() == 2 && r.args()[0].as_str() == Some("BestFit")) {
+                    Some(r) => row(vec![t("FittedModel"), B::Fence('[', Box::new(conv(&r.args()[1], cx)), ']')]),
+                    None => t(&format::standard(e)),
+                },
+                ("Dataset", 1) => match format::dataset_rows(&a[0], 20) {
+                    Some((header, body, n)) => {
+                        let mut rows: Vec<Vec<B>> = vec![header.iter().map(|h| B::T(h.clone(), St::Up)).collect()];
+                        for r in body.iter() {
+                            rows.push(r.iter().map(|x| B::T(x.clone(), St::Up)).collect());
+                        }
+                        if n > body.len() {
+                            let mut last = vec![B::T(format!("\u{22ee} {} rows", n), St::Up)];
+                            last.extend((1..header.len()).map(|_| B::T(String::new(), St::Up)));
+                            rows.push(last);
+                        }
+                        B::Grid(rows)
+                    }
+                    None => t(&format::standard(e)),
+                },
                 ("TraditionalForm", 1) => conv(&a[0], Cx { trad: true, ..cx }),
                 ("HoldForm", 1) => conv(&a[0], cx),
                 ("Rule", 2) => row(vec![wrap(&a[0], 121, cx), B::Op("→".into()), wrap(&a[1], 120, cx)]),

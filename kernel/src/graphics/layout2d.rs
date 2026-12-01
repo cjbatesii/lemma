@@ -68,6 +68,18 @@ pub fn nice_step(span: f64, target: f64) -> (f64, f64) {
     (m * mag, m * mag / sub)
 }
 
+/// Ticks for one axis: the Ticks option's own marks, or automatic ones.
+fn axis_ticks(s: &Scene2, axis: usize, lo: f64, hi: f64, target: f64) -> Ticks {
+    match &s.ticks[axis] {
+        Some(v) => {
+            let (a, b) = (lo.min(hi), lo.max(hi));
+            let inside: Vec<&(f64, String)> = v.iter().filter(|(p, _)| *p >= a && *p <= b).collect();
+            Ticks { major: inside.iter().map(|t| t.0).collect(), minor: vec![], labels: inside.iter().map(|t| t.1.clone()).collect() }
+        }
+        None => ticks(lo, hi, target),
+    }
+}
+
 pub fn ticks(lo: f64, hi: f64, target: f64) -> Ticks {
     let span = hi - lo;
     if !(span > 0.0) || !span.is_finite() {
@@ -390,9 +402,9 @@ pub fn layout(s: &Scene2) -> Drawing {
     .clamp(0.02, 50.0);
 
     // preliminary tick sets, used to size the margins
-    let pre_x = ticks(r[0][0], r[0][1], (w_total / 80.0).clamp(3.0, 10.0) as f64);
+    let pre_x = axis_ticks(s, 0, r[0][0], r[0][1], (w_total / 80.0).clamp(3.0, 10.0) as f64);
     let pre_h = (w_total * aspect).min(w_total * 1.6);
-    let pre_y = ticks(r[1][0], r[1][1], (pre_h / 55.0).clamp(2.0, 10.0) as f64);
+    let pre_y = axis_ticks(s, 1, r[1][0], r[1][1], (pre_h / 55.0).clamp(2.0, 10.0) as f64);
     let ylab_w = pre_y.labels.iter().map(|l| text_width(l, TICK_FONT)).fold(0.0, f32::max);
     let xlab_last = pre_x.labels.last().map(|l| text_width(l, TICK_FONT)).unwrap_or(0.0);
 
@@ -452,8 +464,8 @@ pub fn layout(s: &Scene2) -> Drawing {
     let m = Map { r, x0: left, y0: top, w: plot_w, h: plot_h };
     let size = [left + plot_w + right, top + plot_h + bottom];
 
-    let xt = ticks(r[0][0], r[0][1], (plot_w / 80.0).clamp(3.0, 10.0) as f64);
-    let yt = ticks(r[1][0], r[1][1], (plot_h / 55.0).clamp(2.0, 10.0) as f64);
+    let xt = axis_ticks(s, 0, r[0][0], r[0][1], (plot_w / 80.0).clamp(3.0, 10.0) as f64);
+    let yt = axis_ticks(s, 1, r[1][0], r[1][1], (plot_h / 55.0).clamp(2.0, 10.0) as f64);
 
     if let Some(bg) = s.background {
         cmds.push(Cmd::Mesh {

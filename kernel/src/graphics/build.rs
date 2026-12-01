@@ -839,7 +839,29 @@ fn graphics2(k: &mut Kernel, e: &Expr) -> R<Scene2> {
             }
         }
     }
-    Ok(Scene2 { prims: b.prims, styles, range, aspect, axes, origin, axes_label, label, frame, frame_label, grid, width, legend, background })
+    let mut tick_spec: [Option<Vec<(f64, String)>>; 2] = [None, None];
+    if let Some(v) = opt(&o, "Ticks") {
+        let specs: Vec<Expr> = if v.is_list() && v.args().len() == 2 { v.args().to_vec() } else { vec![v.clone(), v.clone()] };
+        for (i, sp) in specs.iter().enumerate() {
+            if sp.is_sym("None") {
+                tick_spec[i] = Some(vec![]);
+            } else if sp.is_list() {
+                let mut marks = Vec::new();
+                for t in sp.args() {
+                    let (pos, lab) = if t.is_list() && !t.args().is_empty() { (&t.args()[0], t.args().get(1)) } else { (t, None) };
+                    if let Some(p) = crate::builtins::arith::nvalue(k, pos)? {
+                        let text = match lab {
+                            Some(l) => label_text(l),
+                            None => crate::format::standard(pos),
+                        };
+                        marks.push((p, text));
+                    }
+                }
+                tick_spec[i] = Some(marks);
+            }
+        }
+    }
+    Ok(Scene2 { prims: b.prims, styles, range, aspect, axes, origin, axes_label, label, frame, frame_label, grid, width, legend, background, ticks: tick_spec })
 }
 
 // ---------------------------------------------------------------------------

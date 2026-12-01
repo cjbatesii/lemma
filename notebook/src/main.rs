@@ -189,7 +189,8 @@ impl App {
             if let Some(i) = self.index_of(id) {
                 self.cells[i].state = CellState::Running;
                 self.running = Some(id);
-                self.link.eval(id, self.cells[i].input.clone());
+                let dir = self.path.as_ref().and_then(|p| p.parent()).map(|d| d.to_path_buf());
+                self.link.eval(id, self.cells[i].input.clone(), dir);
                 return;
             }
         }

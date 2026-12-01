@@ -24,6 +24,11 @@ enum Tok {
     RBracket,
     LPart,
     RPart,
+    /// <| and |>
+    LAssoc,
+    RAssoc,
+    /// #name
+    SlotName(String),
     /// f' and f'': number of primes
     Primes(usize),
     Comma,
@@ -248,6 +253,13 @@ impl<'a> Lexer<'a> {
             if self.peek(0) == b'#' {
                 self.pos += 1;
                 Tok::SlotSeq(self.digits().unwrap_or(1))
+            } else if self.peek(0).is_ascii_alphabetic() {
+                // #name: the value of key "name" in an association argument
+                let start = self.pos;
+                while self.peek(0).is_ascii_alphanumeric() {
+                    self.pos += 1;
+                }
+                Tok::SlotName(self.text[start..self.pos].to_string())
             } else {
                 Tok::Slot(self.digits().unwrap_or(1))
             }
@@ -265,6 +277,16 @@ impl<'a> Lexer<'a> {
             }
         } else {
             match c {
+                b'<' if self.peek(1) == b'|' => {
+                    self.pos += 2;
+                    self.stack.push(b'A');
+                    Tok::LAssoc
+                }
+                b'|' if self.peek(1) == b'>' && self.stack.last() == Some(&b'A') => {
+                    self.pos += 2;
+                    self.stack.pop();
+                    Tok::RAssoc
+                }
                 b'(' => {
                     self.pos += 1;
                     self.stack.push(b'(');
@@ -436,10 +458,12 @@ impl Parser {
                 | Tok::Ident(_)
                 | Tok::Blank(..)
                 | Tok::Slot(_)
+                | Tok::SlotName(_)
                 | Tok::SlotSeq(_)
                 | Tok::Out(_)
                 | Tok::LParen
                 | Tok::LBrace
+                | Tok::LAssoc
         )
     }
 
@@ -512,6 +536,8 @@ impl Parser {
                 e
             }
             Tok::LBrace => Expr::list(self.seq(Tok::RBrace, "}")?),
+            Tok::LAssoc => c("Association", self.seq(Tok::RAssoc, "|>")?),
+            Tok::SlotName(name) => c("Slot", vec![Expr::Str(name.as_str().into())]),
             Tok::Op("-") => negate(self.expr(480)?),
             Tok::Op("+") => self.expr(480)?,
             Tok::Op("!") => c("Not", vec![self.expr(230)?]),

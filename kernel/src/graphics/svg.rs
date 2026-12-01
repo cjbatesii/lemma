@@ -135,16 +135,23 @@ pub fn export(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
                 return Ok(Some(Expr::sym("$Failed")));
             }
         },
+        "csv" | "tsv" => match crate::stats::io::to_delimited(&a[1], if ext == "csv" { ',' } else { '\t' }) {
+            Some(t) => t,
+            None => {
+                k.message("Export", "type", "Only a list of rows, a list of values or a Dataset can be exported as CSV.");
+                return Ok(Some(Expr::sym("$Failed")));
+            }
+        },
         "txt" | "m" | "wl" => match a[1].as_str() {
             Some(s) => s.to_string(),
             None => crate::format::input_form(&a[1]) + "\n",
         },
         _ => {
-            k.message("Export", "fmt", &format!("Cannot export to \"{}\"; the formats are SVG and plain text.", file));
+            k.message("Export", "fmt", &format!("Cannot export to \"{}\"; the formats are SVG, CSV, TSV and plain text.", file));
             return Ok(Some(Expr::sym("$Failed")));
         }
     };
-    match std::fs::write(&file, content) {
+    match std::fs::write(k.resolve_path(&file), content) {
         Ok(()) => Ok(Some(Expr::string(&file))),
         Err(err) => {
             k.message("Export", "noopen", &format!("Cannot write \"{}\": {}.", file, err));

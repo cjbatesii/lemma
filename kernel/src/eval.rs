@@ -103,6 +103,9 @@ pub struct Kernel {
     pub rng: u64,
     /// while positive, messages are not shown (trial evaluations)
     pub quiet: u32,
+    /// directory that relative file names are read from and written to
+    /// (the notebook's folder; None = the working directory)
+    pub dir: Option<std::path::PathBuf>,
 }
 
 /// Smaller score = more specific rule = tried first.
@@ -140,11 +143,12 @@ impl Kernel {
             module_n: 1,
             rng: 0x2545_F491_4F6C_DD1D,
             quiet: 0,
+            dir: None,
         };
         for (name, a) in builtins::ATTRIBUTES {
             k.defs.entry(crate::expr::intern(name)).or_default().attrs = *a | attr::PROTECTED;
         }
-        for name in builtins::NAMES {
+        for name in builtins::NAMES.iter().chain(crate::stats::NAMES) {
             k.defs.entry(crate::expr::intern(name)).or_default().attrs |= attr::PROTECTED;
         }
         let i = crate::num::complex(Expr::int(0), Expr::int(1));
@@ -367,6 +371,8 @@ impl Kernel {
             return Ok(Step::Again(r));
         } else if let Some(r) = crate::ode::interp::apply(self, &head, new.args())? {
             return Ok(Step::Done(r));
+        } else if let Some(r) = crate::stats::assoc::apply(self, &head, new.args())? {
+            return Ok(Step::Again(r));
         } else if let Some(sym) = innermost_symbol(&head) {
             if let Some(v) = self.apply_defs(&sym, &new, true)? {
                 return Ok(Step::Done(v));
@@ -475,6 +481,15 @@ impl Kernel {
     }
 
     /// Evaluate `f[args...]` for an arbitrary head.
+    /// A file name, relative to the notebook's folder when one is set.
+    pub fn resolve_path(&self, name: &str) -> std::path::PathBuf {
+        let p = std::path::PathBuf::from(name);
+        match &self.dir {
+            Some(d) if p.is_relative() => d.join(p),
+            _ => p,
+        }
+    }
+
     pub fn apply(&mut self, f: &Expr, args: Vec<Expr>) -> R<Expr> {
         self.eval(&Expr::new(f.clone(), args))
     }
@@ -859,6 +874,16 @@ fn subst_slots(e: &Expr, args: &[Expr], f: &Expr, missing: &mut bool) -> Expr {
         Expr::Fn(n) => {
             match n.head.sym_name() {
                 Some("Slot") if n.args.len() == 1 => {
+                    if let Expr::Str(_) = &n.args[0] {
+                        // #name = #1["name"]
+                        return match args.first() {
+                            Some(v) => Expr::new(v.clone(), vec![n.args[0].clone()]),
+                            None => {
+                                *missing = true;
+                                e.clone()
+                            }
+                        };
+                    }
                     if let Some(i) = n.args[0].as_i64() {
                         if i == 0 {
                             return f.clone();

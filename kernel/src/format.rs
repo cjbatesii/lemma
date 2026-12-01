@@ -183,6 +183,19 @@ fn fmt(e: &Expr, ctx: u16, st: Style) -> String {
     if h == "InterpolatingFunction" && (a.len() == 4 || a.len() == 5) && !a[0].args().is_empty() {
         return format!("InterpolatingFunction[{}, <>]", fmt(&a[0], 0, st));
     }
+    if h == "Association" {
+        let s: Vec<String> = a.iter().map(|x| fmt(x, 0, st)).collect();
+        return format!("<|{}|>", s.join(", "));
+    }
+    if h == "Dataset" && a.len() == 1 && !st.quotes {
+        return dataset_text(&a[0]);
+    }
+    if h == "FittedModel" && a.len() == 1 && !st.quotes {
+        let bf = a[0].args().iter().find(|r| r.args().len() == 2 && r.args()[0].as_str() == Some("BestFit")).map(|r| r.args()[1].clone());
+        if let Some(bf) = bf {
+            return format!("FittedModel[{}]", fmt(&bf, 0, st));
+        }
+    }
     match (h, a.len()) {
         ("List", _) => {
             let s: Vec<String> = a.iter().map(|x| fmt(x, 0, st)).collect();
@@ -522,4 +535,67 @@ fn fmt_series(a: &[Expr], st: Style) -> String {
     } else {
         format!("{} + {}", s, o)
     }
+}
+
+/// Rows of a dataset shown as a table (the first 20 rows).
+pub fn dataset_rows(d: &Expr, max: usize) -> Option<(Vec<String>, Vec<Vec<String>>, usize)> {
+    let rows: Vec<Expr> = if d.has_head("Association") {
+        d.args().iter().map(|r| r.args()[1].clone()).collect()
+    } else if d.is_list() {
+        d.args().to_vec()
+    } else {
+        return None;
+    };
+    if rows.is_empty() || !rows.iter().all(|r| r.has_head("Association")) {
+        return None;
+    }
+    let cell = |e: &Expr| -> String {
+        match e {
+            Expr::Str(s) => s.to_string(),
+            _ if e.has_head("Missing") => "\u{2014}".to_string(),
+            _ => standard(e),
+        }
+    };
+    let mut keys: Vec<Expr> = rows[0].args().iter().map(|r| r.args()[0].clone()).collect();
+    let row_keys: Option<Vec<String>> = if d.has_head("Association") { Some(d.args().iter().map(|r| cell(&r.args()[0])).collect()) } else { None };
+    if row_keys.is_some() {
+        keys.insert(0, Expr::string(""));
+    }
+    let header: Vec<String> = keys.iter().map(cell).collect();
+    let mut body = Vec::new();
+    for (i, r) in rows.iter().take(max).enumerate() {
+        let mut line = Vec::new();
+        if let Some(rk) = &row_keys {
+            line.push(rk[i].clone());
+        }
+        let start = if row_keys.is_some() { 1 } else { 0 };
+        for key in &keys[start..] {
+            line.push(r.args().iter().find(|x| x.args()[0] == *key).map(|x| cell(&x.args()[1])).unwrap_or_default());
+        }
+        body.push(line);
+    }
+    Some((header, body, rows.len()))
+}
+
+fn dataset_text(d: &Expr) -> String {
+    let (header, body, n) = match dataset_rows(d, 20) {
+        Some(x) => x,
+        None => return format!("Dataset[{}]", standard(d)),
+    };
+    let ncol = header.len();
+    let mut w = vec![0usize; ncol];
+    for r in std::iter::once(&header).chain(body.iter()) {
+        for (i, c) in r.iter().enumerate() {
+            w[i] = w[i].max(c.chars().count());
+        }
+    }
+    let line = |r: &Vec<String>| -> String {
+        r.iter().enumerate().map(|(i, c)| format!("{}{}", c, " ".repeat(w[i] - c.chars().count()))).collect::<Vec<_>>().join("  ").trim_end().to_string()
+    };
+    let mut out = vec![line(&header), w.iter().map(|x| "\u{2500}".repeat(*x)).collect::<Vec<_>>().join("  ")];
+    out.extend(body.iter().map(line));
+    if n > body.len() {
+        out.push(format!("\u{22ee} {} rows in all", n));
+    }
+    out.join("\n")
 }

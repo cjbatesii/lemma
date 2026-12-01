@@ -15,6 +15,9 @@ use crate::eval::{Kernel, R};
 use crate::expr::Expr;
 
 pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
+    if let Some(r) = crate::stats::call_first(k, name, e) {
+        return r;
+    }
     if let Some(r) = arith::call(k, name, e) {
         return r;
     }
@@ -43,6 +46,9 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
         return r;
     }
     if let Some(r) = crate::ode::call(k, name, e) {
+        return r;
+    }
+    if let Some(r) = crate::stats::call(k, name, e) {
         return r;
     }
     Ok(None)

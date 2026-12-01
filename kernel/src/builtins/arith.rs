@@ -717,6 +717,14 @@ fn numeric_power(k: &mut Kernel, b: &Expr, x: &Expr) -> Option<Expr> {
             Some(if n.is_negative() { num::rat(pd, pn) } else { num::rat(pn, pd) })
         }
         Expr::Rat(r) => {
+            if num::is_exact_zero(b) {
+                // 0^(p/q): 0 for positive exponents, ComplexInfinity for negative
+                if r.numerator().is_negative() {
+                    k.message("Power", "infy", "Infinite expression 1/0 encountered.");
+                    return Some(Expr::sym("ComplexInfinity"));
+                }
+                return Some(Expr::int(0));
+            }
             if let Expr::Rat(br) = b {
                 // (p/q)^x = p^x q^-x
                 let p = Expr::Int(br.numerator().clone());
@@ -1332,6 +1340,16 @@ fn numericize(e: &Expr) -> Expr {
         Expr::Fn(n) => {
             if matches!(n.head.sym_name(), Some("Hold") | Some("HoldForm") | Some("HoldComplete")) {
                 return e.clone();
+            }
+            // association keys stay exact: N[<|1 -> 1/2|>] is <|1 -> 0.5|>
+            if n.head.is_sym("Association") {
+                return Expr::new(
+                    n.head.clone(),
+                    n.args
+                        .iter()
+                        .map(|r| if r.args().len() == 2 { Expr::new(r.head(), vec![r.args()[0].clone(), numericize(&r.args()[1])]) } else { numericize(r) })
+                        .collect(),
+                );
             }
             // keep exponents like x^2 exact, as Mathematica does
             if n.head.is_sym("Power") && n.args.len() == 2 && matches!(n.args[1], Expr::Int(_)) && !n.args[0].is_number() {

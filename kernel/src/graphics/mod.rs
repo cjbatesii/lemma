@@ -93,6 +93,9 @@ pub struct Scene2 {
     pub width: f32,
     pub legend: Vec<Legend>,
     pub background: Option<Rgba>,
+    /// explicit tick marks per axis (Ticks option): position and label
+    #[serde(default)]
+    pub ticks: [Option<Vec<(f64, String)>>; 2],
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
