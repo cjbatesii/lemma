@@ -543,6 +543,8 @@ fn conv(e: &Expr, cx: Cx) -> B {
                 ("Times", _) => times(a, cx),
                 ("Power", 2) => power(&a[0], &a[1], cx),
                 ("Sqrt", 1) => B::Sqrt(Box::new(conv(&a[0], cx))),
+                // the constants of DSolve, C[1], C[2], ..., as c with a subscript
+                ("C", 1) if matches!(a[0], Expr::Int(_)) => B::Sub(Box::new(B::T("c".into(), St::It)), Box::new(conv(&a[0], Cx { script: true, ..cx }))),
                 ("List", _) => B::Fence('{', Box::new(args_row(a, cx)), '}'),
                 ("MatrixForm", 1) => grid(&a[0], cx),
                 ("TraditionalForm", 1) => conv(&a[0], Cx { trad: true, ..cx }),

@@ -1,0 +1,106 @@
+{
+  "format": "lemma-notebook",
+  "version": 1,
+  "cells": [
+    {
+      "input": "(* Round seven: differential equations.\n   Shift+Enter through the cells. *)\nDSolve[y'[x] == y[x], y[x], x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Second order, constant coefficients *)\nDSolve[y''[x] + 2 y'[x] + 5 y[x] == 0, y[x], x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Forcing at the natural frequency: resonance *)\nDSolve[y''[x] + y[x] == Sin[x], y[x], x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Initial conditions pin down the constants *)\nsol = DSolveValue[{y''[x] + y[x]/4 == Sin[x], y[0] == 0, y'[0] == 1}, y[x], x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Plot[sol, {x, 0, 20}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Variation of parameters *)\nDSolve[y''[x] + y[x] == Sec[x], y[x], x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Cauchy-Euler *)\nDSolve[x^2 y''[x] + x y'[x] + y[x] == 0, y[x], x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Nonlinear first order: separable, Bernoulli, homogeneous *)\nDSolve[y'[x] == x y[x]^2, y[x], x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "DSolve[y'[x] == y[x] (1 - y[x]), y[x], x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "DSolve[y'[x] == (x^2 + y[x]^2)/(x y[x]), y[x], x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* A family of logistic curves *)\nPlot[Evaluate[Table[DSolveValue[{y'[x] == y[x] (1 - y[x]), y[0] == y0}, y[x], x], {y0, {0.1, 0.5, 1.5, 2}}]], {x, -2, 6}, PlotLegends -> {0.1, 0.5, 1.5, 2}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Linear systems *)\nDSolve[{x'[t] == x[t] - y[t], y'[t] == x[t] + y[t]}, {x[t], y[t]}, t]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "{xs, ys} = DSolveValue[{x'[t] == -x[t] / 10 - y[t], y'[t] == x[t] - y[t] / 10, x[0] == 1, y[0] == 0}, {x[t], y[t]}, t];\nParametricPlot[{xs, ys}, {t, 0, 30}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Numerical solutions: NDSolve gives InterpolatingFunction objects *)\npend = NDSolveValue[{th''[t] == -Sin[th[t]], th[0] == 2.5, th'[0] == 0}, th, {t, 0, 20}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Plot[{pend[t], pend'[t]}, {t, 0, 20}, PlotLegends -> {\"angle\", \"velocity\"}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Lotka-Volterra predator and prey *)\n{u, v} = NDSolveValue[{u'[t] == u[t] (2 - v[t]), v'[t] == v[t] (u[t] - 1), u[0] == 1, v[0] == 0.5}, {u, v}, {t, 0, 15}];\nParametricPlot[{u[t], v[t]}, {t, 0, 15}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* A boundary value problem, by shooting *)\nb = NDSolveValue[{y''[x] == -y[x] + x, y[0] == 0, y[2] == 1}, y, {x, 0, 2}];\nPlot[b[x], {x, 0, 2}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Blow-up in finite time is reported *)\nNDSolveValue[{y'[x] == y[x]^2, y[0] == 1}, y, {x, 0, 2}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Comparing exact and numerical *)\nexact = DSolveValue[{y'[x] == -2 x y[x], y[0] == 1}, y[x], x];\nnum = NDSolveValue[{y'[x] == -2 x y[x], y[0] == 1}, y, {x, 0, 3}];\nMax[Table[Abs[num[x] - exact], {x, 0, 3, 0.01}]]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* TrigReduce, new this round *)\nTrigReduce[Sin[x]^2 Cos[x]^3]",
+      "label": "",
+      "outputs": []
+    }
+  ]
+}

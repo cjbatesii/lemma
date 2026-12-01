@@ -135,6 +135,16 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
             }
             Ok(Some(Expr::list(out)))
         }
+        "TrigReduce" => {
+            if !argc(k, e, 1) {
+                return Some(none());
+            }
+            thread(k, &a[0], &mut |k, x| {
+                let r = trig_reduce(k, x)?;
+                together(k, &r)
+            })
+            .map(Some)
+        }
         "Collect" => {
             if !argc(k, e, 2) {
                 return Some(none());
@@ -279,7 +289,8 @@ fn factor(k: &mut Kernel, e: &Expr) -> R<Expr> {
         Ok(r) => r,
         Err(_) => return Ok(e.clone()),
     };
-    if !r.num.is_exact() {
+    // machine numbers anywhere: factoring is not defined, leave e alone
+    if !r.num.is_exact() || r.den.iter().any(|(d, _)| !d.is_exact()) {
         return Ok(e.clone());
     }
     let (cn, facs) = poly::factor(&r.num);
@@ -571,4 +582,93 @@ pub fn simplify(k: &mut Kernel, e: &Expr) -> R<Expr> {
         }
     }
     Ok(best)
+}
+
+
+/// TrigReduce: products and powers of Sin and Cos written as sums of Sin and
+/// Cos of combined arguments, Sin[a] Cos[b] = (Sin[a + b] + Sin[a - b])/2 etc.
+pub fn trig_reduce(k: &mut Kernel, e: &Expr) -> R<Expr> {
+    if !e.contains_sym("Sin") && !e.contains_sym("Cos") {
+        return Ok(e.clone());
+    }
+    let ex = expand(k, e)?;
+    let terms: Vec<Expr> = if ex.has_head("Plus") { ex.args().to_vec() } else { vec![ex.clone()] };
+    let mut out = Vec::new();
+    for t in terms {
+        out.push(reduce_term(k, &t)?);
+    }
+    let r = k.eval(&c("Plus", out))?;
+    expand(k, &r)
+}
+
+fn reduce_term(k: &mut Kernel, t: &Expr) -> R<Expr> {
+    let factors: Vec<Expr> = if t.has_head("Times") { t.args().to_vec() } else { vec![t.clone()] };
+    let mut trig: Vec<(bool, Expr)> = Vec::new();
+    let mut rest = Vec::new();
+    for f in factors {
+        let (base, n) = match (f.has_head("Power"), f.args().get(1).and_then(|p| p.as_i64())) {
+            (true, Some(n)) if n > 0 && n <= 16 => (f.args()[0].clone(), n as usize),
+            _ => (f.clone(), 1),
+        };
+        if (base.has_head("Sin") || base.has_head("Cos")) && base.args().len() == 1 {
+            for _ in 0..n {
+                trig.push((base.has_head("Sin"), base.args()[0].clone()));
+            }
+        } else {
+            rest.push(f);
+        }
+    }
+    if trig.len() < 2 {
+        return Ok(t.clone());
+    }
+    let half = num::rat(num::ib(1), num::ib(2));
+    let neg = |e: Expr| c("Times", vec![Expr::int(-1), e]);
+    // a sum of (coefficient, is_sin, argument), multiplied out one factor at a time
+    let mut terms: Vec<(Expr, bool, Expr)> = vec![(Expr::int(1), trig[0].0, trig[0].1.clone())];
+    for (s2, b) in &trig[1..] {
+        let mut next: Vec<(Expr, bool, Expr)> = Vec::new();
+        for (cf, s1, a) in &terms {
+            let h = k.eval(&c("Times", vec![half.clone(), cf.clone()]))?;
+            let sum = k.eval(&c("Plus", vec![a.clone(), b.clone()]))?;
+            let mut dif = k.eval(&c("Plus", vec![a.clone(), neg(b.clone())]))?;
+            let mut sflip = false;
+            if dif.has_head("Plus") && crate::format::is_negative_term(&dif.args()[0]) {
+                // Sin[-x + y] = -Sin[x - y]
+                dif = k.eval(&neg(dif))?;
+                sflip = true;
+            }
+            let mh = k.eval(&neg(h.clone()))?;
+            let (hs, mhs) = if sflip { (mh.clone(), h.clone()) } else { (h.clone(), mh.clone()) };
+            match (s1, s2) {
+                (true, true) => {
+                    next.push((h, false, dif));
+                    next.push((mh, false, sum));
+                }
+                (false, false) => {
+                    next.push((h.clone(), false, dif));
+                    next.push((h, false, sum));
+                }
+                (true, false) => {
+                    next.push((h.clone(), true, sum));
+                    next.push((hs, true, dif));
+                }
+                (false, true) => {
+                    next.push((h, true, sum));
+                    next.push((mhs, true, dif));
+                }
+            }
+        }
+        // merge equal terms so repeated factors stay small
+        let mut merged: Vec<(Expr, bool, Expr)> = Vec::new();
+        for (cf, s, a) in next {
+            match merged.iter_mut().find(|m| m.1 == s && m.2 == a) {
+                Some(m) => m.0 = k.eval(&c("Plus", vec![m.0.clone(), cf]))?,
+                None => merged.push((cf, s, a)),
+            }
+        }
+        terms = merged;
+    }
+    let sum = c("Plus", terms.into_iter().map(|(cf, sn, a)| c("Times", vec![cf, c(if sn { "Sin" } else { "Cos" }, vec![a])])).collect());
+    rest.push(sum);
+    k.eval(&c("Times", rest))
 }

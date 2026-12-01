@@ -175,6 +175,7 @@ pub const ATTRIBUTES: &[(&str, u32)] = &[
     ("Condition", HOLD_ALL),
     ("Pattern", HOLD_FIRST),
     ("Timing", HOLD_ALL),
+    ("Quiet", HOLD_ALL),
     ("AbsoluteTiming", HOLD_ALL),
     ("Attributes", HOLD_ALL),
     ("SetAttributes", HOLD_FIRST),
@@ -239,7 +240,7 @@ pub const NAMES: &[&str] = &[
     "Apart", "Cancel", "Coefficient", "CoefficientList", "Collect", "Coth", "Csch", "D", "Derivative", "Expand",
     "ExpandAll", "Exponent", "Factor", "FactorList", "FindRoot", "NSolve", "PolynomialGCD", "PolynomialLCM",
     "PolynomialQ", "PolynomialQuotient", "PolynomialRemainder", "Root", "Sech", "Simplify", "Solve", "Together",
-    "Variables",
+    "Variables", "TrigReduce", "Quiet",
     // round three
     "Arg", "Complex", "Conjugate", "Im", "Re", "Normal", "O", "Series", "SeriesData", "Limit", "Direction",
     "Integrate", "NIntegrate", "ArcSinh", "ArcCosh", "ArcTanh", "Zeta", "BernoulliB", "HarmonicNumber",

@@ -245,6 +245,14 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
             k.print(s);
             Ok(Some(Expr::null()))
         }
+        "Quiet" => {
+            if a.is_empty() || a.len() > 2 {
+                return Some(none());
+            }
+            // messages are suppressed while the argument evaluates
+            let v = k.eval_quiet(&a[0]);
+            Ok(Some(tri!(v)))
+        }
         "Timing" | "AbsoluteTiming" => {
             if !argc(k, e, 1) {
                 return Some(none());

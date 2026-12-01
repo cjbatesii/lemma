@@ -578,6 +578,31 @@ pub fn power(k: &mut Kernel, b: &Expr, x: &Expr) -> Option<Expr> {
         if x.has_head("Log") && x.args().len() == 1 {
             return Some(x.args()[0].clone());
         }
+        // E^(c Log[z] + rest) = z^c E^rest for numbers c
+        let log_term = |t: &Expr| -> Option<(Expr, Expr)> {
+            if t.has_head("Log") && t.args().len() == 1 {
+                return Some((Expr::int(1), t.args()[0].clone()));
+            }
+            if t.has_head("Times") && t.args().len() == 2 && t.args()[0].is_number() && !matches!(t.args()[0], Expr::Complex(_)) && t.args()[1].has_head("Log") && t.args()[1].args().len() == 1 {
+                return Some((t.args()[0].clone(), t.args()[1].args()[0].clone()));
+            }
+            None
+        };
+        if let Some((cc, z)) = log_term(x) {
+            return Some(c("Power", vec![z, cc]));
+        }
+        if x.has_head("Plus") && x.args().iter().any(|t| log_term(t).is_some()) {
+            let mut fs = Vec::new();
+            let mut rest = Vec::new();
+            for t in x.args() {
+                match log_term(t) {
+                    Some((cc, z)) => fs.push(c("Power", vec![z, cc])),
+                    None => rest.push(t.clone()),
+                }
+            }
+            fs.push(c("Power", vec![Expr::sym("E"), c("Plus", rest)]));
+            return Some(c("Times", fs));
+        }
     }
     if let Expr::Real(f) = x {
         if let Some(v) = constant_value(b) {
@@ -1226,6 +1251,28 @@ fn inverse_trig(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
             "ArcCosh" => Some(c("Times", vec![half(), Expr::sym("I"), Expr::sym("Pi")])),
             _ => Some(Expr::int(0)),
         });
+    }
+    if name == "ArcSin" || name == "ArcCos" {
+        // the angles of the standard triangles
+        let table = [
+            (c("Times", vec![half(), Expr::int(1)]), 6i64),
+            (c("Power", vec![Expr::int(2), num::rat(ib(-1), ib(2))]), 4),
+            (c("Times", vec![half(), c("Power", vec![Expr::int(3), half()])]), 3),
+        ];
+        let neg = is_negated(x);
+        let ax = if neg { k.eval(&c("Times", vec![Expr::int(-1), x.clone()]))? } else { x.clone() };
+        for (v, d) in table {
+            let v = k.eval(&v)?;
+            if ax == v {
+                // ArcSin[v] = Pi/d, ArcCos[v] = Pi/2 - Pi/d
+                let q = if name == "ArcSin" { num::rat(ib(1), ib(d)) } else { num::rat(ib(d - 2), ib(2 * d)) };
+                let q = if neg { if name == "ArcSin" { num::rat(ib(-1), ib(d)) } else { num::rat(ib(d + 2), ib(2 * d)) } } else { q };
+                return Ok(Some(k.eval(&c("Times", vec![q, Expr::sym("Pi")]))?));
+            }
+        }
+        if name == "ArcCos" && num::is_exact(x) && neg && num::is_exact_one(&ax) {
+            return Ok(Some(Expr::sym("Pi")));
+        }
     }
     if name == "ArcTan" {
         // ArcTan[Sqrt[3]] = Pi/3, ArcTan[1/Sqrt[3]] = Pi/6

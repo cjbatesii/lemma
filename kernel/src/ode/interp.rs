@@ -17,7 +17,20 @@ pub struct Data {
     pub t: Vec<f64>,
     pub y: Vec<f64>,
     pub d: Vec<f64>,
+    /// second derivatives, when known: quintic Hermite instead of cubic
+    pub dd: Option<Vec<f64>>,
 }
+
+// quintic Hermite basis on [0, 1] (coefficients of s^0..s^5) for
+// y0, h y0', h^2 y0'', h^2 y1'', h y1', y1
+const Q: [[f64; 6]; 6] = [
+    [1.0, 0.0, 0.0, -10.0, 15.0, -6.0],
+    [0.0, 1.0, 0.0, -6.0, 8.0, -3.0],
+    [0.0, 0.0, 0.5, -1.5, 1.5, -0.5],
+    [0.0, 0.0, 0.0, 0.5, -1.0, 0.5],
+    [0.0, 0.0, 0.0, -4.0, 7.0, -3.0],
+    [0.0, 0.0, 0.0, 10.0, -15.0, 6.0],
+];
 
 impl Data {
     fn interval(&self, x: f64) -> usize {
@@ -45,6 +58,25 @@ impl Data {
             return self.y[i];
         }
         let s = (x - t0) / h;
+        if let Some(dd) = &self.dd {
+            let w = [self.y[i], self.d[i] * h, dd[i] * h * h, dd[i + 1] * h * h, self.d[i + 1] * h, self.y[i + 1]];
+            let mut p = [0.0f64; 6];
+            for (wi, row) in w.iter().zip(Q.iter()) {
+                for j in 0..6 {
+                    p[j] += wi * row[j];
+                }
+            }
+            // k-th derivative of the polynomial in s, divided by h^k
+            let mut v = 0.0;
+            for j in (k..6).rev() {
+                let mut f = 1.0;
+                for m in 0..k {
+                    f *= (j - m) as f64;
+                }
+                v = v * s + p[j] * f;
+            }
+            return v / h.powi(k as i32);
+        }
         let (y0, y1, d0, d1) = (self.y[i], self.y[i + 1], self.d[i] * h, self.d[i + 1] * h);
         match k {
             0 => {
@@ -83,7 +115,7 @@ fn same(a: &Expr, b: &Expr) -> bool {
 
 /// The data of an InterpolatingFunction[...] expression.
 pub fn data(e: &Expr) -> Option<Rc<Data>> {
-    if !e.has_head("InterpolatingFunction") || e.args().len() != 4 {
+    if !e.has_head("InterpolatingFunction") || !(e.args().len() == 4 || e.args().len() == 5) {
         return None;
     }
     if let Some(d) = CACHE.with(|c| c.borrow().iter().find(|(k, _)| same(k, e)).map(|(_, d)| d.clone())) {
@@ -97,7 +129,17 @@ pub fn data(e: &Expr) -> Option<Rc<Data>> {
     if t.len() != y.len() || t.len() != d.len() || t.is_empty() {
         return None;
     }
-    let data = Rc::new(Data { lo, hi, t, y, d });
+    let dd = match a.get(4) {
+        Some(v) => {
+            let v = reals(v)?;
+            if v.len() != t.len() {
+                return None;
+            }
+            Some(v)
+        }
+        None => None,
+    };
+    let data = Rc::new(Data { lo, hi, t, y, d, dd });
     CACHE.with(|c| {
         let mut c = c.borrow_mut();
         if c.len() >= 16 {
@@ -108,12 +150,39 @@ pub fn data(e: &Expr) -> Option<Rc<Data>> {
     Some(data)
 }
 
-pub fn make(lo: f64, hi: f64, t: &[f64], y: &[f64], d: &[f64]) -> Expr {
+pub fn make(lo: f64, hi: f64, t: &[f64], y: &[f64], d: &[f64], dd: Option<&[f64]>) -> Expr {
     let list = |v: &[f64]| Expr::list(v.iter().map(|&x| Expr::Real(x)).collect());
-    Expr::call(
-        "InterpolatingFunction",
-        vec![Expr::list(vec![Expr::list(vec![Expr::Real(lo), Expr::Real(hi)])]), list(t), list(y), list(d)],
-    )
+    let mut args = vec![Expr::list(vec![Expr::list(vec![Expr::Real(lo), Expr::Real(hi)])]), list(t), list(y), list(d)];
+    if let Some(dd) = dd {
+        args.push(list(dd));
+    }
+    Expr::call("InterpolatingFunction", args)
+}
+
+/// Second derivatives from first derivatives at uneven points (three-point
+/// differences), for functions whose second derivative is not computed.
+pub fn slopes(t: &[f64], d: &[f64]) -> Vec<f64> {
+    let n = t.len();
+    let mut out = vec![0.0; n];
+    if n < 2 {
+        return out;
+    }
+    for i in 0..n {
+        out[i] = if i == 0 {
+            (d[1] - d[0]) / (t[1] - t[0])
+        } else if i == n - 1 {
+            (d[n - 1] - d[n - 2]) / (t[n - 1] - t[n - 2])
+        } else {
+            let (h0, h1) = (t[i] - t[i - 1], t[i + 1] - t[i]);
+            if h0 == 0.0 || h1 == 0.0 {
+                0.0
+            } else {
+                let (s0, s1) = ((d[i] - d[i - 1]) / h0, (d[i + 1] - d[i]) / h1);
+                (s0 * h1 + s1 * h0) / (h0 + h1)
+            }
+        };
+    }
+    out
 }
 
 /// head[args] where head is InterpolatingFunction[...] or Derivative[k][InterpolatingFunction[...]].
@@ -209,5 +278,5 @@ pub fn interpolation(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
             (s0 * h1 + s1 * h0) / (h0 + h1)
         };
     }
-    Ok(Some(make(t[0], t[n - 1], &t, &y, &d)))
+    Ok(Some(make(t[0], t[n - 1], &t, &y, &d, None)))
 }

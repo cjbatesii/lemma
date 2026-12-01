@@ -55,9 +55,22 @@ pub fn integrate(k: &mut Kernel, f: &mut Rhs, t0: f64, y0: &[f64], t1: f64, rtol
         return Ok((path, Stop::Tiny(t)));
     }
     let span = (t1 - t0).abs();
-    // starting step from the size of the derivative
-    let sc: f64 = (y.iter().map(|v| atol + rtol * v.abs()).zip(&f0).map(|(s, d)| (d / s).powi(2)).sum::<f64>() / n.max(1) as f64).sqrt();
-    let mut h = if sc > 0.0 { (0.01 / sc).min(span) } else { span * 1e-3 };
+    // starting step (Hairer, Norsett & Wanner, II.4): from the sizes of y and
+    // y', refined by the change of y' over a trial Euler step
+    let norm = |v: &[f64], y: &[f64]| -> f64 {
+        (v.iter().zip(y).map(|(a, b)| (a / (atol + rtol * b.abs())).powi(2)).sum::<f64>() / n.max(1) as f64).sqrt()
+    };
+    let d0 = norm(&y, &y);
+    let d1 = norm(&f0, &y);
+    let h0 = if d0 < 1e-5 || d1 < 1e-5 { 1e-6 } else { 0.01 * d0 / d1 };
+    let h0 = h0.min(span);
+    let y1: Vec<f64> = (0..n).map(|i| y[i] + dir * h0 * f0[i]).collect();
+    let mut f1 = vec![0.0; n];
+    f(k, t + dir * h0, &y1, &mut f1)?;
+    let df: Vec<f64> = (0..n).map(|i| f1[i] - f0[i]).collect();
+    let d2 = norm(&df, &y) / h0;
+    let h1 = if d1.max(d2) <= 1e-15 { (h0 * 1e-3).max(1e-6) } else { (0.01 / d1.max(d2)).powf(0.2) };
+    let mut h = if d2.is_finite() { (100.0 * h0).min(h1) } else { h0 };
     h = h.clamp(span * 1e-12, span * 0.1);
     let mut kk = vec![vec![0.0; n]; 7];
     let mut tmp = vec![0.0; n];

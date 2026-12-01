@@ -359,12 +359,34 @@ pub fn ndsolve(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
     // one InterpolatingFunction per unknown function
     let lo_t = *sol.t.first().unwrap();
     let hi_t = *sol.t.last().unwrap();
+    // second derivatives of the state along the solution, by central
+    // differences of the right-hand side in the direction of the flow
+    let n_state = first.comps.len();
+    let mut accel: Vec<Vec<f64>> = Vec::with_capacity(sol.t.len());
+    for (i, &t) in sol.t.iter().enumerate() {
+        let (y, f0) = (&sol.y[i], &sol.f[i]);
+        let eps = 1e-5 * t.abs().max(1.0);
+        let yp: Vec<f64> = (0..n_state).map(|j| y[j] + eps * f0[j]).collect();
+        let ym: Vec<f64> = (0..n_state).map(|j| y[j] - eps * f0[j]).collect();
+        let (mut fp, mut fm) = (vec![0.0; n_state], vec![0.0; n_state]);
+        first.rhs(k, t + eps, &yp, &mut fp)?;
+        first.rhs(k, t - eps, &ym, &mut fm)?;
+        accel.push((0..n_state).map(|j| (fp[j] - fm[j]) / (2.0 * eps)).collect());
+    }
     let mut rules = Vec::new();
     for (f, name) in sys.funcs.iter().enumerate() {
         let i0 = first.comps.iter().position(|&(g, j)| g == f && j == 0).unwrap();
         let vals: Vec<f64> = sol.y.iter().map(|y| y[i0]).collect();
         let ders: Vec<f64> = sol.f.iter().map(|d| d[i0]).collect();
-        let ifun = interp::make(lo_t, hi_t, &sol.t, &vals, &ders);
+        // y'' is the derivative of the y' state when there is one
+        let mut second: Vec<f64> = match first.comps.iter().position(|&(g, j)| g == f && j == 1) {
+            Some(i1) => sol.f.iter().map(|d| d[i1]).collect(),
+            None => accel.iter().map(|a| a[i0]).collect(),
+        };
+        if second.iter().any(|v| !v.is_finite()) {
+            second = interp::slopes(&sol.t, &ders);
+        }
+        let ifun = interp::make(lo_t, hi_t, &sol.t, &vals, &ders, Some(&second));
         if sys.applied {
             let xs = Expr::sym(&sys.x);
             rules.push(c("Rule", vec![c(name, vec![xs.clone()]), Expr::new(ifun, vec![xs])]));
@@ -386,6 +408,7 @@ fn interp_all(s: &Solution) -> Vec<interp::Data> {
             t: idx.iter().map(|&i| s.t[i]).collect(),
             y: idx.iter().map(|&i| s.y[i][j]).collect(),
             d: idx.iter().map(|&i| s.f[i][j]).collect(),
+            dd: None,
         })
         .collect()
 }

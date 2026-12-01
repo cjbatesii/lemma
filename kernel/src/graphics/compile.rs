@@ -353,6 +353,14 @@ impl Fun {
         if let Some(c) = compile(&ev, &fr) {
             return Ok(Fun::Compiled(c));
         }
+        // a symbol whose value mentions the plot variable, as in
+        // sol = Sin[x]; Plot[sol, {x, 0, 1}]: rename the variable in the value
+        let ev2 = crate::pattern::subst_with(&ev, &|s| vars.iter().position(|v| *v == s).map(|i| Expr::sym(&fresh[i])));
+        if ev2 != ev {
+            if let Some(c) = compile(&ev2, &fr) {
+                return Ok(Fun::Compiled(c));
+            }
+        }
         Ok(Fun::Kernel(body.clone(), vars.iter().map(|v| crate::expr::intern(v)).collect()))
     }
 
@@ -365,10 +373,17 @@ impl Fun {
             Fun::Kernel(body, vars) => {
                 k.check_abort()?;
                 let e = crate::pattern::subst_with(body, &|s| vars.iter().position(|v| **v == *s).map(|i| Expr::Real(x[i])));
+                // the variables also get values while evaluating, as Block
+                // does, for symbols whose values mention them
+                let spec = Expr::list(vars.iter().zip(x).map(|(v, &xv)| Expr::call("Set", vec![Expr::Sym(v.clone()), Expr::Real(xv)])).collect());
                 k.quiet += 1;
-                let r = crate::builtins::arith::to_numeric(k, &e);
+                let r = k.block(&spec, &Expr::call("N", vec![e]));
                 k.quiet -= 1;
-                Ok(real_value(&r?))
+                let r = match r? {
+                    Some(v) => v,
+                    None => return Ok(f64::NAN),
+                };
+                Ok(real_value(&r))
             }
         }
     }

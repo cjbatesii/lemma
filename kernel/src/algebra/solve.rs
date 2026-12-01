@@ -85,8 +85,17 @@ fn univariate_roots(k: &mut Kernel, e: &Expr, v: &Expr) -> R<Result<Vec<Expr>, U
     };
     let iv = match vars.iter().position(|x| x == v) {
         Some(i) => i,
-        // v only occurs inside something like Sin[v]: not a polynomial equation
-        None if vars.iter().any(|w| w.contains(v)) => return Ok(Err(Unsolvable)),
+        // v only occurs inside something like Log[v]: solve for that, then invert
+        None if vars.iter().any(|w| w.contains(v)) => {
+            let inner: Vec<&Expr> = vars.iter().filter(|w| w.contains(v)).collect();
+            if inner.len() != 1 {
+                if inner.iter().all(|w| w.has_head("Log") && w.args().len() == 1) {
+                    return log_roots(k, e, &inner.into_iter().cloned().collect::<Vec<_>>(), v);
+                }
+                return Ok(Err(Unsolvable));
+            }
+            return inverse_roots(k, e, inner[0], v);
+        }
         None => return Ok(Ok(vec![])),
     };
     if vars.iter().enumerate().any(|(i, w)| i != iv && w.contains(v)) {
@@ -126,10 +135,9 @@ fn univariate_roots(k: &mut Kernel, e: &Expr, v: &Expr) -> R<Result<Vec<Expr>, U
             }
             n if cs[1..n].iter().all(num::is_exact_zero) => {
                 // a x^n + b: the n-th roots of -b/a
-                let r = c(
-                    "Power",
-                    vec![c("Times", vec![Expr::int(-1), cs[0].clone(), c("Power", vec![cs[n].clone(), Expr::int(-1)])]), num::rat(num::ib(1), num::ib(n as i64))],
-                );
+                let rad = k.eval(&c("Times", vec![Expr::int(-1), cs[0].clone(), c("Power", vec![cs[n].clone(), Expr::int(-1)])]))?;
+                let rad = tidy(k, &rad)?;
+                let r = c("Power", vec![rad, num::rat(num::ib(1), num::ib(n as i64))]);
                 (0..n)
                     .map(|j| c("Times", vec![r.clone(), c("Power", vec![Expr::int(-1), num::rat(num::ib(2 * j as i64), num::ib(n as i64))])]))
                     .collect()
@@ -160,6 +168,150 @@ fn univariate_roots(k: &mut Kernel, e: &Expr, v: &Expr) -> R<Result<Vec<Expr>, U
     let (mut reals, others): (Vec<_>, Vec<_>) = keyed.into_iter().partition(|(kv, _)| kv.is_some());
     reals.sort_by(|a, b| a.0.unwrap().partial_cmp(&b.0.unwrap()).unwrap_or(std::cmp::Ordering::Equal));
     Ok(Ok(reals.into_iter().chain(others).map(|(_, r)| r).collect()))
+}
+
+/// a1 Log[u1] + a2 Log[u2] + ... + rest = 0 with numbers ai and rest free of
+/// v: u1^a1 u2^a2 ... = E^(-rest).
+fn log_roots(k: &mut Kernel, e: &Expr, logs: &[Expr], v: &Expr) -> R<Result<Vec<Expr>, Unsolvable>> {
+    let syms: Vec<Expr> = (0..logs.len()).map(|i| Expr::sym(&format!("Solve$L{}", i))).collect();
+    let mut g = e.clone();
+    for (l, s) in logs.iter().zip(&syms) {
+        g = crate::ode::system::subst(&g, l, s);
+    }
+    let g = k.eval(&g)?;
+    let mut coefs = Vec::new();
+    let mut scale = 1i64;
+    for s in &syms {
+        let a = k.eval(&c("D", vec![g.clone(), s.clone()]))?;
+        if !matches!(a, Expr::Int(_) | Expr::Rat(_)) {
+            return Ok(Err(Unsolvable));
+        }
+        // integer exponents keep the equation polynomial
+        let d = k.eval(&c("Denominator", vec![a.clone()]))?.as_i64().unwrap_or(1);
+        scale = scale / gcd_i(scale, d) * d;
+        coefs.push(a);
+    }
+    let mut prod = Vec::new();
+    for (l, a) in logs.iter().zip(&coefs) {
+        let a = k.eval(&c("Times", vec![a.clone(), Expr::int(scale)]))?;
+        prod.push(c("Power", vec![l.args()[0].clone(), a]));
+    }
+    let zero = Expr::list(syms.iter().map(|s| c("Rule", vec![s.clone(), Expr::int(0)])).collect());
+    let rest = k.eval(&c("ReplaceAll", vec![g, zero]))?;
+    let rest = k.eval(&c("Times", vec![rest, Expr::int(scale)]))?;
+    if rest.contains(v) || syms.iter().any(|s| rest.contains(s)) {
+        return Ok(Err(Unsolvable));
+    }
+    let q = k.eval(&c("Plus", vec![c("Times", prod), c("Times", vec![Expr::int(-1), c("Power", vec![Expr::sym("E"), c("Times", vec![Expr::int(-1), rest])])])]))?;
+    let q = k.eval(&c("Together", vec![q]))?;
+    let q = k.eval(&c("Numerator", vec![q]))?;
+    if vars_contain_nonpoly(&q, v) {
+        return Ok(Err(Unsolvable));
+    }
+    k.message("Solve", "ifun", "Inverse functions are being used by Solve, so some solutions may not be found; use Reduce for complete solution information.");
+    univariate_roots(k, &q, v)
+}
+
+fn gcd_i(a: i64, b: i64) -> i64 {
+    if b == 0 { a.abs().max(1) } else { gcd_i(b, a % b) }
+}
+
+fn vars_contain_nonpoly(e: &Expr, v: &Expr) -> bool {
+    poly::vars_of(&[e], true).iter().any(|w| w != v && w.contains(v))
+}
+
+/// The function inverse that undoes head: Sin -> ArcSin and so on.
+fn inverse_of(h: &str) -> Option<&'static str> {
+    Some(match h {
+        "Sin" => "ArcSin",
+        "Cos" => "ArcCos",
+        "Tan" => "ArcTan",
+        "Cot" => "ArcCot",
+        "Sec" => "ArcSec",
+        "Csc" => "ArcCsc",
+        "Sinh" => "ArcSinh",
+        "Cosh" => "ArcCosh",
+        "Tanh" => "ArcTanh",
+        "Coth" => "ArcCoth",
+        "ArcSin" => "Sin",
+        "ArcCos" => "Cos",
+        "ArcTan" => "Tan",
+        "ArcSinh" => "Sinh",
+        "ArcCosh" => "Cosh",
+        "ArcTanh" => "Tanh",
+        _ => return None,
+    })
+}
+
+/// Roots in v of e = 0 where v occurs only inside the single subexpression
+/// w: find the values of w, then invert w == value for v.
+fn inverse_roots(k: &mut Kernel, e: &Expr, w: &Expr, v: &Expr) -> R<Result<Vec<Expr>, Unsolvable>> {
+    let vals = match univariate_roots(k, e, w)? {
+        Ok(r) => r,
+        Err(u) => return Ok(Err(u)),
+    };
+    let wa = w.args();
+    let mut out = Vec::new();
+    let mut check = false;
+    for r in vals {
+        // the inner expression and the value it must take
+        let (inner, target) = match w.head().sym_name() {
+            Some("Log") if wa.len() == 1 => (wa[0].clone(), c("Power", vec![Expr::sym("E"), r])),
+            Some("Power") if wa.len() == 2 && !wa[1].contains(v) => {
+                check = true;
+                let root = c("Power", vec![r, c("Power", vec![wa[1].clone(), Expr::int(-1)])]);
+                if let Expr::Rat(_) = &wa[1] {
+                    // u^(2/3) = r has u = r^(3/2) and u = -r^(3/2)
+                    let num_ = k.eval(&c("Numerator", vec![wa[1].clone()]))?;
+                    if num_.as_i64().map_or(false, |n| n % 2 == 0) {
+                        let q = k.eval(&c("Plus", vec![wa[0].clone(), c("Times", vec![Expr::int(1), root.clone()])]))?;
+                        match univariate_roots(k, &q, v)? {
+                            Ok(rs) => out.extend(rs),
+                            Err(u) => return Ok(Err(u)),
+                        }
+                    }
+                }
+                (wa[0].clone(), root)
+            }
+            Some("Power") if wa.len() == 2 && !wa[0].contains(v) => {
+                if num::is_zero(&r) {
+                    continue; // b^u is never zero
+                }
+                let l = if wa[0].is_sym("E") { c("Log", vec![r]) } else { c("Times", vec![c("Log", vec![r]), c("Power", vec![c("Log", vec![wa[0].clone()]), Expr::int(-1)])]) };
+                (wa[1].clone(), l)
+            }
+            Some(h) if wa.len() == 1 && inverse_of(h).is_some() => {
+                check = h.starts_with("Arc");
+                (wa[0].clone(), c(inverse_of(h).unwrap(), vec![r]))
+            }
+            _ => return Ok(Err(Unsolvable)),
+        };
+        let q = k.eval(&c("Plus", vec![inner, c("Times", vec![Expr::int(-1), target])]))?;
+        match univariate_roots(k, &q, v)? {
+            Ok(rs) => out.extend(rs),
+            Err(u) => return Ok(Err(u)),
+        }
+    }
+    if !w.has_head("Power") || !w.args()[0].contains(v) {
+        k.message("Solve", "ifun", "Inverse functions are being used by Solve, so some solutions may not be found; use Reduce for complete solution information.");
+    }
+    if check {
+        // powers like Sqrt and inverse functions can give spurious roots
+        let mut kept = Vec::new();
+        for r in out {
+            let back = k.eval_quiet(&substitute_expr(e, v, &r))?;
+            let size = if arith::numeric_q(k, &back) { arith::nvalue(k, &c("Abs", vec![back]))? } else { None };
+            if !matches!(size, Some(x) if x > 1e-9) {
+                kept.push(r);
+            }
+        }
+        return Ok(Ok(kept));
+    }
+    Ok(Ok(out))
+}
+
+fn substitute_expr(e: &Expr, v: &Expr, val: &Expr) -> Expr {
+    c("ReplaceAll", vec![e.clone(), c("Rule", vec![v.clone(), val.clone()])])
 }
 
 /// If e is linear in v: (coefficient of v, rest).
@@ -474,29 +626,67 @@ pub fn root_value(k: &mut Kernel, f: &Expr, j: i64) -> R<Option<Expr>> {
 
 /// Sqrt of a discriminant, taking square factors out (generically, as
 /// Solve does): Sqrt[-4 t^2] -> 2 I t.
+/// n = s^2 m with m squarefree: (s, m), for a machine-size integer n.
+fn square_part(n: &Expr) -> (Expr, Expr) {
+    let v = match n.as_i64() {
+        Some(v) if v != 0 && v.abs() < (1 << 40) => v,
+        _ => return (Expr::int(1), n.clone()),
+    };
+    let (mut m, mut s) = (v.abs(), 1i64);
+    let mut p = 2i64;
+    while p * p <= m {
+        while m % (p * p) == 0 {
+            m /= p * p;
+            s *= p;
+        }
+        p += 1;
+    }
+    (Expr::int(s), Expr::int(if v < 0 { -m } else { m }))
+}
+
 fn square_root(k: &mut Kernel, disc: &Expr) -> R<Expr> {
     let d = k.eval(disc)?;
     if d.is_number() || !d.contains_sym_any() {
         return Ok(c("Sqrt", vec![d]));
     }
+    let d = tidy(k, &d)?;
     let fl = k.eval(&c("FactorList", vec![d.clone()]))?;
     if fl.is_list() && fl.args().len() > 1 {
-        let mut root = Vec::new();
-        let mut ok = true;
+        // square factors come out of the root, the rest stays inside
+        let mut out = Vec::new();
+        let mut inside = Vec::new();
         for item in fl.args() {
             let (f, e) = (&item.args()[0], item.args()[1].as_i64().unwrap_or(1));
             if f.is_number() {
-                root.push(c("Power", vec![c("Sqrt", vec![f.clone()]), Expr::int(e)]));
-            } else if e % 2 == 0 {
-                root.push(c("Power", vec![f.clone(), Expr::int(e / 2)]));
+                inside.push(k.eval(&c("Power", vec![f.clone(), Expr::int(e)]))?);
             } else {
-                ok = false;
-                break;
+                if e >= 2 {
+                    out.push(c("Power", vec![f.clone(), Expr::int(e / 2)]));
+                }
+                if e % 2 == 1 {
+                    inside.push(f.clone());
+                }
             }
         }
-        if ok {
-            return Ok(c("Times", root));
+        // the square part of a numeric factor comes out too: Sqrt[-4 u] = 2 Sqrt[-u]
+        for f in &inside {
+            if let Expr::Int(_) = f {
+                let (sq, _) = square_part(f);
+                if !num::is_exact_one(&sq) {
+                    out.push(sq);
+                }
+            }
         }
+        if out.is_empty() {
+            // nothing came out of the root: keep it as it was
+            return Ok(c("Sqrt", vec![d]));
+        }
+        // what stays inside is d divided by the square of what came out
+        let outside = k.eval(&c("Times", out.clone()))?;
+        let rest = k.eval(&c("Times", vec![d.clone(), c("Power", vec![outside, Expr::int(-2)])]))?;
+        let rest = tidy(k, &rest)?;
+        out.push(c("Sqrt", vec![rest]));
+        return Ok(c("Times", out));
     }
     Ok(c("Sqrt", vec![d]))
 }

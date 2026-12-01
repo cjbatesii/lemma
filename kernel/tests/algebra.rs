@@ -202,9 +202,13 @@ fn powers_of_minus_one_and_roots() {
 #[test]
 fn unsupported_cases_say_so() {
     let mut s = Session::new();
-    let (r, m) = s.run("Solve[Sin[x] == 1/2, x]");
-    assert_eq!(r, vec!["Solve[Sin[x] == 1/2, x]"]);
+    let (r, m) = s.run("Solve[Sin[x] + x == 1/2, x]");
+    assert_eq!(r, vec!["Solve[x + Sin[x] == 1/2, x]"]);
     assert!(m[0].starts_with("Solve::nsmet"));
+    // inverse functions give the principal solution, with a warning
+    let (r, m) = s.run("Solve[Sin[x] == 1/2, x]");
+    assert_eq!(r, vec!["{{x -> Pi/6}}"]);
+    assert!(m[0].starts_with("Solve::ifun"));
     let (_, m) = s.run("Expand[(x + 1)^5000000]");
     assert!(m[0].starts_with("Expand::toobig"));
     let (_, m) = s.run("Solve[x + y == 1, {x, y}]");

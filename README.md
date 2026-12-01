@@ -295,15 +295,62 @@ symbols. It uses the STIX fonts (SIL Open Font License; the license is in
 - Notebooks save the typeset form with each result, so outputs look the same
   when you open them again.
 
-Not yet: integrals with no elementary answer (`E^(-x^2)`, `Sin[x^2]`; use
-`NIntegrate`), integrands like `1/(x^4 + 1)` whose denominator has irreducible
-factors of degree 3 or more; `Solve` for equations with `Sin`, `Log` and the
-like; `Apart` with symbolic parameters; `Abs` and `Sign` in limits;
-arbitrary-precision `N`; typing 2D math in input cells; PNG export; animation
-(`Manipulate`, `Animate`); legends for contour and density plots;
-`LUDecomposition`, `JordanDecomposition` and exact singular value
-decompositions (`SingularValueDecomposition` of an exact matrix is computed
-numerically).
+### Round seven: differential equations
+
+`DSolve` finds exact solutions; `NDSolve` finds numerical ones that you can
+evaluate, differentiate and plot.
+
+```
+DSolve[y''[x] + y[x] == Sin[x], y[x], x]
+DSolveValue[{y''[x] + 4 y'[x] + 13 y[x] == 0, y[0] == 1, y'[0] == 0}, y[x], x]
+DSolve[{x'[t] == y[t], y'[t] == -x[t]}, {x[t], y[t]}, t]
+s = NDSolveValue[{th''[t] == -Sin[th[t]], th[0] == 2.5, th'[0] == 0}, th, {t, 0, 20}]
+Plot[{s[t], s'[t]}, {t, 0, 20}]
+```
+
+- `DSolve` handles linear equations with constant coefficients of any order
+  (with right-hand sides by undetermined coefficients, or by variation of
+  parameters), first-order linear equations, Cauchy–Euler equations,
+  equations without `y` itself, `y''` in terms of `y` and `y'` alone, and
+  nonlinear first-order equations that are exact, separable, Bernoulli or
+  homogeneous. Linear first-order systems with constant coefficients are
+  solved through the matrix exponential.
+- The arbitrary constants are `C[1]`, `C[2]`, …, shown as c₁, c₂ in typeset
+  output. Initial and boundary conditions fix them; conditions no solution
+  meets give `{}` with a message.
+- Asking for `y` instead of `y[x]` gives pure functions,
+  `{{y -> Function[{x}, …]}}`, that work at any argument and with `y'`.
+- When a solution cannot be made explicit, `DSolve` returns the implicit
+  equation, with a message.
+- Every general solution is substituted back into its equation and checked
+  before it is returned. The round was cross-checked by substituting all
+  results with SymPy: 138 equations and systems, none wrong.
+- `NDSolve` uses an adaptive Dormand–Prince 5(4) method, with
+  `PrecisionGoal`, `AccuracyGoal` and `MaxSteps` options. It integrates in
+  both directions from the initial point, solves boundary value problems by
+  shooting, and reports singularities (`y' == y^2` blows up at x = 1).
+- Its results are `InterpolatingFunction` objects, accurate to about 8 digits
+  between the steps; derivatives `f'`, `f''` are available. `Interpolation`
+  builds one from data.
+- Also new: `TrigReduce`, `Quiet`; `Solve` inverts `Log`, `Exp`, powers and
+  trigonometric functions (giving principal solutions, with a warning);
+  `E^(2 Log[x])` simplifies to `x^2`; more integrals (polynomial times
+  exponential times sine, rational functions of `E^x`, `Log[x]` times any
+  power of `x`).
+
+Not yet: `DSolve` for linear equations with variable coefficients other than
+the cases above (Airy, Bessel and Legendre equations, which need special
+functions), Riccati equations, higher-order systems, partial differential
+equations; `NDSolve` methods for stiff systems (they run slowly) and
+differential-algebraic equations; event location (`WhenEvent`); integrals
+with no elementary answer (`E^(-x^2)`, `Sin[x^2]`; use `NIntegrate`) and some
+that need a substitution the integrator does not try (`x Sqrt[x + 1]`,
+`x/(1 + x^4)`, `x^5 E^(x^2)`); `Solve` giving every branch of inverse
+functions (`ConditionalExpression` with `C[1]` in the integers); `Apart` with
+symbolic parameters; `Abs` and `Sign` in limits; arbitrary-precision `N`;
+typing 2D math in input cells; PNG export; animation (`Manipulate`,
+`Animate`); legends for contour and density plots; `LUDecomposition`,
+`JordanDecomposition` and exact singular value decompositions.
 
 ## Source layout
 
@@ -323,10 +370,11 @@ kernel/            the kernel library (lemma_kernel)
   src/linalg/        matrices: elimination over several number systems,
                      eigensystems, numerical algorithms
   src/typeset/       results as boxes, their 2D layout, and LaTeX
+  src/ode/           DSolve, NDSolve, Runge–Kutta, InterpolatingFunction
   tests/             regression tests (cargo test)
 notebook/          the notebook window (eframe/egui)
 console/           the text front end
-examples/          sample notebooks (tour, algebra, calculus, plotting, linalg, typeset)
+examples/          sample notebooks (tour, algebra, calculus, plotting, linalg, typeset, odes)
 ```
 
 Big-number arithmetic uses the `dashu` crates (MIT/Apache licensed).

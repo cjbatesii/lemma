@@ -133,11 +133,17 @@ impl<'a> Integrator<'a> {
         if let Some(v) = self.substitution(e)? {
             return Ok(Some(v));
         }
+        if let Some(v) = self.exp_rational(e)? {
+            return Ok(Some(v));
+        }
         if let Some(v) = self.by_parts(e)? {
             return Ok(Some(v));
         }
         if let Some(v) = self.sqrt_quadratic(e)? {
             return Ok(Some(v));
+        }
+        if let Some(v) = self.product_to_sum(e)? {
+            return self.integ(&v);
         }
         // products of sums: expand and integrate term by term
         let ex = algebra::expand(self.k, e)?;
@@ -480,7 +486,9 @@ impl<'a> Integrator<'a> {
             let g = factors[i].clone();
             let rest: Vec<Expr> = factors.iter().enumerate().filter(|(j, _)| *j != i).map(|(_, f)| f.clone()).collect();
             let p = self.ev(times(rest))?;
-            if self.is_poly(&p) {
+            let laurent = p.has_head("Power") && p.args()[0] == self.x && p.args()[1].is_number() && p.args()[1].as_i64() != Some(-1)
+                || (p.has_head("Times") && p.args().len() == 2 && self.free(&p.args()[0]) && p.args()[1].has_head("Power") && p.args()[1].args()[0] == self.x && p.args()[1].args()[1].is_number() && p.args()[1].args()[1].as_i64() != Some(-1));
+            if self.is_poly(&p) || laurent {
                 // integral of p g = Q g - integral of Q g'
                 let q = match self.integ(&p)? {
                     Some(q) => q,
@@ -493,6 +501,27 @@ impl<'a> Integrator<'a> {
                     Some(v) => Some(self.ev(plus(vec![times(vec![q, g]), neg(v)]))?),
                     None => None,
                 });
+            }
+        }
+        // polynomial times E^(a x + b) Sin[c x + d] (or Cos)
+        if factors.len() >= 3 {
+            let ie = factors.iter().position(|f| f.has_head("Power") && f.args()[0].is_sym("E"));
+            let it = factors.iter().position(|f| f.has_head("Sin") || f.has_head("Cos"));
+            if let (Some(ie), Some(it)) = (ie, it) {
+                let h = times(vec![factors[ie].clone(), factors[it].clone()]);
+                let rest: Vec<Expr> = factors.iter().enumerate().filter(|(j, _)| *j != ie && *j != it).map(|(_, f)| f.clone()).collect();
+                let p = self.ev(times(rest))?;
+                if self.is_poly(&p) && !self.free(&p) {
+                    if let Some(hi) = self.exp_trig(&h)? {
+                        let dp = self.d(&p)?;
+                        let inner = self.ev(times(vec![dp, hi.clone()]))?;
+                        let inner = algebra::expand(self.k, &inner)?;
+                        return Ok(match self.integ(&inner)? {
+                            Some(v) => Some(self.ev(plus(vec![times(vec![p, hi]), neg(v)]))?),
+                            None => None,
+                        });
+                    }
+                }
             }
         }
         // polynomial times Sin, Cos, Sinh, Cosh or an exponential of a linear argument
@@ -527,6 +556,140 @@ impl<'a> Integrator<'a> {
             }
         }
         Ok(None)
+    }
+
+    /// Products of Sin and Cos of linear arguments (with other factors)
+    /// rewritten as sums: Sin[a] Cos[b] = (Sin[a + b] + Sin[a - b])/2 and so on.
+    fn product_to_sum(&mut self, e: &Expr) -> R<Option<Expr>> {
+        if !e.has_head("Times") && !e.has_head("Power") {
+            return Ok(None);
+        }
+        let factors: Vec<Expr> = if e.has_head("Times") { e.args().to_vec() } else { vec![e.clone()] };
+        let mut trig: Vec<(bool, Expr)> = Vec::new(); // (is_sin, argument)
+        let mut rest = Vec::new();
+        for f in factors {
+            let (base, n) = if f.has_head("Power") && f.args()[1].as_i64().map_or(false, |n| n > 0 && n <= 8) {
+                (f.args()[0].clone(), f.args()[1].as_i64().unwrap() as usize)
+            } else {
+                (f.clone(), 1)
+            };
+            if (base.has_head("Sin") || base.has_head("Cos")) && self.linear(&base.args()[0])?.is_some() {
+                for _ in 0..n {
+                    trig.push((base.has_head("Sin"), base.args()[0].clone()));
+                }
+            } else {
+                rest.push(f);
+            }
+        }
+        if trig.len() < 2 || trig.len() > 10 {
+            return Ok(None);
+        }
+        // a sum of (coefficient, is_sin, argument) terms, multiplied out factor by factor
+        let mut terms: Vec<(Expr, bool, Expr)> = vec![(Expr::int(1), trig[0].0, trig[0].1.clone())];
+        for (s2, b) in &trig[1..] {
+            let mut next = Vec::new();
+            for (cf, s1, a) in &terms {
+                let h = times(vec![half(), cf.clone()]);
+                let sum = self.ev(plus(vec![a.clone(), b.clone()]))?;
+                let dif = self.ev(plus(vec![a.clone(), neg(b.clone())]))?;
+                match (s1, s2) {
+                    (true, true) => {
+                        next.push((h.clone(), false, dif));
+                        next.push((neg(h), false, sum));
+                    }
+                    (false, false) => {
+                        next.push((h.clone(), false, dif));
+                        next.push((h, false, sum));
+                    }
+                    (true, false) => {
+                        next.push((h.clone(), true, sum));
+                        next.push((h, true, dif));
+                    }
+                    (false, true) => {
+                        next.push((h.clone(), true, sum));
+                        next.push((neg(h), true, dif));
+                    }
+                }
+            }
+            terms = next;
+        }
+        let sum = plus(terms.into_iter().map(|(cf, sn, a)| times(vec![cf, c(if sn { "Sin" } else { "Cos" }, vec![a])])).collect());
+        rest.push(sum);
+        let v = self.ev(times(rest))?;
+        Ok(Some(algebra::expand(self.k, &v)?))
+    }
+
+    /// A rational function of E^(a x): substitute w = E^(a x), dx = dw/(a w).
+    fn exp_rational(&mut self, e: &Expr) -> R<Option<Expr>> {
+        let x = self.x.clone();
+        let mut exps = Vec::new();
+        fn collect(e: &Expr, x: &Expr, out: &mut Vec<Expr>) -> bool {
+            if e.has_head("Power") && e.args()[0].is_sym("E") && e.args()[1].contains(x) {
+                out.push(e.args()[1].clone());
+                return true;
+            }
+            if let Expr::Fn(n) = e {
+                let mut ok = true;
+                for a in &n.args {
+                    ok &= collect(a, x, out);
+                }
+                return ok;
+            }
+            true
+        }
+        collect(e, &x, &mut exps);
+        if exps.is_empty() {
+            return Ok(None);
+        }
+        // the slopes must be rational multiples of the first
+        let mut slopes = Vec::new();
+        for u in &exps {
+            match self.linear(u)? {
+                Some((a, b)) if num::is_exact_zero(&b) => slopes.push(a),
+                _ => return Ok(None),
+            }
+        }
+        let a0 = slopes[0].clone();
+        let mut ks = Vec::new();
+        for a in &slopes {
+            let q = self.ev(times(vec![a.clone(), inv(a0.clone())]))?;
+            if !matches!(q, Expr::Int(_) | Expr::Rat(_)) {
+                return Ok(None);
+            }
+            ks.push(q);
+        }
+        // a common base E^(a x / d) so that every power is an integer power of w
+        let den = ks.iter().map(|q| self.ev(c("Denominator", vec![q.clone()]))).collect::<R<Vec<_>>>()?;
+        let mut d = 1i64;
+        for q in den {
+            let v = q.as_i64().unwrap_or(1);
+            d = d / gcd(d, v) * v;
+        }
+        let mut base = self.ev(times(vec![a0, num::rat(num::ib(1), num::ib(d))]))?;
+        if crate::builtins::arith::nvalue(self.k, &base)?.map_or(false, |v| v < 0.0) {
+            // prefer w = E^x to w = E^(-x)
+            base = self.ev(neg(base))?;
+            d = -d;
+        }
+        let w = Expr::Sym(intern(&format!("Integrate$e{}", self.depth)));
+        let mut g = e.clone();
+        for (u, q) in exps.iter().zip(&ks) {
+            let pw = self.ev(times(vec![q.clone(), Expr::int(d)]))?;
+            g = crate::ode::system::subst(&g, &pow(Expr::sym("E"), u.clone()), &pow(w.clone(), pw));
+        }
+        let g = self.ev(times(vec![g, inv(times(vec![base.clone(), w.clone()]))]))?;
+        if g.contains(&x) {
+            return Ok(None);
+        }
+        let g = algebra::together(self.k, &g)?;
+        let iw = match self.sub(&g, &w)? {
+            Some(v) => v,
+            None => return Ok(None),
+        };
+        let bx = self.ev(times(vec![base.clone(), x]))?;
+        let iw = crate::ode::system::subst(&iw, &c("Log", vec![w.clone()]), &bx);
+        let back = pow(Expr::sym("E"), bx);
+        Ok(Some(self.ev(c("ReplaceAll", vec![iw, c("Rule", vec![w, back])]))?))
     }
 
     /// E^(a x + b) Sin[c x + d] and E^(...) Cos[...]
@@ -572,12 +735,14 @@ impl<'a> Integrator<'a> {
         for f in factors {
             let (base, p) = if f.has_head("Power") && f.args().len() == 2 { (f.args()[0].clone(), f.args()[1].as_i64()) } else { (f.clone(), Some(1)) };
             let p = match p {
-                Some(p) if p > 0 => p,
+                Some(p) if p != 0 => p,
                 _ => return Ok(None),
             };
-            let which = match base.head_name() {
-                Some("Sin") => 0,
-                Some("Cos") => 1,
+            let (which, p) = match base.head_name() {
+                Some("Sin") => (0, p),
+                Some("Cos") => (1, p),
+                Some("Csc") => (0, -p),
+                Some("Sec") => (1, -p),
                 _ => return Ok(None),
             };
             let arg = base.args()[0].clone();
@@ -631,18 +796,32 @@ impl<'a> Integrator<'a> {
             Some(v) => v,
             None => return Ok(None),
         };
-        if m + n < 2 && !(m == 1 && n == 1) {
+        let negative = m < 0 || n < 0;
+        if !negative && m + n < 2 && !(m == 1 && n == 1) {
             return Ok(None);
         }
         let (a, _) = match self.linear(&u)? {
             Some(l) => l,
             None => return Ok(None),
         };
+        if negative && m % 2 == 0 && n % 2 == 0 {
+            // Sec[u]^k and Csc[u]^k alone; other even mixtures are not handled
+            if m == 0 && n == -2 {
+                return Ok(Some(self.ev(times(vec![inv(a), c("Tan", vec![u])]))?));
+            }
+            if n == 0 && m == -2 {
+                return Ok(Some(self.ev(times(vec![neg(inv(a)), c("Cot", vec![u])]))?));
+            }
+            if m == 0 && n < -2 {
+                return self.integ(&pow(c("Sec", vec![u]), Expr::int(-n)));
+            }
+            return Ok(None);
+        }
         let w = Expr::Sym(intern(&format!("Integrate$w{}", self.depth)));
         let (s, co) = (c("Sin", vec![u.clone()]), c("Cos", vec![u.clone()]));
-        if m % 2 == 1 || n % 2 == 1 {
+        if m.rem_euclid(2) == 1 || n.rem_euclid(2) == 1 {
             // odd power: substitute w = Cos[u] (or Sin[u])
-            let (poly, back, sign) = if m % 2 == 1 {
+            let (poly, back, sign) = if m.rem_euclid(2) == 1 {
                 (times(vec![pow(plus(vec![Expr::int(1), neg(pow(w.clone(), Expr::int(2)))]), Expr::int((m - 1) / 2)), pow(w.clone(), Expr::int(n))]), co, -1)
             } else {
                 (times(vec![pow(w.clone(), Expr::int(m)), pow(plus(vec![Expr::int(1), neg(pow(w.clone(), Expr::int(2)))]), Expr::int((n - 1) / 2))]), s, 1)
@@ -957,4 +1136,8 @@ pub fn nintegrate_builtin(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
 
 fn is_neg_inf(e: &Expr) -> bool {
     e.has_head("Times") && e.args().len() == 2 && e.args()[1].is_sym("Infinity") && num::is_neg(&e.args()[0])
+}
+
+fn gcd(a: i64, b: i64) -> i64 {
+    if b == 0 { a.abs().max(1) } else { gcd(b, a % b) }
 }

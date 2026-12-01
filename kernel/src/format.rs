@@ -180,7 +180,7 @@ fn fmt(e: &Expr, ctx: u16, st: Style) -> String {
     if !st.quotes && matches!(h, "Graphics" | "Graphics3D" | "GraphicsRow") {
         return format!("-{}-", h);
     }
-    if h == "InterpolatingFunction" && a.len() == 4 && !a[0].args().is_empty() {
+    if h == "InterpolatingFunction" && (a.len() == 4 || a.len() == 5) && !a[0].args().is_empty() {
         return format!("InterpolatingFunction[{}, <>]", fmt(&a[0], 0, st));
     }
     match (h, a.len()) {

@@ -467,7 +467,7 @@ pub fn exp_to_trig(k: &mut Kernel, e: &Expr) -> R<Expr> {
 
 /// Real and imaginary parts of a sum whose terms are real except for
 /// numeric complex coefficients.
-fn split_complex(k: &mut Kernel, z: &Expr) -> R<(Expr, Expr)> {
+pub(crate) fn split_complex(k: &mut Kernel, z: &Expr) -> R<(Expr, Expr)> {
     let terms: Vec<Expr> = if z.has_head("Plus") { z.args().to_vec() } else { vec![z.clone()] };
     let (mut re, mut im) = (Vec::new(), Vec::new());
     for t in terms {
