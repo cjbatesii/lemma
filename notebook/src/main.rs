@@ -169,7 +169,7 @@ impl App {
                     if let Some(i) = self.index_of(id) {
                         let c = &mut self.cells[i];
                         c.state = CellState::Idle;
-                        c.label = if last >= first { format!("In[{}]:=", first) } else { String::new() };
+                        c.label = if last >= first { format!("In[{}]:=", last) } else { String::new() };
                     }
                     if self.running == Some(id) {
                         self.running = None;

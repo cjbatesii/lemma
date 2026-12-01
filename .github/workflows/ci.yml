@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build kernel, notebook and console
+        run: cargo build --workspace --locked
+      - name: Run the regression tests
+        run: cargo test --workspace --locked
+
+  validate:
+    name: Cross-check against SymPy, NumPy, SciPy and pandas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: validation/requirements.txt
+      - run: pip install -r validation/requirements.txt
+      - run: cargo build -p lemma-console --locked
+      - name: Compare thousands of results with the reference libraries
+        run: python validation/run_all.py

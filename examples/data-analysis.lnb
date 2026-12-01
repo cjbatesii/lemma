@@ -108,6 +108,11 @@
       "outputs": []
     },
     {
+      "input": "(* Holding the other measurements fixed, sex does matter (t = -3.9).\n   Group 2 has higher BMI, blood pressure and ltg, which hid its lower\n   progression in the raw comparison above *)\nm2[\"ParameterTable\"]",
+      "label": "",
+      "outputs": []
+    },
+    {
       "input": "(* Do the BMI bands differ? One-way analysis of variance *)\nan = ANOVA[Normal[ds[All, {band[#bmi], #progression} &]]];\nan[\"ANOVA\"]",
       "label": "",
       "outputs": []
