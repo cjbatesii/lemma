@@ -365,6 +365,8 @@ impl Kernel {
         } else if head.has_head("Function") {
             let r = self.apply_function(&head, new.args())?;
             return Ok(Step::Again(r));
+        } else if let Some(r) = crate::ode::interp::apply(self, &head, new.args())? {
+            return Ok(Step::Done(r));
         } else if let Some(sym) = innermost_symbol(&head) {
             if let Some(v) = self.apply_defs(&sym, &new, true)? {
                 return Ok(Step::Done(v));

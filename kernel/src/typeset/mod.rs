@@ -613,7 +613,7 @@ fn conv(e: &Expr, cx: Cx) -> B {
                     let base = trad_name(&h[3..]).unwrap_or("?");
                     row(vec![B::Sup(Box::new(t(base)), Box::new(t("−1"))), B::Fence('(', Box::new(conv(&a[0], cx)), ')')])
                 }
-                ("Root" | "Function" | "Slot" | "Pattern" | "Blank" | "Condition" | "CompoundExpression" | "Set" | "SetDelayed", _) => t(&format::standard(e)),
+                ("Root" | "Function" | "Slot" | "Pattern" | "Blank" | "Condition" | "CompoundExpression" | "Set" | "SetDelayed" | "InterpolatingFunction", _) => t(&format::standard(e)),
                 _ => {
                     if cx.trad {
                         if let Some(name) = trad_name(h) {

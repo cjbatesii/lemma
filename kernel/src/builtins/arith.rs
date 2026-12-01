@@ -10,6 +10,31 @@ use std::collections::HashMap;
 
 pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
     let a = e.args();
+    if (name == "Plus" || name == "Times") && a.len() >= 2 {
+        // a machine number makes the exact numeric quantities beside it
+        // machine numbers too: 1.5 + Pi is 4.64159
+        let machine = |x: &Expr| matches!(x, Expr::Real(_)) || matches!(x, Expr::Complex(z) if matches!(z.0, Expr::Real(_)));
+        if a.iter().any(machine) && a.iter().any(|x| !x.is_numeric_atom() && !x.is_sym("Infinity") && !x.is_sym("ComplexInfinity") && numeric_q(k, x)) {
+            let mut b = Vec::with_capacity(a.len());
+            for x in a {
+                if !x.is_numeric_atom() && numeric_q(k, x) {
+                    k.quiet += 1;
+                    let v = to_numeric(k, x);
+                    k.quiet -= 1;
+                    match v {
+                        Ok(v) if v.is_numeric_atom() => b.push(v),
+                        Ok(_) => b.push(x.clone()),
+                        Err(err) => return Some(Err(err)),
+                    }
+                } else {
+                    b.push(x.clone());
+                }
+            }
+            if b != a {
+                return Some(Ok(Some(c(name, b))));
+            }
+        }
+    }
     Some(match name {
         "Plus" => Ok(plus(a)),
         "Times" => Ok(times(k, a)),

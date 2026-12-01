@@ -42,6 +42,9 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
     if let Some(r) = crate::linalg::call(k, name, e) {
         return r;
     }
+    if let Some(r) = crate::ode::call(k, name, e) {
+        return r;
+    }
     Ok(None)
 }
 
@@ -260,5 +263,8 @@ pub const NAMES: &[&str] = &[
     "Eigensystem", "MatrixExp", "Norm", "Normalize", "Projection", "Orthogonalize", "SingularValueList",
     "SingularValueDecomposition", "QRDecomposition", "CholeskyDecomposition", "PositiveDefiniteMatrixQ",
     "TraditionalForm", "StandardForm", "TeXForm",
+    // round seven
+    "NDSolve", "NDSolveValue", "DSolve", "DSolveValue", "InterpolatingFunction", "Interpolation", "MaxSteps",
+    "PrecisionGoal", "AccuracyGoal", "C",
     "Gamma", "Automatic", "None", "Full", "Scaled", "Axis", "Bottom", "Top", "Tiny", "Small", "Medium", "Large",
 ];

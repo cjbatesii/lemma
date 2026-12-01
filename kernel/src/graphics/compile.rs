@@ -38,6 +38,8 @@ pub enum C {
     Min(Vec<C>),
     Mod(Box<C>, Box<C>),
     If(Box<B>, Box<C>, Box<C>),
+    /// an InterpolatingFunction (or a derivative of one) at a point
+    Interp(std::rc::Rc<crate::ode::interp::Data>, usize, Box<C>),
 }
 
 #[derive(Clone, Debug)]
@@ -96,6 +98,18 @@ pub fn compile(e: &Expr, vars: &[&str]) -> Option<C> {
             crate::builtins::arith::constant_value(e).map(C::K)
         }
         Expr::Fn(n) => {
+            if n.args.len() == 1 {
+                if let Some(d) = crate::ode::interp::data(&n.head) {
+                    return Some(C::Interp(d, 0, Box::new(compile(&n.args[0], vars)?)));
+                }
+                if let Expr::Fn(h) = &n.head {
+                    if h.head.has_head("Derivative") && h.args.len() == 1 {
+                        if let (Some(d), Some(k)) = (crate::ode::interp::data(&h.args[0]), h.head.args().first().and_then(|x| x.as_i64())) {
+                            return Some(C::Interp(d, k.max(0) as usize, Box::new(compile(&n.args[0], vars)?)));
+                        }
+                    }
+                }
+            }
             let h = n.head.sym_name()?;
             let a = &n.args;
             let all = |a: &[Expr]| -> Option<Vec<C>> { a.iter().map(|x| compile(x, vars)).collect() };
@@ -268,6 +282,7 @@ impl C {
                 let (a, b) = (a.eval(v), b.eval(v));
                 a - b * (a / b).floor()
             }
+            C::Interp(d, k, x) => d.eval(x.eval(v), *k),
             C::If(c, a, b) => match c.eval(v) {
                 Some(true) => a.eval(v),
                 Some(false) => b.eval(v),
