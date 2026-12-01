@@ -436,3 +436,24 @@ symbolic parameters; `Abs` and `Sign` in limits; arbitrary-precision `N`;
 typing 2D math in input cells; PNG export; animation (`Manipulate`,
 `Animate`); legends for contour and density plots; `LUDecomposition`,
 `JordanDecomposition` and exact singular value decompositions.
+
+## Planned: physics and chemistry
+
+Not scheduled yet; it comes after the core math and data work.
+
+- **Units:** `Quantity[9.8, "Meters"/"Seconds"^2]`, arithmetic that carries
+  units through, `UnitConvert`, and dimension checks that catch adding metres
+  to seconds. Everything below builds on this, and so will the planned
+  Mathcad-style front end, which works in units throughout.
+- **Physical constants:** the CODATA values published by NIST, as quantities.
+- **Special functions physics needs:** Bessel, Legendre, Hermite, spherical
+  harmonics. These also unlock the `DSolve` cases listed above.
+- **Vector calculus:** `Grad`, `Div`, `Curl` and `Laplacian` in Cartesian,
+  cylindrical and spherical coordinates.
+- **Chemistry:** the periodic table as a dataset (`ElementData`), molar mass
+  from a formula, balancing reactions (a null-space problem the linear-algebra
+  round already solves) and stoichiometry.
+
+Mathematica's coverage of these fields rests on Wolfram's curated knowledge
+base. Lemma will cover the self-contained parts (units, constants, element
+properties) rather than try to rebuild that database.
