@@ -70,6 +70,7 @@ pub fn to_json(cells: &[Cell]) -> String {
     serde_json::to_string_pretty(&doc).unwrap_or_default()
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 pub fn save(path: &Path, cells: &[Cell]) -> std::io::Result<()> {
     let text = to_json(cells);
     // write a temporary file first so a failed save never truncates the notebook
