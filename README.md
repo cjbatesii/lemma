@@ -5,7 +5,8 @@
 
 **A Mathematica-style math and data-analysis engine, written from scratch in Rust.**
 
-Lemma reads the Wolfram Language and runs it in a notebook. It loads a CSV
+Lemma reads the Wolfram Language and runs it in a notebook, as a Windows
+app or [in the browser](https://cjbatesii.github.io/lemma/). It loads a CSV
 file, queries it like a dataframe, summarizes and groups it, fits regression
 models, runs hypothesis tests and draws the charts. It also does the symbolic
 math underneath: exact arithmetic, algebra, calculus, differential equations
@@ -67,6 +68,13 @@ The [reference](docs/REFERENCE.md) lists every function by area, with
 examples.
 
 ## Try it
+
+**In your browser:** [cjbatesii.github.io/lemma](https://cjbatesii.github.io/lemma/)
+opens the notebook on the diabetes analysis; choose Evaluation > Evaluate
+Notebook. Everything runs on your own machine, compiled to WebAssembly: there
+is no server, and nothing you type or upload leaves the browser. File >
+Open Example has the other notebooks, and File > Upload Data File lets you
+`Import` your own CSV.
 
 **On Windows, without installing anything:** download the zip from the
 [latest release](https://github.com/cjbatesii/lemma/releases/latest), unzip

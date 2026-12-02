@@ -36,6 +36,10 @@ notebook can abort it.
   a crash mid-save can't leave a half-written notebook.
 - **Crashes.** The notebook catches an internal error in one evaluation and
   reports it, rather than losing the session.
+- **The web version** runs entirely inside the browser's sandbox. It has no
+  server and makes no network requests; uploaded files stay in the page's
+  memory and are gone when the tab closes. `Export` there writes to that
+  memory, never to the disk.
 
 ## Review log
 

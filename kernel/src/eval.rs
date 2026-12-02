@@ -349,6 +349,13 @@ impl Kernel {
                 return Ok(Step::Again(t));
             }
         }
+        // <|a -> 1|> + <|a -> 2|> is <|a -> 3|>: Listable functions thread over
+        // the values of associations with the same keys, so Mean of a Dataset works
+        if attrs & attr::LISTABLE != 0 && args.iter().any(|a| a.has_head("Association")) {
+            if let Some(t) = thread_assoc(&head, &args) {
+                return Ok(Step::Again(t));
+            }
+        }
         if attrs & attr::ORDERLESS != 0 {
             args.sort_by(order);
         }
@@ -858,6 +865,43 @@ impl Kernel {
         self.rng = x;
         x.wrapping_mul(0x2545_F491_4F6C_DD1D)
     }
+}
+
+/// head[<|k1 -> a1, ...|>, x, <|k1 -> b1, ...|>] -> <|k1 -> head[a1, x, b1], ...|>
+/// when every association has the same keys (in any order); None otherwise.
+fn thread_assoc(head: &Expr, args: &[Expr]) -> Option<Expr> {
+    let pairs = |e: &Expr| -> Option<Vec<(Expr, Expr)>> {
+        e.args().iter().map(|r| if r.args().len() == 2 { Some((r.args()[0].clone(), r.args()[1].clone())) } else { None }).collect()
+    };
+    let first = args.iter().find(|a| a.has_head("Association"))?;
+    let keys: Vec<Expr> = pairs(first)?.into_iter().map(|(k, _)| k).collect();
+    let mut tables = Vec::new();
+    for a in args {
+        if a.has_head("Association") {
+            let p = pairs(a)?;
+            if p.len() != keys.len() || !keys.iter().all(|k| p.iter().any(|(q, _)| q == k)) {
+                return None;
+            }
+            tables.push(Some(p));
+        } else {
+            tables.push(None);
+        }
+    }
+    let rules = keys
+        .iter()
+        .map(|k| {
+            let vals = args
+                .iter()
+                .zip(&tables)
+                .map(|(a, t)| match t {
+                    Some(p) => p.iter().find(|(q, _)| q == k).map(|(_, v)| v.clone()).unwrap(),
+                    None => a.clone(),
+                })
+                .collect();
+            Expr::new(Expr::sym("Rule"), vec![k.clone(), Expr::new(head.clone(), vals)])
+        })
+        .collect();
+    Some(Expr::new(Expr::sym("Association"), rules))
 }
 
 fn innermost_symbol(e: &Expr) -> Option<Rc<str>> {

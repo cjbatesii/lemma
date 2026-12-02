@@ -122,3 +122,17 @@ fn least_squares() {
         ("m[\"RSquared\"]", "0.343924"),
     ]);
 }
+
+#[test]
+fn arithmetic_on_associations() {
+    // Listable functions thread over associations with the same keys,
+    // so Mean of a Dataset gives the mean of each column
+    let mut s = Session::new();
+    s.check(&[
+        ("<|x -> 1|> + <|x -> 3|>", "<|x -> 4|>"),
+        ("2 <|x -> 1, y -> 5|>", "<|x -> 2, y -> 10|>"),
+        ("<|b -> 1, a -> 2|> + <|a -> 10, b -> 20|>", "<|b -> 21, a -> 12|>"),
+        ("Dataset[{<|x -> 1, y -> 2|>, <|x -> 3, y -> 6|>}][Mean]", "<|x -> 2, y -> 4|>"),
+        ("<|x -> 1|> + <|y -> 3|>", "<|x -> 1|> + <|y -> 3|>"),
+    ]);
+}
