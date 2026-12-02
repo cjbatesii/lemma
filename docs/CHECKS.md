@@ -56,3 +56,10 @@ Scope: the whole codebase at version 0.9.0, plus the new automated checks.
 All four regressions are covered by `kernel/tests/robustness.rs`. After the
 fixes: all tests pass, the cross-checks still show 0 differences, and the
 fuzzer finds no crashes in 3,254 cases.
+
+**Same day, first automated run.** The scheduled job's fuzzer, with a new
+random seed (1796200667), found one more crash within minutes:
+`DSolve[#y'[x] == y[x], y[x], x]` reached variation of parameters with no
+solution basis and indexed an empty list. Fixed, with a regression test;
+the same seed now runs clean. Dependabot opened its first four update
+pull requests (eframe 0.37, rfd 0.18, and two GitHub Actions), all passing CI.

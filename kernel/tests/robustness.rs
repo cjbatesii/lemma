@@ -47,6 +47,15 @@ fn no_panic_on_nan() {
 }
 
 #[test]
+fn dsolve_with_a_stray_slot() {
+    // found by the weekly fuzzer (seed 1796200667): an empty solution basis
+    // reached variation of parameters, which indexed basis[n - 1] with n = 0
+    let mut s = Session::new();
+    let (res, _) = s.run("DSolve[#y'[x] == y[x], y[x], x]");
+    assert_eq!(res.len(), 1);
+}
+
+#[test]
 fn long_flat_sums_match_quickly() {
     // a single pattern in a Flat head used to try all 2^n sub-sums:
     // c_?NumberQ + r___ against a 14-term sum took minutes

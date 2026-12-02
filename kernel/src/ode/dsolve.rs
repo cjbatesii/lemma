@@ -595,6 +595,9 @@ fn sin_cos(e: &Expr) -> Expr {
 /// Particular solution by variation of parameters.
 fn variation(cx: &mut Cx, basis: &[Expr], r: &Expr) -> R<Option<Expr>> {
     let n = basis.len();
+    if n == 0 {
+        return Ok(None);
+    }
     let x = cx.x.clone();
     let mut rows = Vec::new();
     for i in 0..n {
