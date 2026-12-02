@@ -1,11 +1,21 @@
 //! The kernel runs on its own thread with a large stack. The window sends
 //! cell text over a channel and receives outputs as they are produced, so
 //! Print[] inside a long loop shows up while the loop is still running.
+//!
+//! In the browser there are no threads: the kernel lives in the page and
+//! runs one queued cell per frame (see `web` below), and `Link` keeps the
+//! same interface so the rest of the notebook doesn't know the difference.
 
+#[cfg(not(target_arch = "wasm32"))]
 use eframe::egui;
-use lemma_kernel::{Kernel, Output};
+#[cfg(not(target_arch = "wasm32"))]
+use lemma_kernel::Kernel;
+use lemma_kernel::Output;
+#[cfg(not(target_arch = "wasm32"))]
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+#[cfg(not(target_arch = "wasm32"))]
 use std::sync::mpsc::{channel, Receiver, Sender};
+#[cfg(not(target_arch = "wasm32"))]
 use std::sync::Arc;
 
 pub enum Response {
@@ -14,12 +24,14 @@ pub enum Response {
     Done(u64, usize, usize),
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 pub struct Link {
     tx: Sender<(u64, String, Option<std::path::PathBuf>)>,
     pub rx: Receiver<Response>,
     abort: Arc<AtomicBool>,
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl Link {
     pub fn start(ctx: egui::Context) -> Link {
         let (tx, req_rx) = channel::<(u64, String, Option<std::path::PathBuf>)>();
@@ -70,5 +82,75 @@ impl Link {
 
     pub fn interrupt(&self) {
         self.abort.store(true, Ordering::Relaxed);
+    }
+
+    /// Nothing to do: the kernel thread works on its own.
+    pub fn step(&self) {}
+}
+
+#[cfg(target_arch = "wasm32")]
+pub use web::Link;
+
+#[cfg(target_arch = "wasm32")]
+mod web {
+    use super::Response;
+    use eframe::egui;
+    use lemma_kernel::{Kernel, Output};
+    use std::cell::{Cell, RefCell};
+    use std::collections::VecDeque;
+    use std::rc::Rc;
+    use std::sync::mpsc::{channel, Receiver, Sender};
+
+    pub struct Link {
+        kernel: RefCell<Kernel>,
+        current: Rc<Cell<u64>>,
+        queue: RefCell<VecDeque<(u64, String)>>,
+        /// a cell waits one frame before it runs, so its spinner gets drawn
+        armed: Cell<bool>,
+        tx: Sender<Response>,
+        pub rx: Receiver<Response>,
+        ctx: egui::Context,
+    }
+
+    impl Link {
+        pub fn start(ctx: egui::Context) -> Link {
+            crate::web::install_files();
+            let (tx, rx) = channel::<Response>();
+            let current = Rc::new(Cell::new(0u64));
+            let cur2 = current.clone();
+            let out_tx = tx.clone();
+            let kernel = Kernel::new(Box::new(move |o: Output| {
+                let _ = out_tx.send(Response::Out(cur2.get(), o));
+            }));
+            Link { kernel: RefCell::new(kernel), current, queue: RefCell::new(VecDeque::new()), armed: Cell::new(false), tx, rx, ctx }
+        }
+
+        pub fn eval(&self, id: u64, src: String, _dir: Option<std::path::PathBuf>) {
+            self.queue.borrow_mut().push_back((id, src));
+            self.ctx.request_repaint();
+        }
+
+        /// Cells can't be interrupted in the browser; queued ones are dropped by the caller.
+        pub fn interrupt(&self) {}
+
+        /// Run the next queued cell, if it has waited a frame.
+        pub fn step(&self) {
+            if self.queue.borrow().is_empty() {
+                return;
+            }
+            if !self.armed.get() {
+                self.armed.set(true);
+                self.ctx.request_repaint();
+                return;
+            }
+            self.armed.set(false);
+            let (id, src) = self.queue.borrow_mut().pop_front().unwrap();
+            self.current.set(id);
+            let mut k = self.kernel.borrow_mut();
+            let first = k.line + 1;
+            k.run_cell(&src);
+            let _ = self.tx.send(Response::Done(id, first, k.line));
+            self.ctx.request_repaint();
+        }
     }
 }

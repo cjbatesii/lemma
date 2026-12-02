@@ -7,6 +7,7 @@ mod graphic;
 mod highlight;
 mod typeset;
 mod link;
+mod web;
 
 use doc::{Cell, CellState, OutItem, OutKind};
 use eframe::egui::{self, Align, Color32, FontId, Id, Key, KeyboardShortcut, Layout, Modifiers, RichText, ViewportCommand};
@@ -20,6 +21,7 @@ const CODE_SIZE: f32 = 15.0;
 /// Outputs longer than this are cut in the window (the saved file keeps them whole).
 const MAX_SHOWN: usize = 40_000;
 
+#[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result {
     let mut viewport = egui::ViewportBuilder::default()
         .with_title("Lemma")
@@ -33,11 +35,34 @@ fn main() -> eframe::Result {
     eframe::run_native("Lemma", options, Box::new(move |cc| Ok(Box::new(App::new(cc, file)))))
 }
 
+/// The web version: the same notebook, drawn on a canvas in the page.
+#[cfg(target_arch = "wasm32")]
+fn main() {
+    use wasm_bindgen::JsCast;
+    wasm_bindgen_futures::spawn_local(async {
+        let doc = web_sys::window().and_then(|w| w.document()).expect("no document");
+        let canvas = doc
+            .get_element_by_id("lemma_canvas")
+            .and_then(|c| c.dyn_into::<web_sys::HtmlCanvasElement>().ok())
+            .expect("no canvas");
+        let started = eframe::WebRunner::new()
+            .start(canvas, eframe::WebOptions::default(), Box::new(|cc| Ok(Box::new(App::new(cc, None)))))
+            .await;
+        if let Some(loading) = doc.get_element_by_id("loading") {
+            match started {
+                Ok(()) => loading.remove(),
+                Err(e) => loading.set_inner_html(&format!("<p>Lemma could not start in this browser: {:?}</p>", e)),
+            }
+        }
+    });
+}
+
 #[derive(Clone, Copy, PartialEq)]
 enum Pending {
     New,
     Open,
     Close,
+    Example(usize),
 }
 
 enum Act {
@@ -56,6 +81,10 @@ enum Act {
     Save,
     SaveAs,
     Quit,
+    /// web version: open a bundled example, upload a data file, download a file
+    Example(usize),
+    Upload,
+    DownloadFile(String),
 }
 
 struct App {
@@ -78,6 +107,9 @@ struct App {
     tset: typeset::Typeset,
     /// show results as typeset math (otherwise as text)
     typeset_on: bool,
+    /// web version: a notebook and a data file the person uploaded
+    nb_inbox: web::Inbox,
+    data_inbox: web::Inbox,
 }
 
 impl App {
@@ -109,12 +141,19 @@ impl App {
             next_gid: 0,
             tset: typeset::Typeset::default(),
             typeset_on: true,
+            nb_inbox: Default::default(),
+            data_inbox: Default::default(),
         };
         let first = app.new_cell(String::new());
         app.focus_req = Some(first.id);
         app.cells.push(first);
         if let Some(p) = file {
             app.load_path(p);
+        }
+        // the web version opens on the worked data analysis
+        if cfg!(target_arch = "wasm32") {
+            let (name, _, text) = web::EXAMPLES[0];
+            app.load_text(name, text);
         }
         app
     }
@@ -149,6 +188,7 @@ impl App {
     // ---------------------------------------------------------------
 
     fn poll_kernel(&mut self) {
+        self.link.step();
         while let Ok(r) = self.link.rx.try_recv() {
             match r {
                 Response::Out(id, o) => {
@@ -259,6 +299,43 @@ impl App {
         }
     }
 
+    /// Open a notebook from its contents (the web version's examples and uploads).
+    fn load_text(&mut self, name: &str, text: &str) {
+        let mut next = self.next_id;
+        match doc::parse(text, &mut next) {
+            Ok(mut cells) => {
+                self.next_id = next;
+                if cells.is_empty() {
+                    cells.push(self.new_cell(String::new()));
+                }
+                self.focus_req = Some(cells[0].id);
+                self.cells = cells;
+                self.path = Some(PathBuf::from(name));
+                self.dirty = false;
+                self.assign_gids();
+            }
+            Err(e) => self.error = Some(format!("Could not open {}:\n{}", name, e)),
+        }
+    }
+
+    /// The web version saves by downloading the notebook.
+    #[cfg(target_arch = "wasm32")]
+    fn save(&mut self, _as_new: bool) -> bool {
+        let name = format!("{}.lnb", self.name().trim_end_matches(".lnb"));
+        match web::download(&name, doc::to_json(&self.cells).as_bytes(), "application/json") {
+            Ok(()) => {
+                self.path = Some(PathBuf::from(&name));
+                self.dirty = false;
+                true
+            }
+            Err(e) => {
+                self.error = Some(format!("Could not download {}:\n{}", name, e));
+                false
+            }
+        }
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
     fn save(&mut self, as_new: bool) -> bool {
         let path = if as_new || self.path.is_none() {
             let mut d = rfd::FileDialog::new()
@@ -302,13 +379,20 @@ impl App {
                 self.dirty = false;
             }
             Pending::Open => {
+                #[cfg(not(target_arch = "wasm32"))]
                 if let Some(p) = rfd::FileDialog::new().add_filter("Lemma notebook", &["lnb"]).pick_file() {
                     self.load_path(p);
                 }
+                #[cfg(target_arch = "wasm32")]
+                web::pick_file(self.nb_inbox.clone(), ctx.clone(), "Lemma notebook", &["lnb"]);
             }
             Pending::Close => {
                 self.allow_close = true;
                 ctx.send_viewport_cmd(ViewportCommand::Close);
+            }
+            Pending::Example(i) => {
+                let (name, _, text) = web::EXAMPLES[i];
+                self.load_text(name, text);
             }
         }
     }
@@ -400,6 +484,27 @@ impl App {
                 self.save(true);
             }
             Act::Quit => ctx.send_viewport_cmd(ViewportCommand::Close),
+            Act::Example(i) => {
+                if !self.dirty {
+                    let (name, _, text) = web::EXAMPLES[i];
+                    self.load_text(name, text);
+                } else {
+                    self.pending = Some(Pending::Example(i));
+                }
+            }
+            Act::Upload => {
+                #[cfg(target_arch = "wasm32")]
+                web::pick_file(self.data_inbox.clone(), ctx.clone(), "Data file", &["csv", "tsv", "txt", "dat"]);
+            }
+            Act::DownloadFile(_name) => {
+                #[cfg(target_arch = "wasm32")]
+                if let Some(bytes) = lemma_kernel::vfs::get(&_name) {
+                    let base = _name.rsplit('/').next().unwrap_or(&_name).to_string();
+                    if let Err(e) = web::download(&base, &bytes, "application/octet-stream") {
+                        self.error = Some(e);
+                    }
+                }
+            }
         }
     }
 
@@ -451,21 +556,49 @@ impl App {
         let item = |ui: &mut egui::Ui, label: &str, keys: &str| ui.add(egui::Button::new(label).shortcut_text(keys)).clicked();
         egui::MenuBar::new().ui(ui, |ui| {
             ui.menu_button("File", |ui| {
+                let web = cfg!(target_arch = "wasm32");
                 if item(ui, "New", "Ctrl+N") {
                     acts.push(Act::New);
                 }
-                if item(ui, "Open...", "Ctrl+O") {
+                if item(ui, if web { "Open from Your Computer..." } else { "Open..." }, "Ctrl+O") {
                     acts.push(Act::Open);
                 }
-                if item(ui, "Save", "Ctrl+S") {
-                    acts.push(Act::Save);
-                }
-                if item(ui, "Save As...", "Ctrl+Shift+S") {
-                    acts.push(Act::SaveAs);
-                }
-                ui.separator();
-                if ui.button("Exit").clicked() {
-                    acts.push(Act::Quit);
+                if web {
+                    ui.menu_button("Open Example", |ui| {
+                        for (i, (_, title, _)) in web::EXAMPLES.iter().enumerate() {
+                            if ui.button(*title).clicked() {
+                                acts.push(Act::Example(i));
+                            }
+                        }
+                    });
+                    if item(ui, "Download Notebook", "Ctrl+S") {
+                        acts.push(Act::Save);
+                    }
+                    ui.separator();
+                    if ui.button("Upload Data File...").clicked() {
+                        acts.push(Act::Upload);
+                    }
+                    let files = lemma_kernel::vfs::names();
+                    ui.add_enabled_ui(!files.is_empty(), |ui| {
+                        ui.menu_button("Download File", |ui| {
+                            for f in files {
+                                if ui.button(&f).clicked() {
+                                    acts.push(Act::DownloadFile(f));
+                                }
+                            }
+                        });
+                    });
+                } else {
+                    if item(ui, "Save", "Ctrl+S") {
+                        acts.push(Act::Save);
+                    }
+                    if item(ui, "Save As...", "Ctrl+Shift+S") {
+                        acts.push(Act::SaveAs);
+                    }
+                    ui.separator();
+                    if ui.button("Exit").clicked() {
+                        acts.push(Act::Quit);
+                    }
                 }
             });
             ui.menu_button("Cell", |ui| {
@@ -662,6 +795,17 @@ impl eframe::App for App {
         let ctx = ui.ctx().clone();
         self.poll_kernel();
 
+        // web version: files the person picked arrive here
+        let picked = self.nb_inbox.borrow_mut().take();
+        if let Some((name, bytes)) = picked {
+            self.load_text(&name, &String::from_utf8_lossy(&bytes));
+        }
+        let picked = self.data_inbox.borrow_mut().take();
+        if let Some((name, bytes)) = picked {
+            lemma_kernel::vfs::put(&name, bytes);
+            self.error = Some(format!("{} is ready. Read it with Import[\"{}\"] or Import[\"{}\", \"Dataset\"].", name, name, name));
+        }
+
         // closing the window asks about unsaved changes
         if ctx.input(|i| i.viewport().close_requested()) && self.dirty && !self.allow_close {
             ctx.send_viewport_cmd(ViewportCommand::CancelClose);
@@ -684,6 +828,7 @@ impl eframe::App for App {
         egui::Panel::bottom("status").show(ui, |ui| {
             ui.horizontal(|ui| {
                 let status = match self.running {
+                    Some(_) if cfg!(target_arch = "wasm32") => format!("Running... ({} queued)", self.queue.len()),
                     Some(_) if self.queue.is_empty() => "Running...   Alt+. aborts".to_string(),
                     Some(_) => format!("Running... ({} queued)   Alt+. aborts", self.queue.len()),
                     None => "Ready".to_string(),
@@ -752,9 +897,16 @@ impl eframe::App for App {
         }
 
         if self.about {
-            let body = "A symbolic mathematics system with a Wolfram-style language.\n\
-                        Algebra, calculus, equation solving, graphics, linear algebra and typeset output.\n\n\
-                        Shift+Enter evaluates, Alt+. aborts, Alt+Enter adds a cell.";
+            let body = if cfg!(target_arch = "wasm32") {
+                "A mathematics and data-analysis system with a Wolfram-style language, \
+                 running entirely in your browser: nothing is sent to a server.\n\n\
+                 Shift+Enter evaluates, Alt+Enter adds a cell. The desktop version for Windows \
+                 can also abort long evaluations and read files from your disk.\n\n\
+                 github.com/cjbatesii/lemma"
+            } else {
+                "A mathematics and data-analysis system with a Wolfram-style language.\n\n\
+                 Shift+Enter evaluates, Alt+. aborts, Alt+Enter adds a cell."
+            };
             if Self::dialog(&ctx, "about", &format!("Lemma {}", env!("CARGO_PKG_VERSION")), body, &["OK"]).is_some() {
                 self.about = false;
             }

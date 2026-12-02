@@ -13,6 +13,7 @@ pub mod typeset;
 pub mod num;
 pub mod parse;
 pub mod pattern;
+pub mod vfs;
 
 pub use eval::{Kernel, Output};
 pub use expr::Expr;

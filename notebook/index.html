@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Lemma: a Mathematica-style math and data-analysis notebook, running entirely in your browser.">
+  <title>Lemma</title>
+  <link data-trunk rel="rust" data-bin="lemma" data-wasm-opt="2">
+  <link data-trunk rel="icon" href="../assets/lemma.png">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1b1b; }
+    @media (prefers-color-scheme: light) { html, body { background: #f8f8f8; } }
+    canvas { display: block; width: 100%; height: 100%; outline: none; }
+    #loading {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      font: 16px system-ui, sans-serif; color: #999; text-align: center; padding: 16px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="lemma_canvas"></canvas>
+  <div id="loading"><p>Loading Lemma&hellip;</p></div>
+</body>
+</html>

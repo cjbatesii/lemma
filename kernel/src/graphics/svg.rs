@@ -151,6 +151,10 @@ pub fn export(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
             return Ok(Some(Expr::sym("$Failed")));
         }
     };
+    if crate::vfs::memory_only() {
+        crate::vfs::put(&file, content.into_bytes());
+        return Ok(Some(Expr::string(&file)));
+    }
     match std::fs::write(k.resolve_path(&file), content) {
         Ok(()) => Ok(Some(Expr::string(&file))),
         Err(err) => {

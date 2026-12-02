@@ -1,3 +1,4 @@
 /target
 *.lnb.tmp
 /prebuilt
+/notebook/dist

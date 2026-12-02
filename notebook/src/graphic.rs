@@ -71,6 +71,14 @@ impl Graphics {
             }
         }
         resp.context_menu(|ui| {
+            #[cfg(target_arch = "wasm32")]
+            if ui.button("Download Graphic as SVG").clicked() {
+                ui.close();
+                if let Err(e) = crate::web::download("graphic.svg", graphics::svg::to_svg(&d).as_bytes(), "image/svg+xml") {
+                    self.error = Some(e);
+                }
+            }
+            #[cfg(not(target_arch = "wasm32"))]
             if ui.button("Save Graphic As SVG...").clicked() {
                 ui.close();
                 if let Some(mut p) = rfd::FileDialog::new().add_filter("SVG image", &["svg"]).set_file_name("graphic.svg").save_file() {

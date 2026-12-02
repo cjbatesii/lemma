@@ -84,6 +84,9 @@ fn value(s: &str, quoted: bool) -> Expr {
 }
 
 fn read_file(k: &mut Kernel, who: &str, name: &str) -> Option<String> {
+    if let Some(bytes) = crate::vfs::get(name) {
+        return Some(String::from_utf8_lossy(&bytes).into_owned());
+    }
     let path = k.resolve_path(name);
     match std::fs::read(&path) {
         Ok(bytes) => Some(String::from_utf8_lossy(&bytes).into_owned()),
@@ -229,6 +232,9 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
             let mut names: Vec<String> = std::fs::read_dir(&dir)
                 .map(|it| it.filter_map(|en| en.ok()).map(|en| en.file_name().to_string_lossy().into_owned()).collect())
                 .unwrap_or_default();
+            if crate::vfs::memory_only() {
+                names.extend(crate::vfs::names());
+            }
             names.retain(|n| wildcard(&pat, n));
             names.sort();
             Ok(Some(Expr::list(names.iter().map(|n| Expr::string(n)).collect())))

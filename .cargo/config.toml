@@ -1,4 +1,4 @@
-# Test threads get a large stack, like the kernel thread in the app does,
-# so deep-recursion tests reach $RecursionLimit instead of overflowing.
-[env]
-RUST_MIN_STACK = "536870912"
+# The web build: the kernel recurses deeply, and a browser's default 1 MB
+# stack is too small, so give it 64 MB of the page's memory.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "link-arg=-zstack-size=67108864"]

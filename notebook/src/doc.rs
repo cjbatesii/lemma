@@ -60,13 +60,18 @@ struct FileDoc {
     cells: Vec<FileCell>,
 }
 
-pub fn save(path: &Path, cells: &[Cell]) -> std::io::Result<()> {
+/// The notebook file's contents.
+pub fn to_json(cells: &[Cell]) -> String {
     let doc = FileDoc {
         format: "lemma-notebook".into(),
         version: 1,
         cells: cells.iter().map(|c| FileCell { input: c.input.clone(), label: c.label.clone(), outputs: c.outputs.clone() }).collect(),
     };
-    let text = serde_json::to_string_pretty(&doc).map_err(std::io::Error::other)?;
+    serde_json::to_string_pretty(&doc).unwrap_or_default()
+}
+
+pub fn save(path: &Path, cells: &[Cell]) -> std::io::Result<()> {
+    let text = to_json(cells);
     // write a temporary file first so a failed save never truncates the notebook
     let tmp = path.with_extension("lnb.tmp");
     std::fs::write(&tmp, text)?;
@@ -75,7 +80,12 @@ pub fn save(path: &Path, cells: &[Cell]) -> std::io::Result<()> {
 
 pub fn load(path: &Path, next_id: &mut u64) -> Result<Vec<Cell>, String> {
     let text = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
-    let doc: FileDoc = serde_json::from_str(&text).map_err(|e| format!("not a Lemma notebook ({})", e))?;
+    parse(&text, next_id)
+}
+
+/// Cells from a notebook file's contents.
+pub fn parse(text: &str, next_id: &mut u64) -> Result<Vec<Cell>, String> {
+    let doc: FileDoc = serde_json::from_str(text).map_err(|e| format!("not a Lemma notebook ({})", e))?;
     if doc.format != "lemma-notebook" {
         return Err("not a Lemma notebook".into());
     }

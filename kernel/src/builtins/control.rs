@@ -7,7 +7,7 @@ use crate::expr::{order, Expr};
 use crate::format;
 use crate::num;
 use dashu::base::BitTest;
-use std::time::Instant;
+use web_time::Instant;
 
 fn none() -> R<Option<Expr>> {
     Ok(None)
