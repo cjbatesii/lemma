@@ -454,6 +454,19 @@ and strings all work today. The next round fills the gaps:
 - **Speed:** `Compile` for tight numeric loops.
 - **Interactive controls:** `Manipulate` (sliders that redraw a plot).
 
+## Planned: documentation and a web version
+
+- **One source for all documentation.** Each function gets one reference
+  page (usage, options, examples) kept in the repo. From it come the HTML
+  documentation site, a complete PDF user's manual, and help inside the
+  notebook (`?Integrate`). Every example is run by CI and its output checked,
+  so the manual can never show an answer Lemma doesn't give.
+- **Lemma in the browser.** The kernel and the egui notebook compile to
+  WebAssembly, so the notebook can run in a web page with no server: the
+  maths runs on the visitor's own machine and the site is just static files.
+  Work needed: the kernel thread becomes a Web Worker, and `Import`/`Export`
+  go through the browser's file picker and downloads instead of the disk.
+
 ## Planned: physics and chemistry
 
 Not scheduled yet; it comes after the programming round.
