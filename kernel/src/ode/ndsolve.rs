@@ -267,7 +267,7 @@ pub fn ndsolve(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
     }
     // the point with the most conditions starts the integration
     let mut points: Vec<f64> = conds.iter().map(|c| c.point).collect();
-    points.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    points.sort_by(|a, b| a.total_cmp(b));
     points.dedup();
     let x0 = *points.iter().max_by_key(|p| conds.iter().filter(|c| c.point == **p).count()).unwrap();
     let mut y0 = vec![0.0; m];
@@ -400,7 +400,7 @@ pub fn ndsolve(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
 fn interp_all(s: &Solution) -> Vec<interp::Data> {
     let m = s.y.first().map_or(0, |y| y.len());
     let mut idx: Vec<usize> = (0..s.t.len()).collect();
-    idx.sort_by(|a, b| s.t[*a].partial_cmp(&s.t[*b]).unwrap());
+    idx.sort_by(|a, b| s.t[*a].total_cmp(&s.t[*b]));
     (0..m)
         .map(|j| interp::Data {
             lo: s.t[idx[0]],

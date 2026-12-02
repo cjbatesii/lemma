@@ -359,7 +359,10 @@ impl Kernel {
         // subsets of the free arguments, smallest first; the last pattern takes everything left
         let subsets: Vec<Vec<usize>> = if rest.is_empty() {
             vec![free.clone()]
-        } else if free.len() > 16 {
+        } else if free.len() > 16 || (flat_single && free.len() > 8) {
+            // 2^n subsets is too many: a single pattern in a long Flat sum or
+            // product (c_?NumberQ in a 12-term Plus) tries each argument and the
+            // whole rest, rather than every sub-sum
             let mut v: Vec<Vec<usize>> = free.iter().map(|&i| vec![i]).collect();
             v.push(free.clone());
             v

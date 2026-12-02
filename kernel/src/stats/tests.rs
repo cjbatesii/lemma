@@ -420,7 +420,7 @@ fn independence_test(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
     if let (Some(x), Some(y)) = (nums(k, &xs)?, nums(k, &ys)?) {
         let categorical = |v: &[f64]| v.iter().all(|t| t.fract() == 0.0) && {
             let mut u = v.to_vec();
-            u.sort_by(|a, b| a.partial_cmp(b).unwrap());
+            u.sort_by(|a, b| a.total_cmp(b));
             u.dedup();
             u.len() <= 2
         };

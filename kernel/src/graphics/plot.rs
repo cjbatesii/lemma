@@ -185,7 +185,7 @@ fn robust(vals: &[f64]) -> Option<(f64, f64)> {
     if v.len() < 4 {
         return None;
     }
-    v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    v.sort_by(|a, b| a.total_cmp(b));
     Some((quantile(&v, 0.05), quantile(&v, 0.95)))
 }
 
@@ -657,7 +657,7 @@ fn plot(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
     prims.extend(groups);
     let labels: Vec<String> = fs.iter().map(|f| f.2.clone()).collect();
     let mut defaults = vec![
-        rule("AspectRatio", real(1.0 / 1.618_033_988_749_895)),
+        rule("AspectRatio", real(1.0 / std::f64::consts::GOLDEN_RATIO)),
         rule("Axes", Expr::tru()),
         rule("PlotRange", range_expr([xr, yr])),
         rule("PlotRangePadding", Expr::list(vec![c("Scaled", vec![real(0.02)]), c("Scaled", vec![real(0.04)])])),
@@ -842,7 +842,7 @@ fn list_plot(k: &mut Kernel, e: &Expr, lines: bool) -> R<Option<Expr>> {
         groups.push(Expr::list(g));
     }
     let (xr_e, yr_e, _) = y_range_option(k, &o)?;
-    let mut defaults = vec![rule("AspectRatio", real(1.0 / 1.618_033_988_749_895)), rule("Axes", Expr::tru())];
+    let mut defaults = vec![rule("AspectRatio", real(1.0 / std::f64::consts::GOLDEN_RATIO)), rule("Axes", Expr::tru())];
     if lo[0].is_finite() {
         let xr = xr_e.unwrap_or(if hi[0] > lo[0] { [lo[0], hi[0]] } else { [lo[0] - 1.0, lo[0] + 1.0] });
         let yr = yr_e.unwrap_or(if hi[1] > lo[1] { [lo[1], hi[1]] } else { [lo[1] - 1.0, lo[1] + 1.0] });

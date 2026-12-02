@@ -200,11 +200,11 @@ fn z_range(k: &mut Kernel, o: &[(String, Expr)], zs: &[f64]) -> R<Option<[f64; 2
             return Ok(Some(r));
         }
         if pr.is_sym("All") || pr.is_sym("Full") {
-            v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+            v.sort_by(|a, b| a.total_cmp(b));
             return Ok(Some([v[0], v[v.len() - 1]]));
         }
     }
-    v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    v.sort_by(|a, b| a.total_cmp(b));
     let (lo, hi) = (v[0], v[v.len() - 1]);
     let (q0, q1) = (quantile(&v, 0.02), quantile(&v, 0.98));
     let span = q1 - q0;

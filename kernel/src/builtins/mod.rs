@@ -216,7 +216,7 @@ pub const ATTRIBUTES: &[(&str, u32)] = &[
 pub const NAMES: &[&str] = &[
     "Abs", "AbsoluteTiming", "Accumulate", "AddTo", "All", "Alternatives", "And", "Append", "AppendTo", "Apply",
     "ArcCos", "ArcSin", "ArcTan", "Array", "AtomQ", "Attributes", "Binomial", "Blank", "BlankNullSequence",
-    "BlankSequence", "Block", "Boole", "Break", "Cases", "Catalan", "Catch", "Ceiling", "Characters",
+    "BlankSequence", "Block", "Boole", "Break", "Cases", "Catalan", "Catch", "Ceiling", "Characters", "Chop",
     "ChineseRemainder", "Clear", "ClearAll", "ClearAttributes", "Complement", "ComplexInfinity",
     "CompoundExpression", "Condition", "ConstantArray", "Continue", "Cos", "Cosh", "Cot", "Count", "Csc",
     "Decrement", "Definition", "Degree", "DeleteCases", "DeleteDuplicates", "Denominator", "Depth",

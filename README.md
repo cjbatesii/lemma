@@ -119,6 +119,11 @@ Run them yourself with `cargo build -p lemma-console` and then
 `python validation/run_all.py` (needs the packages in
 `validation/requirements.txt`).
 
+A weekly job also audits the dependencies for known vulnerabilities and
+fuzzes the kernel with thousands of malformed inputs; the
+[checks page](docs/CHECKS.md) describes it and logs each review.
+Clippy, Rust's linter, runs on every push.
+
 ## How it's built
 
 About 30,000 lines of Rust in three crates, with no computer-algebra or

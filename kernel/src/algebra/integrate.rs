@@ -1114,7 +1114,7 @@ pub fn nintegrate_builtin(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
         if err <= 1e-10 * total.abs().max(1e-10) {
             break;
         }
-        let (i, _) = pieces.iter().enumerate().max_by(|a, b| a.1 .2 .1.partial_cmp(&b.1 .2 .1).unwrap()).unwrap();
+        let (i, _) = pieces.iter().enumerate().max_by(|a, b| a.1 .2 .1.total_cmp(&b.1 .2 .1)).unwrap();
         let (a0, b0, _) = pieces.remove(i);
         let m = (a0 + b0) / 2.0;
         let l = gk(k, a0, m)?;

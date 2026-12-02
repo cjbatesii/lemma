@@ -71,7 +71,7 @@ fn sorted(k: &mut Kernel, x: &[Expr]) -> R<Option<Vec<Expr>>> {
             _ => return Ok(None),
         }
     }
-    keyed.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
+    keyed.sort_by(|a, b| a.0.total_cmp(&b.0));
     Ok(Some(keyed.into_iter().map(|p| p.1).collect()))
 }
 

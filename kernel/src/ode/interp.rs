@@ -257,7 +257,7 @@ pub fn interpolation(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
             }
         }
     }
-    pts.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
+    pts.sort_by(|a, b| a.0.total_cmp(&b.0));
     pts.dedup_by(|a, b| a.0 == b.0);
     let n = pts.len();
     if n < 2 {

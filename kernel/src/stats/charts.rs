@@ -137,7 +137,7 @@ fn quantile_lin(s: &[f64], q: f64) -> f64 {
 /// about n bins, {dx}, or {min, max, dx}.
 fn bins(all: &[f64], spec: Option<&Expr>) -> Option<(f64, f64, f64)> {
     let mut s = all.to_vec();
-    s.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    s.sort_by(|a, b| a.total_cmp(b));
     let (mn, mx) = (*s.first()?, *s.last()?);
     let range = (mx - mn).max(f64::EPSILON);
     let w = match spec {
@@ -347,7 +347,7 @@ fn box_whisker(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
     let mut centers = Vec::new();
     for (i, d) in sets.iter().enumerate() {
         let mut s = d.clone();
-        s.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        s.sort_by(|a, b| a.total_cmp(b));
         let x = i as f64 + 1.0;
         centers.push(x);
         let (q1, q2, q3) = (quantile_lin(&s, 0.25), quantile_lin(&s, 0.5), quantile_lin(&s, 0.75));

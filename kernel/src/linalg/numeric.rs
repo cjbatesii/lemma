@@ -308,7 +308,7 @@ pub fn svd(a: &MF) -> (MF, Vec<f64>, MF) {
         }
     }
     let mut sv: Vec<(f64, usize)> = (0..n).map(|j| ((0..m).map(|i| u[i][j] * u[i][j]).sum::<f64>().sqrt(), j)).collect();
-    sv.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
+    sv.sort_by(|a, b| b.0.total_cmp(&a.0));
     let smax = sv.first().map_or(0.0, |x| x.0);
     let mut ucols: Vec<Vec<f64>> = Vec::new();
     let mut vcols: Vec<Vec<f64>> = Vec::new();

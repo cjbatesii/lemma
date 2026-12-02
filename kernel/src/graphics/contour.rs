@@ -153,7 +153,7 @@ fn levels(k: &mut Kernel, o: &[(String, Expr)], lo: f64, hi: f64) -> R<Vec<f64>>
                     out.push(f);
                 }
             }
-            out.sort_by(|a, b| a.partial_cmp(b).unwrap());
+            out.sort_by(|a, b| a.total_cmp(b));
             return Ok(out);
         }
     }

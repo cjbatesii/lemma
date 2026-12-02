@@ -439,7 +439,7 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
                             }
                             let dg = x.ln() - 0.5 / x - 1.0 / (12.0 * x * x) + 1.0 / (120.0 * x.powi(4)) - 1.0 / (252.0 * x.powi(6));
                             let _ = k;
-                            return Some(Ok(Some(Expr::Real(dg + acc + 0.577_215_664_901_532_9))));
+                            return Some(Ok(Some(Expr::Real(dg + acc + std::f64::consts::EULER_GAMMA))));
                         }
                     }
                     Ok(None)

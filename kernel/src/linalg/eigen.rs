@@ -141,7 +141,7 @@ pub fn sort_eigs(v: &mut [Eig]) {
         (Some(x), Some(y)) => {
             let (ax, ay) = (x.abs(), y.abs());
             if (ax - ay).abs() > 1e-10 * ax.max(ay) {
-                ay.partial_cmp(&ax).unwrap()
+                ay.total_cmp(&ax)
             } else {
                 crate::expr::order(&a.value, &b.value)
             }

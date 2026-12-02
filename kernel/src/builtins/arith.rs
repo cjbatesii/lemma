@@ -119,6 +119,20 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
             Ok(Some(c("ArcTan", vec![re, im])))
         }
         "Sign" => unary_num(k, e, |x| Some(Expr::int(num::sign(x) as i64))),
+        "Chop" => {
+            if !argr(k, e, 1, 2) {
+                return Some(Ok(None));
+            }
+            let d = if a.len() == 2 {
+                match num::num_f64(&a[1]) {
+                    Some(d) => d,
+                    None => return Some(Ok(None)),
+                }
+            } else {
+                1e-10
+            };
+            Ok(Some(chop(&a[0], d)))
+        }
         "Floor" => rounding(k, e, num::floor),
         "Ceiling" => rounding(k, e, num::ceil),
         "Round" => rounding(k, e, round_half_even),
@@ -658,7 +672,7 @@ pub fn constant_value(e: &Expr) -> Option<f64> {
         "E" => Some(std::f64::consts::E),
         "Degree" => Some(std::f64::consts::PI / 180.0),
         "GoldenRatio" => Some((1.0 + 5f64.sqrt()) / 2.0),
-        "EulerGamma" => Some(0.577_215_664_901_532_9),
+        "EulerGamma" => Some(std::f64::consts::EULER_GAMMA),
         "Catalan" => Some(0.915_965_594_177_219_0),
         _ => None,
     }
@@ -1633,4 +1647,15 @@ fn real_numeric(k: &mut Kernel, e: &Expr) -> bool {
     let v = to_numeric(k, e);
     k.quiet -= 1;
     matches!(v, Ok(Expr::Real(_)) | Ok(Expr::Int(_)) | Ok(Expr::Rat(_)))
+}
+
+/// Chop: approximate numbers smaller than d in magnitude become exact 0,
+/// throughout an expression (and separately in real and imaginary parts).
+fn chop(e: &Expr, d: f64) -> Expr {
+    match e {
+        Expr::Real(x) if x.abs() < d => Expr::int(0),
+        Expr::Complex(z) => num::complex(chop(&z.0, d), chop(&z.1, d)),
+        Expr::Fn(n) => Expr::new(n.head.clone(), n.args.iter().map(|x| chop(x, d)).collect()),
+        _ => e.clone(),
+    }
 }

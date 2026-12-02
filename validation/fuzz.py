@@ -1,0 +1,173 @@
+"""Robustness fuzzer: feed Lemma malformed and extreme input, report crashes and hangs.
+
+Each case runs in its own lemma-console process with a time limit, so one
+crash or hang can't hide another. Inputs come from three sources:
+  * hand-picked edge cases (huge numbers, deep nesting, empty and broken input),
+  * every example notebook, run whole,
+  * random mutations: a notebook replayed up to one line, with that line
+    garbled (characters deleted, swapped, or replaced by stray brackets,
+    operators and special values), so the garbage meets real data.
+
+A wrong answer is not this script's business (the check_*.py scripts cover
+correctness); a panic, a crash or a hang is.
+
+  python validation/fuzz.py [--cases N] [--seed S] [--timeout SEC] [--strict]
+"""
+import argparse, glob, json, os, random, subprocess, sys
+
+try:
+    import resource
+
+    def _limit():  # 4 GB of memory per case, so a runaway allocation fails instead of swapping
+        resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))
+except ImportError:  # Windows
+    _limit = None
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CONSOLE = os.environ.get("LEMMA_CONSOLE") or os.path.join(ROOT, "target", "debug", "lemma-console")
+
+EDGE = [
+    "", " ", ";", ";;", "[", "]", "{", "}", "(", ")", "<|", "|>", "\"", "\"abc", "(*", "*)", "(* (* *)",
+    "f[", "f[[1]]", "{1,2,3}[[0]]", "{1,2,3}[[5]]", "{1,2,3}[[-4]]", "{}[[1]]", "Part[{1}, 1, 1]",
+    "1/0", "0/0", "0^0", "0^-1", "Infinity - Infinity", "Infinity/Infinity", "0 Infinity",
+    "Log[0]", "Log[0.]", "Sqrt[-1.]", "ArcSin[2.]", "Gamma[0]", "Gamma[-1]", "Factorial[-1]",
+    "10^10^5", "2^100000 // Length", "IntegerDigits[3^20000] // Length", "N[Pi, 0]", "N[Pi, -5]",
+    "Mod[5, 0]", "Quotient[5, 0]", "GCD[]", "LCM[0, 0]", "PowerMod[2, -1, 4]", "Binomial[-3, 2]",
+    "Prime[0]", "Prime[-1]", "PrimeQ[-7]", "FactorInteger[0]", "FactorInteger[1]", "FactorInteger[-12]",
+    "Range[0]", "Range[-3]", "Range[1, 10, 0]", "Range[1, 10, -1]", "Table[i, {i, 0}]", "Table[i, {i, 1, 5, 0}]",
+    "Nest[f, x, -1]", "NestList[f, x, -1]", "Take[{1,2,3}, 5]", "Drop[{1,2,3}, 5]", "Partition[{1,2,3}, 0]",
+    "First[{}]", "Last[{}]", "Rest[{}]", "Max[{}]", "Min[{}]", "Mean[{}]", "Median[{}]", "Variance[{1}]",
+    "StandardDeviation[{}]", "Quantile[{}, 0.5]", "Quantile[{1,2,3}, 2]", "Correlation[{1,1,1}, {1,2,3}]",
+    "Total[{}]", "Accumulate[{}]", "Sort[{x, 1, \"a\", {}}]", "Union[{}]", "Tally[{}]", "Counts[{}]",
+    "Histogram[{}]", "BarChart[{}]", "BoxWhiskerChart[{}]", "ListPlot[{}]", "Plot[x, {x, 1, 1}]",
+    "Plot[1/x, {x, -1, 1}]", "Plot[x, {x, 1, 0}]", "Plot3D[x y, {x, 0, 0}, {y, 0, 1}]", "Plot[Indeterminate, {x, 0, 1}]",
+    "Inverse[{{1,2},{2,4}}]", "Inverse[{}]", "Det[{}]", "Det[{{1,2}}]", "Eigenvalues[{}]", "Eigenvalues[{{1,2}}]",
+    "Dot[{1,2},{1,2,3}]", "{{1,2},{3}} . {1,2}", "LinearSolve[{{0,0},{0,0}}, {1,1}]", "MatrixPower[{{1,1},{0,1}}, -1]",
+    "Solve[]", "Solve[x]", "Solve[1 == 1, x]", "Solve[1 == 0, x]", "Solve[x^2 == -1, y]", "Solve[{x + y == 1, x + y == 2}, {x, y}]",
+    "D[x, {x, -1}]", "D[x^2, {x, 100}]", "Integrate[]", "Integrate[1/x, {x, -1, 1}]", "Integrate[x, {x, 0, Infinity}]",
+    "Limit[Sin[1/x], x -> 0]", "Series[1/x, {x, 0, -1}]", "Series[Exp[x], {x, 0, 200}]", "Sum[1/k, {k, 1, Infinity}]",
+    "DSolve[y'[x] == y[x]^2 + x, y[x], x]", "DSolve[y''[x] == 0, y[x]]", "NDSolve[{y'[x] == y[x]^2, y[0] == 1}, y, {x, 0, 2}]",
+    "NDSolve[{y'[x] == 1/(x - 1), y[0] == 0}, y, {x, 0, 2}]", "NIntegrate[1/x, {x, 0, 1}]", "FindRoot[x^2 + 1, {x, 1}]",
+    "Fit[{}, {1, x}, x]", "Fit[{{1, 2}}, {1, x}, x]", "LinearModelFit[{{1, 1}, {1, 1}, {1, 1}}, x, x]",
+    "LinearModelFit[{{1, 2}}, x, x][\"RSquared\"]", "TTest[{1}]", "TTest[{}]", "TTest[{1, 1, 1}]", "TTest[{{1,2},{3}}]",
+    "ANOVA[{}]", "ANOVA[{{1, 2}}]", "IndependenceTest[{1}, {2}]", "CorrelationTest[{1, 2}, {1, 2}]",
+    "PDF[NormalDistribution[0, 0], 1]", "PDF[NormalDistribution[0, -1], 1]", "CDF[BinomialDistribution[-1, 2], 1]",
+    "InverseCDF[NormalDistribution[], 2]", "InverseCDF[NormalDistribution[], 0]", "InverseCDF[StudentTDistribution[0], 0.5]",
+    "RandomVariate[NormalDistribution[], -1]", "RandomVariate[PoissonDistribution[-1]]", "RandomVariate[NormalDistribution[], 0]",
+    "Import[\"no-such-file.csv\"]", "Import[\"\"]", "Import[\".\", \"Dataset\"]", "Export[\"\", {1}]", "Import[123]",
+    "Association[1]", "<|a -> 1|>[[\"b\"]]", "<|a -> 1|>[b]", "Lookup[<||>, x]", "Dataset[{}]", "Dataset[{}][Mean]",
+    "Dataset[{<|a -> 1|>}][All, \"b\"]", "Dataset[{<|a -> 1|>}][GroupBy[\"b\"]]", "Keys[1]", "Values[x]",
+    "f[x_] := f[x]; f[1]", "g[x_] := g[x + 1]; g[1]", "h = h + 1; h", "x = x; x", "Clear[x]; x = {x}; x",
+    "Nest[{#} &, 1, 100000] // Depth", "Fold[Plus, 0, Range[100000]]", "StringJoin[Table[\"a\", {100000}]] // StringLength",
+    "ToExpression[\"1 +\"]", "ToExpression[\"\"]", "ToExpression[123]", "Symbol[\"\"]", "Symbol[\"1a\"]",
+    "StringSplit[\"\", \"\"]", "StringReplace[\"abc\", \"\" -> \"x\"]", "StringTake[\"abc\", 10]", "Characters[\"\"]",
+    "#", "#1", "##", "&", "#&", "#&[]", "Function[x][1, 2]", "(#1 + #2 &)[1]", "Apply[f, 1]", "Map[f, 1]",
+    "a /. a -> a + 1", "a //. a -> a + 1", "x //. x -> {x}", "ReplaceRepeated[f[x], f[y_] -> f[f[y]]]",
+    "If[]", "If[True]", "Which[]", "Switch[]", "Do[]", "While[True, Break[]]", "For[i = 0, i < 3, i++]", "Return[]",
+    "Throw[1]", "Catch[]", "Module[{}, ]", "Module[x, x]", "Block[{x = 1}, x]", "With[{x = 1}, x = 2]",
+    "Quiet[1/0]", "SetAttributes[f, Junk]", "Attributes[1]", "Hold[1 + 1] // ReleaseHold", "Evaluate[]",
+    "N[Integrate[Exp[-x^2], {x, 0, 1}]]", "Expand[(x + y)^60] // Length", "Factor[x^60 - 1] // Length",
+    "Simplify[]", "Together[1/x + 1/(x - x)]", "Apart[1/(x^2 - 1), y]", "Cancel[0/0]", "PolynomialGCD[0, 0]",
+    "Det[Table[1/(i + j - 1), {i, 12}, {j, 12}]]", "Inverse[N[Table[1/(i + j - 1), {i, 14}, {j, 14}]]] // Length",
+    "TrigReduce[Sin[x]^50] // Length", "TrigExpand[Sin[50 x]] // Length", "Round[1.5, 0]", "Round[x, 0.5]",
+    "Floor[Infinity]", "Ceiling[ComplexInfinity]", "IntegerPart[1/0]", "Re[x]", "Arg[0]", "Abs[ComplexInfinity]",
+    "ContinuedFraction[Pi, 0]", "Rationalize[0.1, 0]", "Chop[]", "Precision[1]", "Accuracy[0]",
+    "TableForm[{}]", "MatrixForm[{}]", "Grid[{}]", "Graphics[{Point[{}]}]", "Graphics[Line[{{0}}]]", "Show[]",
+    "Graphics3D[Polygon[{}]]", "GraphicsRow[{}]", "Legended[]", "Style[1, Red, Junk]", "Text[]",
+]
+
+TOKENS = list("[]{}(),;#&@'\"_.+-*/^=<>|!?~:") + [
+    "->", ":>", "/.", "//.", "/@", "@@", "//", "&&", "||", "==", "===", ":=", "<|", "|>", "[[", "]]",
+    "__", "___", "x_", "#1", "##", "0", "-1", "1/0", "10^100", "1.", "1.*^308", "I", "x", "{}", "\"\"",
+    "Infinity", "ComplexInfinity", "Indeterminate", "Null", "All", "None", "True", "Missing[]",
+]
+
+
+def notebooks():
+    """Every example notebook as (name, list of input lines)."""
+    out = []
+    for f in sorted(glob.glob(os.path.join(ROOT, "examples", "*.lnb"))):
+        lines = []
+        for c in json.load(open(f, encoding="utf-8"))["cells"]:
+            for line in c["input"].splitlines():
+                lines.append(line.replace("\"data/", "\"examples/data/"))
+        out.append((os.path.basename(f), lines))
+    return out
+
+
+def mutate(rng, s):
+    s = list(s)
+    for _ in range(rng.randint(1, 3)):
+        op = rng.random()
+        i = rng.randrange(len(s) + 1)
+        if op < 0.35 and s:
+            del s[min(i, len(s) - 1)]
+        elif op < 0.75:
+            s[i:i] = list(rng.choice(TOKENS))
+        elif op < 0.9 and len(s) > 1:
+            j = rng.randrange(len(s))
+            i = min(i, len(s) - 1)
+            s[i], s[j] = s[j], s[i]
+        else:
+            s = s[:i]
+    return "".join(s)
+
+
+def run(src, timeout):
+    """Return None if fine, else a short description of the failure."""
+    try:
+        r = subprocess.run([CONSOLE], input=src + "\n", capture_output=True, text=True,
+                           timeout=timeout, cwd=ROOT, encoding="utf-8", errors="replace",
+                           preexec_fn=_limit)
+    except subprocess.TimeoutExpired:
+        return f"hang (> {timeout:g}s)"
+    err = r.stderr.strip()
+    if "panicked" in err or "Kernel::panic" in r.stdout:
+        line = next((l for l in err.splitlines() if "panicked" in l), err[:200])
+        return "panic: " + line.strip()
+    if r.returncode != 0:
+        return f"exit code {r.returncode}: {err[-200:]}"
+    return None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--cases", type=int, default=1500, help="random mutations to try")
+    ap.add_argument("--seed", type=int, default=2026)
+    ap.add_argument("--timeout", type=float, default=20.0)
+    ap.add_argument("--strict", action="store_true", help="fail on slow cases too, not just crashes")
+    a = ap.parse_args()
+    rng = random.Random(a.seed)
+    nbs = notebooks()
+    # each notebook runs whole first; then each mutation replays a notebook up to
+    # one line and garbles that line, so the mutant meets real variables and data
+    cases = [("edge", s, s) for s in EDGE]
+    cases += [("notebook", name, "\n".join(lines)) for name, lines in nbs]
+    for _ in range(a.cases):
+        name, lines = rng.choice(nbs)
+        i = rng.randrange(len(lines))
+        while not lines[i].strip() and i:
+            i -= 1
+        bad = mutate(rng, lines[i])
+        cases.append(("mutation", f"{name} line {i + 1}: {bad}", "\n".join(lines[:i] + [bad])))
+    failures, hangs = [], []
+    gha = os.environ.get("GITHUB_ACTIONS") == "true"
+    for n, (kind, label, src) in enumerate(cases, 1):
+        bad = run(src, a.timeout)
+        if bad:
+            (hangs if bad.startswith("hang") else failures).append((kind, label, bad))
+            print(f"[{kind}] {label!r}\n    -> {bad}", flush=True)
+            if gha:
+                level = "warning" if bad.startswith("hang") else "error"
+                print(f"::{level} title=fuzz {bad.split(':')[0]}::{label[:300]}", flush=True)
+        if n % 250 == 0:
+            print(f"... {n}/{len(cases)} cases, {len(failures)} crashes, {len(hangs)} slow", flush=True)
+    print(f"\n{len(cases)} cases ({len(EDGE)} edge cases, {len(nbs)} notebooks, {a.cases} mutations): "
+          f"{len(failures)} crashes, {len(hangs)} slower than {a.timeout:g}s")
+    # a crash is always a bug; a slow case may just be a big symbolic computation
+    # (the notebook can abort it), so it is reported but fails only with --strict
+    sys.exit(1 if failures or (a.strict and hangs) else 0)
+
+
+if __name__ == "__main__":
+    main()
