@@ -13,7 +13,7 @@ correctness); a panic, a crash or a hang is.
 
   python validation/fuzz.py [--cases N] [--seed S] [--timeout SEC] [--strict]
 """
-import argparse, glob, json, os, random, subprocess, sys
+import argparse, glob, json, os, random, subprocess, sys, tempfile
 
 try:
     import resource
@@ -25,6 +25,9 @@ except ImportError:  # Windows
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONSOLE = os.environ.get("LEMMA_CONSOLE") or os.path.join(ROOT, "target", "debug", "lemma-console")
+DATA = os.path.join(ROOT, "examples", "data", "").replace("\\", "/")
+# cases run in a scratch folder, so whatever they Export lands there, not in the repo
+WORK = tempfile.mkdtemp(prefix="lemma-fuzz-")
 
 EDGE = [
     "", " ", ";", ";;", "[", "]", "{", "}", "(", ")", "<|", "|>", "\"", "\"abc", "(*", "*)", "(* (* *)",
@@ -90,7 +93,7 @@ def notebooks():
         lines = []
         for c in json.load(open(f, encoding="utf-8"))["cells"]:
             for line in c["input"].splitlines():
-                lines.append(line.replace("\"data/", "\"examples/data/"))
+                lines.append(line.replace("\"data/", "\"" + DATA))
         out.append((os.path.basename(f), lines))
     return out
 
@@ -117,7 +120,7 @@ def run(src, timeout):
     """Return None if fine, else a short description of the failure."""
     try:
         r = subprocess.run([CONSOLE], input=src + "\n", capture_output=True, text=True,
-                           timeout=timeout, cwd=ROOT, encoding="utf-8", errors="replace",
+                           timeout=timeout, cwd=WORK, encoding="utf-8", errors="replace",
                            preexec_fn=_limit)
     except subprocess.TimeoutExpired:
         return f"hang (> {timeout:g}s)"
