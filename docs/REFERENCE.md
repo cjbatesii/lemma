@@ -13,7 +13,8 @@ Contents: [the notebook](#the-notebook) ·
 [typeset output](#round-six-typeset-output) ·
 [differential equations](#round-seven-differential-equations) ·
 [data and statistics](#round-eight-data-and-statistics) ·
-[inference](#round-nine-probability-and-statistical-inference)
+[inference](#round-nine-probability-and-statistical-inference) ·
+[programming](#round-ten-programming)
 
 ## The notebook
 
@@ -437,22 +438,75 @@ typing 2D math in input cells; PNG export; animation (`Manipulate`,
 `Animate`); legends for contour and density plots; `LUDecomposition`,
 `JordanDecomposition` and exact singular value decompositions.
 
-## Planned: programming (next round)
+## Round ten: programming
 
-The language already programs: pattern-defined functions, `Module`/`Block`/`With`,
-loops, `Catch`/`Throw`, pure functions, `Map`/`Fold`/`Nest`, rules, attributes
-and strings all work today. The next round fills the gaps:
+The math has always been built-in functions of one language, so your own
+functions mix freely with it. This round adds what's needed to write real
+programs in that language, not just notebook cells.
 
-- **Code in files:** `Get`, `Needs` and `BeginPackage` for `.wl` files, so a
-  library of your own functions can be loaded into any notebook; and
-  `lemma-console script.wl` to run an analysis as a script (load the data,
-  compute, `Export` the results).
-- **Collecting results:** `Reap` and `Sow`.
-- **Options for your own functions:** `OptionsPattern`, `OptionValue`,
-  `Options`; the repeated patterns `p..` and `p...`.
-- **Debugging:** `Trace`, and messages that name the line that failed.
-- **Speed:** `Compile` for tight numeric loops.
-- **Interactive controls:** `Manipulate` (sliders that redraw a plot).
+Code in files, and packages:
+
+```
+Get["mycode.wl"]                       (* or << mycode.wl: run a file of code *)
+Needs["Stats`Tools`"]                  (* load Stats/Tools.wl once *)
+Needs["Stats`Tools`", "scripts/Stats/Tools.wl"]
+```
+
+A package file looks like Mathematica's:
+
+```
+BeginPackage["Stats`Tools`"]
+summary::usage = "summary[list] gives the count, mean and standard deviation."
+Options[summary] = {Digits -> 2};
+Begin["`Private`"]
+summary[x_List, OptionsPattern[]] := ... OptionValue[Digits] ...
+End[]
+EndPackage[]
+```
+
+Lemma has a single global context: `BeginPackage`, `Begin`, `End` and
+`EndPackage` are accepted and recorded (`$Packages`, `$Context`), but a
+package's private helper functions are visible everywhere, so give them
+distinct names.
+
+Scripts. `lemma-console script.wl args...` runs a file without the In/Out
+display: only `Print` output appears, messages go to standard error with the
+file and line (`analyze.wl:12: Power::infy: ...`), `$ScriptCommandLine` holds
+the script name and arguments, and `Exit[n]` ends it with exit code n (a
+syntax error exits with 1). `lemma-console -code "expr"` prints one result.
+[`examples/scripts/analyze.wl`](../examples/scripts/analyze.wl) loads a CSV,
+summarizes a column with the `Stats`Tools`` package, and exports its outliers:
+
+```
+cd examples/scripts
+lemma-console analyze.wl ../data/diabetes.csv bmi
+```
+
+Usage messages and information: `f::usage = "..."`, `?f` (usage,
+definitions, options and attributes), `Information[f]`, your own messages
+with `f::tag = "Value `1` is too big."` and `Message[f::tag, x]`.
+
+Options for your own functions: `Options[f] = {name -> default, ...}`, a
+definition with `OptionsPattern[]` reads them with `OptionValue[name]`;
+`SetOptions` changes the defaults.
+
+Patterns: `p..` (`Repeated`, one or more) and `p...` (`RepeatedNull`), with
+`Repeated[p, n]` and `Repeated[p, {min, max}]`; `x : patt` names a pattern.
+
+`Reap` and `Sow` collect values while a computation runs, by tag:
+`Reap[Do[If[PrimeQ[n], Sow[n, "prime"], Sow[n, "other"]], {n, 20}], _, Rule]`.
+
+`Trace[expr]` lists every step of an evaluation, with argument evaluations
+nested as in Mathematica; `Trace[expr, form]` keeps only the steps that match
+`form`. Long traces stop after 20,000 steps.
+
+`Manipulate[expr, {u, min, max}, {{v, init, "label"}, min, max, step},
+{w, {choice1, choice2}}]` draws sliders and choice buttons above the result;
+moving them re-evaluates `expr` and redraws it (in the browser version too).
+
+Also new: `Pick`, `Chop`, and arithmetic on associations with the same keys.
+
+Not yet: `Compile`, true package contexts, `Dynamic`, debugging breakpoints.
 
 ## Planned: documentation
 
@@ -479,7 +533,7 @@ browser page, with no server. It is built and published by
 
 ## Planned: physics and chemistry
 
-Not scheduled yet; it comes after the programming round.
+Not scheduled yet.
 
 - **Units:** `Quantity[9.8, "Meters"/"Seconds"^2]`, arithmetic that carries
   units through, `UnitConvert`, and dimension checks that catch adding metres

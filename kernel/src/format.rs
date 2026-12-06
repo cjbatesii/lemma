@@ -300,6 +300,11 @@ fn fmt(e: &Expr, ctx: u16, st: Style) -> String {
         ("Increment", 1) => format!("{}++", fmt(&a[0], 661, st)),
         ("Decrement", 1) => format!("{}--", fmt(&a[0], 661, st)),
         ("Out", 0) => "%".into(),
+        ("MessageName", 2) if matches!(a[0], Expr::Sym(_)) && matches!(a[1], Expr::Str(_)) => {
+            format!("{}::{}", fmt(&a[0], 1000, st), a[1].as_str().unwrap_or(""))
+        }
+        ("Repeated", 1) => paren(format!("{}..", fmt(&a[0], 171, st)), 170, ctx),
+        ("RepeatedNull", 1) => paren(format!("{}...", fmt(&a[0], 171, st)), 170, ctx),
         ("HoldForm", 1) => fmt(&a[0], ctx, st),
         ("SeriesData", 6) => paren(fmt_series(a, st), 310, ctx),
         ("FullForm", 1) => full_form(&a[0]),
@@ -598,4 +603,13 @@ fn dataset_text(d: &Expr) -> String {
         out.push(format!("\u{22ee} {} rows in all", n));
     }
     out.join("\n")
+}
+
+/// The right side of a definition as input text: a compound expression in parentheses.
+pub fn rhs_text(e: &Expr) -> String {
+    if e.has_head("CompoundExpression") {
+        format!("({})", input_form(e))
+    } else {
+        input_form(e)
+    }
 }

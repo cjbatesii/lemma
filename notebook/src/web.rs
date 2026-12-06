@@ -5,6 +5,7 @@
 pub const EXAMPLES: &[(&str, &str, &str)] = &[
     ("data-analysis.lnb", "Data analysis: diabetes progression", include_str!("../../examples/data-analysis.lnb")),
     ("tour.lnb", "A short tour", include_str!("../../examples/tour.lnb")),
+    ("programming.lnb", "Programming", include_str!("../../examples/programming.lnb")),
     ("algebra.lnb", "Algebra", include_str!("../../examples/algebra.lnb")),
     ("calculus.lnb", "Calculus", include_str!("../../examples/calculus.lnb")),
     ("odes.lnb", "Differential equations", include_str!("../../examples/odes.lnb")),
@@ -17,6 +18,8 @@ pub const EXAMPLES: &[(&str, &str, &str)] = &[
 #[cfg(target_arch = "wasm32")]
 pub fn install_files() {
     lemma_kernel::vfs::put("data/diabetes.csv", include_bytes!("../../examples/data/diabetes.csv").to_vec());
+    lemma_kernel::vfs::put("scripts/Stats/Tools.wl", include_bytes!("../../examples/scripts/Stats/Tools.wl").to_vec());
+    lemma_kernel::vfs::put("scripts/analyze.wl", include_bytes!("../../examples/scripts/analyze.wl").to_vec());
 }
 
 /// Hand the browser a file to save.

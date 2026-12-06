@@ -194,6 +194,22 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
             }
             Ok(Some(Expr::new(a[0].clone(), a[1].args().to_vec())))
         }
+        "Pick" => {
+            // Pick[list, sel] keeps the elements where sel is True; Pick[list, sel, patt]
+            // where sel matches patt. Nested lists are picked in step.
+            if !argr(k, e, 2, 3) {
+                return Some(Ok(None));
+            }
+            let patt = a.get(2).cloned().unwrap_or_else(|| Expr::sym("True"));
+            match pick(k, &a[0], &a[1], &patt) {
+                Ok(Some(v)) => Ok(Some(v)),
+                Ok(None) => {
+                    k.message("Pick", "incomp", "The list and the selector do not have the same shape.");
+                    Ok(None)
+                }
+                Err(f) => Err(f),
+            }
+        }
         "Select" => {
             if !argr(k, e, 2, 3) || a[0].is_atom() {
                 return Some(none());
@@ -983,4 +999,26 @@ fn dot(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
         }
         _ => Ok(None),
     }
+}
+
+/// The elements of `list` whose counterpart in `sel` matches `patt`.
+fn pick(k: &mut Kernel, list: &Expr, sel: &Expr, patt: &Expr) -> R<Option<Expr>> {
+    if k.matches(patt, sel)? {
+        return Ok(Some(list.clone()));
+    }
+    if !(list.is_list() && sel.is_list()) || list.args().len() != sel.args().len() {
+        return Ok(if sel.is_list() { None } else { Some(Expr::call("Sequence", vec![])) });
+    }
+    let mut out = Vec::new();
+    for (x, s) in list.args().iter().zip(sel.args()) {
+        if k.matches(patt, s)? {
+            out.push(x.clone());
+        } else if s.is_list() {
+            match pick(k, x, s, patt)? {
+                Some(v) => out.push(v),
+                None => return Ok(None),
+            }
+        }
+    }
+    Ok(Some(Expr::list(out)))
 }

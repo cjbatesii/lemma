@@ -19,8 +19,11 @@ pub fn lookup<'a>(b: &'a Binds, name: &str) -> Option<&'a Expr> {
 
 const PATTERN_HEADS: &[&str] = &[
     "Blank", "BlankSequence", "BlankNullSequence", "Pattern", "Condition", "PatternTest", "Alternatives",
-    "Optional", "HoldPattern", "Verbatim",
+    "Optional", "HoldPattern", "Verbatim", "OptionsPattern", "Repeated", "RepeatedNull",
 ];
+
+/// The binding name under which OptionsPattern[] records the options it matched.
+pub const OPTS_BIND: &str = "OptionsPattern$";
 
 pub fn has_pattern(e: &Expr) -> bool {
     match e {
@@ -67,11 +70,34 @@ fn blank_ok(blank: &Expr, e: &Expr) -> bool {
 fn seq_min(p: &Expr) -> Option<usize> {
     match p.head_name() {
         Some("BlankSequence") => Some(1),
-        Some("BlankNullSequence") => Some(0),
+        Some("BlankNullSequence") | Some("OptionsPattern") | Some("RepeatedNull") => Some(0),
+        Some("Repeated") => Some(repeat_range(p).0),
         Some("Pattern") if p.args().len() == 2 => seq_min(&p.args()[1]),
         Some("Condition") | Some("PatternTest") if !p.args().is_empty() => seq_min(&p.args()[0]),
         _ => None,
     }
+}
+
+/// Repeated[p] or Repeated[p, n] or Repeated[p, {min, max}]: the allowed counts.
+fn repeat_range(p: &Expr) -> (usize, usize) {
+    let lo = if p.has_head("RepeatedNull") { 0 } else { 1 };
+    let as_n = |e: &Expr| crate::num::ib_to_i64(&crate::num::floor(e)?).map(|v| v.max(0) as usize);
+    match p.args().get(1) {
+        Some(spec) if spec.is_list() && spec.args().len() == 2 => {
+            (as_n(&spec.args()[0]).unwrap_or(lo), as_n(&spec.args()[1]).unwrap_or(usize::MAX))
+        }
+        Some(spec) if spec.is_list() && spec.args().len() == 1 => {
+            let n = as_n(&spec.args()[0]).unwrap_or(lo);
+            (n, n)
+        }
+        Some(spec) => (lo, as_n(spec).unwrap_or(usize::MAX)),
+        None => (lo, usize::MAX),
+    }
+}
+
+/// An option setting: a rule, or a list of them.
+fn is_option(e: &Expr) -> bool {
+    ((e.has_head("Rule") || e.has_head("RuleDelayed")) && e.args().len() == 2) || (e.is_list() && e.args().iter().all(is_option))
 }
 
 fn is_optional(p: &Expr) -> bool {
@@ -184,6 +210,10 @@ impl Kernel {
                 Ok(false)
             }
             Some("HoldPattern") | Some("Optional") if !n.args.is_empty() => self.m(&n.args[0], e, b, k),
+            Some("Repeated") | Some("RepeatedNull") | Some("OptionsPattern") => {
+                let single = [e.clone()];
+                self.m_chunk(pat, &single, b, k)
+            }
             Some("Verbatim") if n.args.len() == 1 => {
                 if n.args[0] == *e {
                     k(self, b)
@@ -230,6 +260,30 @@ impl Kernel {
                     Ok(false)
                 }
             }
+            Some("OptionsPattern") => {
+                if chunk.iter().all(is_option) {
+                    // flatten lists of rules; the options are read back by OptionValue
+                    let mut flat = Vec::new();
+                    for x in chunk {
+                        if x.is_list() {
+                            flat.extend(x.args().iter().cloned());
+                        } else {
+                            flat.push(x.clone());
+                        }
+                    }
+                    let v = Expr::list(flat);
+                    self.bind(crate::expr::intern(OPTS_BIND), v, b, k)
+                } else {
+                    Ok(false)
+                }
+            }
+            Some("Repeated") | Some("RepeatedNull") if !p.args().is_empty() => {
+                let (lo, hi) = repeat_range(p);
+                if chunk.len() < lo || chunk.len() > hi {
+                    return Ok(false);
+                }
+                self.m_each(&p.args()[0], chunk, b, k)
+            }
             Some("Pattern") => {
                 let name = match &p.args()[0] {
                     Expr::Sym(s) => s.clone(),
@@ -262,6 +316,14 @@ impl Kernel {
                 })
             }
             _ => Ok(false),
+        }
+    }
+
+    /// Every element of `chunk` matches `p`, with consistent bindings.
+    fn m_each(&mut self, p: &Expr, chunk: &[Expr], b: &mut Binds, k: K) -> R<bool> {
+        match chunk.split_first() {
+            None => k(self, b),
+            Some((first, rest)) => self.m(p, first, b, &mut |kk, bb| kk.m_each(p, rest, bb, &mut *k)),
         }
     }
 

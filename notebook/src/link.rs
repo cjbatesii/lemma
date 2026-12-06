@@ -22,11 +22,16 @@ pub enum Response {
     Out(u64, Output),
     /// cell id, first and last In[] line numbers used by the cell
     Done(u64, usize, usize),
+    /// a Manipulate redraw: request id and the new result (None if it failed)
+    Preview(u64, Option<Output>),
 }
+
+/// (id, text, notebook folder, preview): a cell to run, or a Manipulate redraw
+type Req = (u64, String, Option<std::path::PathBuf>, bool);
 
 #[cfg(not(target_arch = "wasm32"))]
 pub struct Link {
-    tx: Sender<(u64, String, Option<std::path::PathBuf>)>,
+    tx: Sender<Req>,
     pub rx: Receiver<Response>,
     abort: Arc<AtomicBool>,
 }
@@ -34,7 +39,7 @@ pub struct Link {
 #[cfg(not(target_arch = "wasm32"))]
 impl Link {
     pub fn start(ctx: egui::Context) -> Link {
-        let (tx, req_rx) = channel::<(u64, String, Option<std::path::PathBuf>)>();
+        let (tx, req_rx) = channel::<Req>();
         let (resp_tx, rx) = channel::<Response>();
         let abort = Arc::new(AtomicBool::new(false));
         let abort2 = abort.clone();
@@ -54,7 +59,15 @@ impl Link {
                 // relative file names are read from the notebook's folder,
                 // unless SetDirectory has chosen another one
                 let mut auto_dir: Option<std::path::PathBuf> = None;
-                while let Ok((id, src, dir)) = req_rx.recv() {
+                while let Ok((id, src, dir, preview)) = req_rx.recv() {
+                    if preview {
+                        // messages from a redraw belong to no cell
+                        current.store(0, Ordering::Relaxed);
+                        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| k.preview(&src)));
+                        let _ = resp_tx.send(Response::Preview(id, r.ok()));
+                        ctx.request_repaint();
+                        continue;
+                    }
                     current.store(id, Ordering::Relaxed);
                     if k.dir == auto_dir {
                         k.dir = dir.clone();
@@ -77,7 +90,13 @@ impl Link {
 
     pub fn eval(&self, id: u64, src: String, dir: Option<std::path::PathBuf>) {
         self.abort.store(false, Ordering::Relaxed);
-        let _ = self.tx.send((id, src, dir));
+        let _ = self.tx.send((id, src, dir, false));
+    }
+
+    /// Evaluate a Manipulate's body with new control values.
+    pub fn preview(&self, id: u64, src: String) {
+        self.abort.store(false, Ordering::Relaxed);
+        let _ = self.tx.send((id, src, None, true));
     }
 
     pub fn interrupt(&self) {
@@ -104,7 +123,7 @@ mod web {
     pub struct Link {
         kernel: RefCell<Kernel>,
         current: Rc<Cell<u64>>,
-        queue: RefCell<VecDeque<(u64, String)>>,
+        queue: RefCell<VecDeque<(u64, String, bool)>>,
         /// a cell waits one frame before it runs, so its spinner gets drawn
         armed: Cell<bool>,
         tx: Sender<Response>,
@@ -126,7 +145,12 @@ mod web {
         }
 
         pub fn eval(&self, id: u64, src: String, _dir: Option<std::path::PathBuf>) {
-            self.queue.borrow_mut().push_back((id, src));
+            self.queue.borrow_mut().push_back((id, src, false));
+            self.ctx.request_repaint();
+        }
+
+        pub fn preview(&self, id: u64, src: String) {
+            self.queue.borrow_mut().push_back((id, src, true));
             self.ctx.request_repaint();
         }
 
@@ -144,9 +168,16 @@ mod web {
                 return;
             }
             self.armed.set(false);
-            let (id, src) = self.queue.borrow_mut().pop_front().unwrap();
-            self.current.set(id);
+            let (id, src, preview) = self.queue.borrow_mut().pop_front().unwrap();
             let mut k = self.kernel.borrow_mut();
+            if preview {
+                self.current.set(0);
+                let out = k.preview(&src);
+                let _ = self.tx.send(Response::Preview(id, Some(out)));
+                self.ctx.request_repaint();
+                return;
+            }
+            self.current.set(id);
             let first = k.line + 1;
             k.run_cell(&src);
             let _ = self.tx.send(Response::Done(id, first, k.line));

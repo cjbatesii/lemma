@@ -82,7 +82,14 @@ pub enum Output {
     Message(String),
     /// `graphics`: the picture, when the result is graphics
     /// `boxes`: the result typeset as two-dimensional math, when that differs from the text
-    Result { line: usize, text: String, graphics: Option<Box<crate::graphics::Scene>>, boxes: Option<Box<crate::typeset::B>> },
+    /// `manipulate`: the controls, when the result is a Manipulate (the rest shows its first state)
+    Result {
+        line: usize,
+        text: String,
+        graphics: Option<Box<crate::graphics::Scene>>,
+        boxes: Option<Box<crate::typeset::B>>,
+        manipulate: Option<Box<crate::builtins::program::Manip>>,
+    },
 }
 
 enum Step {
@@ -106,6 +113,25 @@ pub struct Kernel {
     /// directory that relative file names are read from and written to
     /// (the notebook's folder; None = the working directory)
     pub dir: Option<std::path::PathBuf>,
+    /// Reap collectors, innermost last: (tag, value) pairs Sow has sent
+    pub sown: Vec<Vec<(Expr, Expr)>>,
+    /// Trace frames while a Trace is running, and how many steps it recorded
+    pub trace: Option<Vec<Vec<Expr>>>,
+    pub trace_steps: usize,
+    /// the next evaluation continues the current Trace frame (a rule's body)
+    trace_continue: bool,
+    /// Options[f] defaults, and messages such as f::usage
+    pub opts: HashMap<Rc<str>, Vec<Expr>>,
+    pub msgs: HashMap<(Rc<str>, Rc<str>), Expr>,
+    /// packages loaded by Get or Needs, and the BeginPackage/Begin stack
+    pub packages: Vec<String>,
+    pub contexts: Vec<String>,
+    /// set by Exit[] or Quit[]: the exit code a script should end with
+    pub exit_code: Option<i32>,
+    /// file and line being evaluated (Get and scripts), shown with messages
+    pub location: Option<(String, usize)>,
+    /// running a script (lemma-console file.wl): Exit[] ends it
+    pub script: bool,
 }
 
 /// Smaller score = more specific rule = tried first.
@@ -144,11 +170,23 @@ impl Kernel {
             rng: 0x2545_F491_4F6C_DD1D,
             quiet: 0,
             dir: None,
+            sown: Vec::new(),
+            trace: None,
+            trace_steps: 0,
+            trace_continue: false,
+            opts: HashMap::new(),
+            msgs: HashMap::new(),
+            packages: Vec::new(),
+            contexts: Vec::new(),
+            exit_code: None,
+            location: None,
+            script: false,
         };
+        builtins::program::init(&mut k);
         for (name, a) in builtins::ATTRIBUTES {
             k.defs.entry(crate::expr::intern(name)).or_default().attrs = *a | attr::PROTECTED;
         }
-        for name in builtins::NAMES.iter().chain(crate::stats::NAMES).chain(crate::stats::dist::NAMES).chain(crate::stats::tests::NAMES) {
+        for name in builtins::NAMES.iter().chain(builtins::program::NAMES).chain(crate::stats::NAMES).chain(crate::stats::dist::NAMES).chain(crate::stats::tests::NAMES) {
             k.defs.entry(crate::expr::intern(name)).or_default().attrs |= attr::PROTECTED;
         }
         let i = crate::num::complex(Expr::int(0), Expr::int(1));
@@ -169,7 +207,11 @@ impl Kernel {
         if self.quiet > 0 {
             return;
         }
-        (self.sink)(Output::Message(format!("{}::{}: {}", sym, tag, text)));
+        let at = match &self.location {
+            Some((file, line)) => format!("{}:{}: ", file, line),
+            None => String::new(),
+        };
+        (self.sink)(Output::Message(format!("{}{}::{}: {}", at, sym, tag, text)));
     }
 
     pub fn print(&mut self, text: String) {
@@ -209,8 +251,28 @@ impl Kernel {
         for e in exprs {
             self.line += 1;
             let line = self.line;
-            self.depth = 0;
-            let res = match self.eval(&e) {
+            let res = self.eval_top(&e);
+            if self.exit_code.is_some() {
+                break;
+            }
+            if res.is_null() {
+                continue;
+            }
+            self.outs.insert(line, res.clone());
+            let out = self.display(line, &res);
+            (self.sink)(out);
+            if res.is_sym("$Aborted") {
+                break;
+            }
+        }
+    }
+
+    /// Evaluate one top-level expression, turning stray control flow into messages.
+    pub fn eval_top(&mut self, e: &Expr) -> Expr {
+        self.depth = 0;
+        self.sown.clear();
+        self.trace = None;
+        match self.eval(e) {
                 Ok(v) => v,
                 Err(Flow::Abort) => Expr::sym("$Aborted"),
                 Err(Flow::Return(v)) => v,
@@ -226,11 +288,17 @@ impl Kernel {
                     self.message("Throw", "nocatch", &format!("Uncaught Throw[{}] returned to top level.", format::input_form(&v)));
                     Expr::call("Hold", vec![Expr::call("Throw", vec![v])])
                 }
-            };
-            if res.is_null() {
-                continue;
+        }
+    }
+
+    /// A result as the notebook shows it: text, and a picture or typeset math when there is one.
+    pub fn display(&mut self, line: usize, res: &Expr) -> Output {
+            if res.has_head("Manipulate") {
+                if let Some(o) = builtins::program::manipulate_output(self, line, res) {
+                    return o;
+                }
             }
-            self.outs.insert(line, res.clone());
+            let res = res.clone();
             let text = format::output(&res);
             let graphics = if crate::graphics::build::is_graphics(&res) || res.is_list() || res.has_head("GraphicsRow") {
                 self.quiet += 1;
@@ -241,11 +309,21 @@ impl Kernel {
                 None
             };
             let boxes = if graphics.is_none() && text.len() <= 6000 { crate::typeset::boxes(&res).map(Box::new) } else { None };
-            (self.sink)(Output::Result { line, text, graphics, boxes });
-            if res.is_sym("$Aborted") {
-                break;
+            Output::Result { line, text, graphics, boxes, manipulate: None }
+    }
+
+    /// Evaluate text without giving it an In/Out number (Manipulate redraws).
+    pub fn preview(&mut self, src: &str) -> Output {
+        self.abort.store(false, Ordering::Relaxed);
+        self.quiet = 0;
+        let res = match parse::parse_one(src) {
+            Ok(e) => self.eval_top(&e),
+            Err(e) => {
+                self.message("Syntax", "sntx", &e.msg);
+                Expr::sym("$Failed")
             }
-        }
+        };
+        self.display(0, &res)
     }
 
     // -----------------------------------------------------------------
@@ -269,6 +347,50 @@ impl Kernel {
     }
 
     fn eval_inner(&mut self, e: &Expr) -> R<Expr> {
+        if self.trace.is_none() {
+            return self.eval_steps(e);
+        }
+        if self.trace_continue {
+            // a rule's right side: its steps belong to the same chain
+            self.trace_continue = false;
+            self.trace_push(e);
+            return self.eval_steps(e);
+        }
+        // Trace: this evaluation gets its own frame, kept if anything changed
+        if let Some(t) = &mut self.trace {
+            t.push(Vec::new());
+        }
+        self.trace_push(e);
+        let r = self.eval_steps(e);
+        if let Some(t) = &mut self.trace {
+            let frame = t.pop().unwrap_or_default();
+            if frame.len() > 1 {
+                if let Some(parent) = t.last_mut() {
+                    parent.push(Expr::list(frame));
+                }
+            }
+        }
+        r
+    }
+
+    /// Record a form an expression took, for Trace.
+    fn trace_push(&mut self, e: &Expr) {
+        const MAX_STEPS: usize = 20_000;
+        if let Some(t) = &mut self.trace {
+            if self.trace_steps >= MAX_STEPS {
+                return;
+            }
+            if let Some(frame) = t.last_mut() {
+                let held = Expr::call("HoldForm", vec![e.clone()]);
+                if frame.last() != Some(&held) {
+                    frame.push(held);
+                    self.trace_steps += 1;
+                }
+            }
+        }
+    }
+
+    fn eval_steps(&mut self, e: &Expr) -> R<Expr> {
         self.check_abort()?;
         let mut cur = e.clone();
         let mut count = 0usize;
@@ -281,7 +403,10 @@ impl Kernel {
                 Expr::Fn(n) => {
                     let n = n.clone();
                     match self.eval_normal(&n)? {
-                        Step::Done(x) => return Ok(x),
+                        Step::Done(x) => {
+                            self.trace_push(&x);
+                            return Ok(x);
+                        }
                         Step::Again(x) => x,
                     }
                 }
@@ -290,6 +415,7 @@ impl Kernel {
             if next == cur {
                 return Ok(next);
             }
+            self.trace_push(&next);
             cur = next;
             count += 1;
             if count > self.iteration_limit {
@@ -360,6 +486,20 @@ impl Kernel {
             args.sort_by(order);
         }
         let new = Expr::new(head.clone(), args);
+        if self.trace.is_some() {
+            // the arguments' evaluations are recorded above the new form,
+            // which replaces the original (as in Mathematica)
+            let orig = Expr::call("HoldForm", vec![Expr::new(n.head.clone(), n.args.clone())]);
+            let held = Expr::call("HoldForm", vec![new.clone()]);
+            if held != orig {
+                if let Some(frame) = self.trace.as_mut().and_then(|t| t.last_mut()) {
+                    if frame.first() == Some(&orig) {
+                        frame.remove(0);
+                    }
+                }
+                self.trace_push(&new);
+            }
+        }
         if let Some(name) = hname {
             if let Some(v) = self.apply_defs(&name, &new, false)? {
                 return Ok(Step::Done(v));
@@ -429,19 +569,32 @@ impl Kernel {
             let mut body = None;
             let rhs = &rule.rhs;
             let delayed = rule.delayed;
+            let with_opts = rule.lhs.contains_sym("OptionsPattern");
             self.m(&rule.lhs, e, &mut Vec::new(), &mut |kk, bb| {
+                // OptionValue[name] in the body reads the options this call matched
+                let fill = |x: Expr| {
+                    if with_opts {
+                        let opts = crate::pattern::lookup(bb, crate::pattern::OPTS_BIND).cloned().unwrap_or_else(|| Expr::list(vec![]));
+                        fill_option_values(&x, name, &opts)
+                    } else {
+                        x
+                    }
+                };
                 if delayed && rhs.has_head("Condition") && rhs.args().len() == 2 {
-                    let t = subst(&rhs.args()[1], bb);
+                    let t = fill(subst(&rhs.args()[1], bb));
                     if !kk.eval(&t)?.is_true() {
                         return Ok(false);
                     }
-                    body = Some(subst(&rhs.args()[0], bb));
+                    body = Some(fill(subst(&rhs.args()[0], bb)));
                 } else {
-                    body = Some(subst(rhs, bb));
+                    body = Some(fill(subst(rhs, bb)));
                 }
                 Ok(true)
             })?;
             if let Some(b) = body {
+                if self.trace.is_some() && !b.is_atom() {
+                    self.trace_continue = true;
+                }
                 return match self.eval(&b) {
                     Ok(v) => Ok(Some(v)),
                     Err(Flow::Return(v)) => Ok(Some(v)),
@@ -517,6 +670,9 @@ impl Kernel {
     /// Set (`delayed` = false, rhs already evaluated) or SetDelayed.
     pub fn assign(&mut self, lhs: &Expr, rhs: Expr, delayed: bool) -> R<bool> {
         let who = if delayed { "SetDelayed" } else { "Set" };
+        if builtins::program::assign_special(self, lhs, &rhs)? {
+            return Ok(true);
+        }
         match lhs {
             Expr::Sym(s) => {
                 if self.protected(s, who) {
@@ -864,6 +1020,21 @@ impl Kernel {
         x ^= x >> 27;
         self.rng = x;
         x.wrapping_mul(0x2545_F491_4F6C_DD1D)
+    }
+}
+
+/// OptionValue[name] -> OptionValue[f, {options given}, name], inside the body of a
+/// definition of f whose left side has OptionsPattern[].
+fn fill_option_values(e: &Expr, f: &Rc<str>, opts: &Expr) -> Expr {
+    match e {
+        Expr::Fn(n) => {
+            if e.has_head("OptionValue") && n.args.len() == 1 {
+                return Expr::call("OptionValue", vec![Expr::Sym(f.clone()), opts.clone(), n.args[0].clone()]);
+            }
+            let h = fill_option_values(&n.head, f, opts);
+            Expr::new(h, n.args.iter().map(|a| fill_option_values(a, f, opts)).collect())
+        }
+        _ => e.clone(),
     }
 }
 

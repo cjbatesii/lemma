@@ -1,0 +1,61 @@
+{
+  "format": "lemma-notebook",
+  "version": 1,
+  "cells": [
+    {
+      "input": "(* Round ten: programming.\n   Lemma's language is the Wolfram Language: the math is built-in functions,\n   and your own functions work exactly the same way. *)\nsquare[x_] := x^2\nsquare /@ {1, 2, 3, a}",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Patterns with conditions, and a memoized recursion *)\ncollatz[n_ /; EvenQ[n]] := n/2\ncollatz[n_] := 3 n + 1\nNestWhileList[collatz, 27, # != 1 &] // Length\nfib[0] = 0; fib[1] = 1;\nfib[n_Integer?Positive] := fib[n] = fib[n - 1] + fib[n - 2]\nfib[100]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Usage messages: ?name shows them *)\nclamp::usage = \"clamp[x, lo, hi] limits x to the range lo to hi.\"\nclamp[x_, lo_, hi_] := Min[Max[x, lo], hi]\n?clamp",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Options for your own functions: OptionsPattern and OptionValue *)\nOptions[smooth] = {Window -> 3, Method -> \"Mean\"};\nsmooth[x_List, OptionsPattern[]] := Module[{w = OptionValue[Window]},\n  Table[If[OptionValue[Method] == \"Median\", Median, Mean][x[[i ;; i + w - 1]]], {i, Length[x] - w + 1}]]\nsmooth[{1, 5, 2, 8, 3, 9}]\nsmooth[{1, 5, 2, 8, 3, 9}, Window -> 2, Method -> \"Median\"]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Repeated patterns: p.. is one or more p *)\nCases[{{1, 1}, {1, 2}, {}, {1, 1, 1}}, {1 ..}]\nMatchQ[{a, b, c}, {__Symbol}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Reap and Sow collect values as a computation runs *)\nReap[Do[If[PrimeQ[n], Sow[n, \"prime\"], Sow[n, \"composite\"]], {n, 2, 20}], _, Rule]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Trace shows each step of an evaluation *)\nTrace[1 + 2 * 3]\nslowfib[0] = 0; slowfib[1] = 1; slowfib[n_] := slowfib[n - 1] + slowfib[n - 2]\nTrace[slowfib[3], slowfib[_]]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Packages: Needs loads a package from a file (here scripts/Stats/Tools.wl) *)\nNeeds[\"Stats`Tools`\", \"scripts/Stats/Tools.wl\"]\n?summary\nx = N[Normal[Import[\"data/diabetes.csv\", \"Dataset\"][All, \"bmi\"]]];\nsummary[x, Digits -> 3]\noutliers[x]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Manipulate: drag the sliders *)\nManipulate[Plot[Sin[a x + p], {x, 0, 2 Pi}, PlotRange -> {-1.2, 1.2}, PlotLabel -> \"Sin[a x + p]\"],\n  {{a, 2, \"frequency a\"}, 1, 6}, {{p, 0, \"phase p\"}, 0, 2 Pi}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "Manipulate[Histogram[RandomVariate[NormalDistribution[0, 1], n], bins, PlotLabel -> \"Normal samples\"],\n  {n, {100, 1000, 10000}}, {{bins, 20, \"bins\"}, 5, 50, 1}]",
+      "label": "",
+      "outputs": []
+    },
+    {
+      "input": "(* Scripts: the same code runs from the command line. In examples/scripts,\n     lemma-console analyze.wl ../data/diabetes.csv bmi\n   loads the package, summarizes the column, lists its outliers and\n   writes them to outliers.csv. *)\nFileNames[\"*.lnb\"] // Length",
+      "label": "",
+      "outputs": []
+    }
+  ]
+}

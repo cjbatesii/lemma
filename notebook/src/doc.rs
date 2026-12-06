@@ -26,6 +26,33 @@ pub struct OutItem {
     /// id for caching the drawing while the notebook is open
     #[serde(skip)]
     pub gid: u64,
+    /// a Manipulate: its controls, and their current values as input text
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub manip: Option<Box<lemma_kernel::builtins::program::Manip>>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub manip_values: Vec<String>,
+    /// a redraw is on its way / the controls moved again since it was sent
+    #[serde(skip)]
+    pub manip_busy: bool,
+    #[serde(skip)]
+    pub manip_again: bool,
+}
+
+impl OutItem {
+    pub fn new(kind: OutKind, label: String, text: String) -> OutItem {
+        OutItem {
+            kind,
+            label,
+            text,
+            graphics: None,
+            boxes: None,
+            gid: 0,
+            manip: None,
+            manip_values: Vec::new(),
+            manip_busy: false,
+            manip_again: false,
+        }
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

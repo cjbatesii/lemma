@@ -719,7 +719,7 @@ fn definition(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
             lines.push(format!("{} {} {}", s, if *delayed { ":=" } else { "=" }, format::input_form(v)));
         }
         for r in d.down.iter().chain(d.sub.iter()) {
-            lines.push(format!("{} {} {}", format::input_form(&r.lhs), if r.delayed { ":=" } else { "=" }, format::input_form(&r.rhs)));
+            lines.push(format!("{} {} {}", format::input_form(&r.lhs), if r.delayed { ":=" } else { "=" }, format::rhs_text(&r.rhs)));
         }
     }
     if lines.is_empty() {

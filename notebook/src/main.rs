@@ -110,6 +110,9 @@ struct App {
     /// web version: a notebook and a data file the person uploaded
     nb_inbox: web::Inbox,
     data_inbox: web::Inbox,
+    /// Manipulate redraws on their way: request id -> (cell id, output index)
+    previews: std::collections::HashMap<u64, (u64, usize)>,
+    next_preview: u64,
 }
 
 impl App {
@@ -143,6 +146,8 @@ impl App {
             typeset_on: true,
             nb_inbox: Default::default(),
             data_inbox: Default::default(),
+            previews: Default::default(),
+            next_preview: 0,
         };
         let first = app.new_cell(String::new());
         app.focus_req = Some(first.id);
@@ -194,15 +199,44 @@ impl App {
                 Response::Out(id, o) => {
                     if let Some(i) = self.index_of(id) {
                         let item = match o {
-                            Output::Print(t) => OutItem { kind: OutKind::Print, label: String::new(), text: t, graphics: None, boxes: None, gid: 0 },
-                            Output::Message(t) => OutItem { kind: OutKind::Message, label: String::new(), text: t, graphics: None, boxes: None, gid: 0 },
-                            Output::Result { line, text, graphics, boxes } => {
-                                OutItem { kind: OutKind::Result, label: format!("Out[{}]=", line), text, graphics, boxes, gid: 0 }
+                            Output::Print(t) => OutItem::new(OutKind::Print, String::new(), t),
+                            Output::Message(t) => OutItem::new(OutKind::Message, String::new(), t),
+                            Output::Result { line, text, graphics, boxes, manipulate } => {
+                                let mut o = OutItem::new(OutKind::Result, format!("Out[{}]=", line), text);
+                                o.graphics = graphics;
+                                o.boxes = boxes;
+                                if let Some(m) = manipulate {
+                                    o.manip_values = m.initial();
+                                    o.manip = Some(m);
+                                }
+                                o
                             }
                         };
                         self.cells[i].outputs.push(item);
                         self.dirty = true;
                         self.assign_gids();
+                    }
+                }
+                Response::Preview(req, out) => {
+                    let found = self.previews.remove(&req);
+                    if let Some((cell, k)) = found {
+                        if let Some(i) = self.index_of(cell) {
+                            if let Some(o) = self.cells[i].outputs.get_mut(k) {
+                                o.manip_busy = false;
+                                if let Some(Output::Result { text, graphics, boxes, .. }) = out {
+                                    o.text = text;
+                                    o.graphics = graphics;
+                                    o.boxes = boxes;
+                                    // a new id, so the cached drawing is not reused
+                                    self.next_gid += 1;
+                                    o.gid = self.next_gid;
+                                }
+                                if o.manip_again {
+                                    o.manip_again = false;
+                                    self.redraw_manip(cell, k);
+                                }
+                            }
+                        }
                     }
                 }
                 Response::Done(id, first, last) => {
@@ -218,6 +252,23 @@ impl App {
                 }
             }
         }
+    }
+
+    /// Ask the kernel to redraw a Manipulate with its controls' current values;
+    /// while one redraw is out, further moves just mark it to go again.
+    fn redraw_manip(&mut self, cell: u64, k: usize) {
+        let Some(i) = self.index_of(cell) else { return };
+        let Some(o) = self.cells[i].outputs.get_mut(k) else { return };
+        let Some(m) = &o.manip else { return };
+        if o.manip_busy {
+            o.manip_again = true;
+            return;
+        }
+        let src = m.source(&o.manip_values);
+        o.manip_busy = true;
+        self.next_preview += 1;
+        self.previews.insert(self.next_preview, (cell, k));
+        self.link.preview(self.next_preview, src);
     }
 
     /// Send the next queued cell to the kernel if it is idle.
@@ -494,7 +545,7 @@ impl App {
             }
             Act::Upload => {
                 #[cfg(target_arch = "wasm32")]
-                web::pick_file(self.data_inbox.clone(), ctx.clone(), "Data file", &["csv", "tsv", "txt", "dat"]);
+                web::pick_file(self.data_inbox.clone(), ctx.clone(), "Data or code file", &["csv", "tsv", "txt", "dat", "wl", "m"]);
             }
             Act::DownloadFile(_name) => {
                 #[cfg(target_arch = "wasm32")]
@@ -716,7 +767,12 @@ impl App {
         let gfx = &mut self.gfx;
         let tset = &mut self.tset;
         let typeset_on = self.typeset_on;
-        for o in &self.cells[idx].outputs {
+        let mut manip_moves: Vec<(usize, usize, String)> = Vec::new();
+        let cell_id = self.cells[idx].id;
+        for (k, o) in self.cells[idx].outputs.iter().enumerate() {
+            if let Some(m) = &o.manip {
+                manip_controls(ui, cell_id, k, m, &o.manip_values, o.manip_busy, &mut manip_moves);
+            }
             if let (Some(b), true) = (&o.boxes, typeset_on) {
                 let avail = ui.available_width() - LABEL_W - 2.0 * ui.spacing().item_spacing.x - 12.0;
                 if let Some(block) = tset.prepare(ui.ctx(), o.gid, b, avail) {
@@ -766,6 +822,16 @@ impl App {
                     }
                 });
             });
+        }
+        let cell = self.cells[idx].id;
+        for (k, c, v) in manip_moves {
+            if let Some(o) = self.cells[idx].outputs.get_mut(k) {
+                if let Some(slot) = o.manip_values.get_mut(c) {
+                    *slot = v;
+                    self.dirty = true;
+                }
+            }
+            self.redraw_manip(cell, k);
         }
     }
 
@@ -912,4 +978,54 @@ impl eframe::App for App {
             }
         }
     }
+}
+
+/// A Manipulate's controls: a slider or a row of choices for each variable.
+/// Moves are collected as (output index, control index, new value as input text).
+fn manip_controls(ui: &mut egui::Ui, cell: u64, k: usize, m: &lemma_kernel::builtins::program::Manip, values: &[String], busy: bool, moves: &mut Vec<(usize, usize, String)>) {
+    use lemma_kernel::builtins::program::{slider_text, Control};
+    ui.horizontal_top(|ui| {
+        ui.add_space(LABEL_W + ui.spacing().item_spacing.x + 4.0);
+        egui::Frame::group(ui.style()).show(ui, |ui| {
+            ui.spacing_mut().slider_width = 280.0;
+            egui::Grid::new(("manip", cell, k)).num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+                for (c, ctl) in m.controls.iter().enumerate() {
+                    let cur = values.get(c).cloned().unwrap_or_default();
+                    match ctl {
+                        Control::Slider { label, min, max, step, integer, .. } => {
+                            ui.label(label);
+                            let mut v: f64 = cur.parse().unwrap_or(*min);
+                            let mut s = egui::Slider::new(&mut v, *min..=*max).clamping(egui::SliderClamping::Always);
+                            if *integer {
+                                s = s.integer();
+                            }
+                            if *step > 0.0 {
+                                s = s.step_by(*step);
+                            }
+                            if ui.add(s).changed() {
+                                let t = slider_text(v, *integer);
+                                if t != cur {
+                                    moves.push((k, c, t));
+                                }
+                            }
+                        }
+                        Control::Choice { label, choices, .. } => {
+                            ui.label(label);
+                            ui.horizontal_wrapped(|ui| {
+                                for (val, lab) in choices {
+                                    if ui.selectable_label(*val == cur, lab).clicked() && *val != cur {
+                                        moves.push((k, c, val.clone()));
+                                    }
+                                }
+                            });
+                        }
+                    }
+                    ui.end_row();
+                }
+            });
+            if busy {
+                ui.add(egui::Spinner::new().size(12.0));
+            }
+        });
+    });
 }

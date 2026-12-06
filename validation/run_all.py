@@ -12,6 +12,7 @@ CHECKS = [
     ("Distributions and hypothesis tests (SciPy)", "check_inference.py"),
     ("Differential equations (SymPy substitution)", "check_odes.py"),
     ("Antiderivatives (SymPy differentiation)", "check_integrals.py"),
+    ("Scripts and packages from the command line (pandas)", "check_scripts.py"),
 ]
 
 failed = []

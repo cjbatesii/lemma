@@ -77,6 +77,13 @@ EDGE = [
     "ContinuedFraction[Pi, 0]", "Rationalize[0.1, 0]", "Chop[]", "Precision[1]", "Accuracy[0]",
     "TableForm[{}]", "MatrixForm[{}]", "Grid[{}]", "Graphics[{Point[{}]}]", "Graphics[Line[{{0}}]]", "Show[]",
     "Graphics3D[Polygon[{}]]", "GraphicsRow[{}]", "Legended[]", "Style[1, Red, Junk]", "Text[]",
+    "Trace[Do[i, {i, 5000}]] // Length", "Trace[Trace[1 + 1]]", "Reap[Sow[1, {a, a}]]", "Reap[]", "Sow[]",
+    "Reap[Sow[1], _, f, g]", "OptionValue[x]", "OptionValue[f, {1}, x]", "Options[1]", "SetOptions[f, 1]",
+    "Manipulate[x, {x, 1, 0}]", "Manipulate[x]", "Manipulate[x, {x, {}}]", "Manipulate[x, {x, 0, Infinity}]",
+    "Manipulate[x, {{x}, 0, 1}]", "Message[f::x]", "Message[1]", "x::y = 3", "?Sin", "?x", "BeginPackage[]",
+    "End[]", "EndPackage[]", "Needs[\"Nope`\"]", "Needs[1]", "Get[]", "Get[\".\"]", "<< nope",
+    "MatchQ[{}, {Repeated[_, {-1, 2}]}]", "MatchQ[{1}, Repeated[x, {5, 2}]]", "f[OptionsPattern[]] := 1; f[1]",
+    "Pick[{1, 2}, {True}]", "Pick[1, 2]", "Exit[\"x\"]", "Quit[]", "Information[1]", "Context[1]",
 ]
 
 TOKENS = list("[]{}(),;#&@'\"_.+-*/^=<>|!?~:") + [

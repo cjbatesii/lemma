@@ -8,6 +8,7 @@ pub mod arith;
 pub mod control;
 pub mod lists;
 pub mod numtheory;
+pub mod program;
 pub mod strings;
 
 use crate::eval::attr::*;
@@ -31,6 +32,9 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
         return r;
     }
     if let Some(r) = strings::call(k, name, e) {
+        return r;
+    }
+    if let Some(r) = program::call(k, name, e) {
         return r;
     }
     if let Some(r) = algebra::call(k, name, e) {
@@ -210,6 +214,12 @@ pub const ATTRIBUTES: &[(&str, u32)] = &[
     ("DensityPlot", HOLD_ALL),
     ("Plot3D", HOLD_ALL),
     ("ParametricPlot3D", HOLD_ALL),
+    ("Information", HOLD_ALL),
+    ("MessageName", HOLD_FIRST),
+    ("Message", HOLD_FIRST),
+    ("Reap", HOLD_FIRST),
+    ("Trace", HOLD_ALL),
+    ("Manipulate", HOLD_ALL),
 ];
 
 /// Every built-in symbol, so they can be Protected and shown as known in the notebook.

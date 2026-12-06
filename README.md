@@ -58,11 +58,18 @@ NumPy and pandas, and they agree; see [Validation](#validation).
   factoring (Zassenhaus with Hensel lifting), `Solve`, derivatives,
   integrals, limits, series, `DSolve` and `NDSolve`, exact and numerical
   linear algebra.
+- **Programming:** the full Wolfram-style language: pattern-based
+  definitions, local variables, loops, pure functions, rules, options for
+  your own functions, `Reap`/`Sow`, `Trace`, packages loaded with `Needs`,
+  and scripts run from the command line (`lemma-console analyze.wl data.csv
+  bmi`). `Manipulate` adds sliders that redraw a plot as you drag them.
 - **Notebook:** typeset output (real fractions, radicals, matrices),
   syntax colouring, a kernel on its own thread so the window never freezes,
   Copy as LaTeX.
 
 ![Integrals, differential equations, series, eigenvalues and a 3D plot](docs/images/calculus.png)
+
+![Manipulate: picking a sample size and dragging the bins slider redraws the histogram](docs/images/manipulate.png)
 
 The [reference](docs/REFERENCE.md) lists every function by area, with
 examples.
@@ -122,6 +129,7 @@ Correctness is checked two ways on every push, by
 | Distributions, hypothesis tests, confidence intervals, random sampling | SciPy | 614 | 0 |
 | Differential equations (each solution substituted back into its equation) | SymPy | 138 | 0 |
 | Antiderivatives (each result differentiated back) | SymPy | 48 | 0 |
+| A command-line analysis script run on every column of the dataset | pandas | 124 | 0 |
 
 Run them yourself with `cargo build -p lemma-console` and then
 `python validation/run_all.py` (needs the packages in
@@ -152,7 +160,7 @@ kernel/       the language and all the mathematics (lemma_kernel library)
 notebook/     the notebook window (egui)
 console/      a text front end
 validation/   cross-checks against NumPy, SciPy, pandas and SymPy
-examples/     sample notebooks and data
+examples/     sample notebooks, data, and a script with a package (examples/scripts)
 ```
 
 Lemma is developed by [@cjbatesii](https://github.com/cjbatesii), who sets

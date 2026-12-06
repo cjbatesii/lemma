@@ -67,3 +67,15 @@ random seed (1796200667), found one more crash within minutes:
 solution basis and indexed an empty list. Fixed, with a regression test;
 the same seed now runs clean. Dependabot opened its first four update
 pull requests (eframe 0.37, rfd 0.18, and two GitHub Actions), all passing CI.
+
+### 6 December 2026, round ten (programming)
+
+New code paths were added to the fuzzer: 37 edge cases for packages,
+`Get`, `Needs`, options, `Reap`/`Sow`, `Trace`, `Manipulate` and the new
+syntax (`::`, `..`, `?`, `<<`), plus the new example notebook in the
+mutation pool. 3,255 cases: no crashes. A new cross-check runs the example
+script from the command line on every column of the dataset and compares
+its output with pandas (124 values, 0 differences), and checks exit codes.
+Found and fixed while testing: `x : patt` was read as an optional argument
+instead of a named pattern; `Pick` was missing; definitions with a compound
+right-hand side printed back without their parentheses.

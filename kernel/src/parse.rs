@@ -43,7 +43,7 @@ pub struct SyntaxError {
 }
 
 const OPS: &[&str] = &[
-    "===", "=!=", "//.", "@@@", ":=", ":>", "->", "/.", "//", "/@", "@@", "==", "!=", "<=", ">=", "&&",
+    "...", "===", "=!=", "//.", "@@@", "::", "<<", "..", ":=", ":>", "->", "/.", "//", "/@", "@@", "==", "!=", "<=", ">=", "&&",
     "||", "++", "--", "+=", "-=", "*=", "/=", "<>", "=.", "/;", ";;", "+", "-", "*", "/", "^", "=", "<",
     ">", "!", "&", ";", ".", "@", "?", "|", ":",
 ];
@@ -126,7 +126,7 @@ impl<'a> Lexer<'a> {
         let mut dot = false;
         if is_ident_start(self.peek(0)) {
             head = Some(self.ident());
-        } else if n == 1 && self.peek(0) == b'.' && !self.peek(1).is_ascii_digit() {
+        } else if n == 1 && self.peek(0) == b'.' && !self.peek(1).is_ascii_digit() && self.peek(1) != b'.' {
             dot = true;
             self.pos += 1;
         }
@@ -196,6 +196,9 @@ impl<'a> Lexer<'a> {
                 let d = self.peek(1);
                 self.pos += 2;
                 match d {
+                    // a backslash at the end of a line continues the string
+                    b'\n' => {}
+                    b'\r' if self.peek(0) == b'\n' => self.pos += 1,
                     b'n' => out.push('\n'),
                     b't' => out.push('\t'),
                     b'"' => out.push('"'),
@@ -391,6 +394,7 @@ fn infix_bp(op: &str) -> Option<(u16, bool)> {
         "/;" => (130, false),
         ":" => (140, false),
         "|" => (160, false),
+        ".." | "..." => (170, false),
         "||" => (214, false),
         "&&" => (215, false),
         "===" | "=!=" => (290, false),
@@ -407,6 +411,7 @@ fn infix_bp(op: &str) -> Option<(u16, bool)> {
         "@" => (640, true),
         "++" | "--" => (660, false),
         "?" => (680, false),
+        "::" => (780, false),
         _ => return None,
     })
 }
@@ -543,6 +548,22 @@ impl Parser {
             Tok::Op("!") => c("Not", vec![self.expr(230)?]),
             Tok::Op("++") => c("PreIncrement", vec![self.expr(660)?]),
             Tok::Op("--") => c("PreDecrement", vec![self.expr(660)?]),
+            // ?name shows what is known about a symbol
+            Tok::Op("?") => match self.bump() {
+                Tok::Ident(name) => c("Information", vec![Expr::sym(&name)]),
+                _ => {
+                    self.i -= 1;
+                    return self.err("expected a symbol after ?");
+                }
+            },
+            // << file reads and evaluates a file of code
+            Tok::Op("<<") => match self.bump() {
+                Tok::Str(f) | Tok::Ident(f) => c("Get", vec![Expr::Str(Rc::from(f.as_str()))]),
+                _ => {
+                    self.i -= 1;
+                    return self.err("expected a file name after <<");
+                }
+            },
             Tok::Op(";;") => {
                 // ;;n or ;; alone
                 if ends_operand(self.peek()) {
@@ -619,6 +640,16 @@ impl Parser {
                     c("CompoundExpression", items)
                 }
                 "&" => c("Function", vec![lhs]),
+                ".." => c("Repeated", vec![lhs]),
+                "..." => c("RepeatedNull", vec![lhs]),
+                "::" => match self.bump() {
+                    Tok::Ident(tag) => c("MessageName", vec![lhs, Expr::Str(Rc::from(tag.as_str()))]),
+                    Tok::Str(tag) => c("MessageName", vec![lhs, Expr::Str(Rc::from(tag.as_str()))]),
+                    _ => {
+                        self.i -= 1;
+                        return self.err("expected a message name after ::");
+                    }
+                },
                 "!" => c("Factorial", vec![lhs]),
                 "++" => c("Increment", vec![lhs]),
                 "--" => c("Decrement", vec![lhs]),
@@ -662,6 +693,8 @@ impl Parser {
                         "/." => c("ReplaceAll", vec![lhs, rhs]),
                         "//." => c("ReplaceRepeated", vec![lhs, rhs]),
                         "/;" => c("Condition", vec![lhs, rhs]),
+                        // x : patt names a pattern; patt : default is an optional argument
+                        ":" if matches!(lhs, Expr::Sym(_)) => c("Pattern", vec![lhs, rhs]),
                         ":" => c("Optional", vec![lhs, rhs]),
                         "/@" => c("Map", vec![lhs, rhs]),
                         "@@" => c("Apply", vec![lhs, rhs]),
@@ -761,4 +794,78 @@ pub fn parse_one(src: &str) -> Result<Expr, SyntaxError> {
         1 => Ok(v.into_iter().next().unwrap()),
         _ => Ok(Expr::call("CompoundExpression", v)),
     }
+}
+
+/// True while brackets or a comment are open, or the text ends with an
+/// operator: the statement continues on the next line.
+pub fn incomplete(s: &str) -> bool {
+    let b = s.as_bytes();
+    let mut depth = 0i32;
+    let mut comment = 0i32;
+    let mut in_str = false;
+    let mut i = 0;
+    while i < b.len() {
+        let c = b[i];
+        if comment > 0 {
+            if c == b'(' && b.get(i + 1) == Some(&b'*') {
+                comment += 1;
+                i += 1;
+            } else if c == b'*' && b.get(i + 1) == Some(&b')') {
+                comment -= 1;
+                i += 1;
+            }
+        } else if in_str {
+            if c == b'\\' {
+                i += 1;
+            } else if c == b'"' {
+                in_str = false;
+            }
+        } else {
+            match c {
+                b'"' => in_str = true,
+                b'(' if b.get(i + 1) == Some(&b'*') => {
+                    comment += 1;
+                    i += 1;
+                }
+                b'(' | b'[' | b'{' => depth += 1,
+                b')' | b']' | b'}' => depth -= 1,
+                _ => {}
+            }
+        }
+        i += 1;
+    }
+    let t = s.trim_end();
+    depth > 0
+        || comment > 0
+        || in_str
+        || (t.ends_with(['+', '-', '*', '/', '^', '=', ',', '&', '|', '@', '<', '>', ':', '~'])
+            && !t.ends_with("|>")
+            && !t.ends_with("++")
+            && !t.ends_with("--")
+            && !(t.ends_with('&') && !t.ends_with("&&")))
+}
+
+/// Split a file of code into statements: (line number of the first line, text).
+/// A statement continues onto the next line while it is incomplete.
+pub fn statements(src: &str) -> Vec<(usize, String)> {
+    let mut out = Vec::new();
+    let mut buf = String::new();
+    let mut first = 1;
+    for (i, line) in src.lines().enumerate() {
+        if buf.is_empty() {
+            first = i + 1;
+        }
+        buf.push_str(line);
+        buf.push('\n');
+        if !incomplete(&buf) {
+            if !buf.trim().is_empty() {
+                out.push((first, std::mem::take(&mut buf)));
+            }
+            buf.clear();
+        }
+    }
+    if !buf.trim().is_empty() {
+        out.push((first, buf));
+    }
+    out
 }
