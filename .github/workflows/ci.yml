@@ -26,6 +26,10 @@ jobs:
       - name: Build kernel, notebook and console
         run: cargo build --workspace --locked
       - name: Run the regression tests
+        # the deep-recursion tests need more than a test thread's default 2 MB
+        # stack in debug builds (the apps themselves run the kernel on 512 MB)
+        env:
+          RUST_MIN_STACK: "67108864"
         run: cargo test --workspace --locked
       - name: Clippy (correctness lints fail the build)
         run: cargo clippy --workspace --locked

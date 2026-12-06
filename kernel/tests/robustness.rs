@@ -88,3 +88,10 @@ fn chop() {
         ("Chop[1/3]", "1/3"),
     ]);
 }
+
+#[test]
+fn empty_iterator() {
+    // found by the weekly fuzzer (seed 1796590365): an empty iterator list was indexed
+    let mut s = Session::new();
+    s.check(&[("Sum[1/i^2, {}, 1, Infiniti]", "Sum[1/i^2, {}, 1, Infiniti]"), ("Table[i, {}]", "Table[i, {}]")]);
+}

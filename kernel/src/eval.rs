@@ -946,6 +946,10 @@ impl Kernel {
             return Ok(true);
         }
         let a = spec.args();
+        if a.is_empty() {
+            self.message(who, "iterb", "Iterator does not have appropriate bounds.");
+            return Ok(false);
+        }
         let var = match &a[0] {
             Expr::Sym(s) => s.clone(),
             _ => {

@@ -79,3 +79,9 @@ its output with pandas (124 values, 0 differences), and checks exit codes.
 Found and fixed while testing: `x : patt` was read as an optional argument
 instead of a named pattern; `Pick` was missing; definitions with a compound
 right-hand side printed back without their parentheses.
+The first scheduled fuzz run after the round, with a fresh seed
+(1796590365), found an older crash: an empty iterator list, as in
+`Sum[f, {}, ...]`, was indexed. Fixed with a regression test. The same run
+also showed that the Windows test threads' 2 MB stack is too small for the
+recursion-limit test once the evaluator gained Trace support, so CI now gives
+test threads 64 MB (the apps run the kernel on 512 MB).
