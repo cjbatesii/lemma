@@ -47,6 +47,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
+      # openpyxl makes the small sample of the retail workbook the fuzzer replays
+      - run: pip install openpyxl==3.1.5
       - run: cargo build -p lemma-console --locked
       # a fresh random seed each run, so every week explores new inputs;
       # the seed is printed so any failure can be replayed exactly
