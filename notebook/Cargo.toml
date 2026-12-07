@@ -9,7 +9,7 @@ path = "src/main.rs"
 
 [dependencies]
 lemma-kernel = { path = "../kernel" }
-eframe = "0.36"
+eframe = "0.38"
 rfd = "0.17"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
