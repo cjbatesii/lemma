@@ -249,7 +249,7 @@ Clippy, Rust's linter, runs on every push.
 
 ## How it's built
 
-About 38,000 lines of Rust in three crates, with no computer-algebra or
+About 36,000 lines of Rust in three crates, with no computer-algebra or
 statistics libraries underneath: the parser, pattern matcher, evaluator,
 polynomial algebra, statistics, date arithmetic and plotting are all written
 here. The only mathematical dependency is `dashu` for big-integer arithmetic;
