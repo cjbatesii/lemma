@@ -6,9 +6,10 @@
 **A Mathematica-style math and data-analysis engine, written from scratch in Rust.**
 
 Lemma reads the Wolfram Language and runs it in a notebook, as a Windows
-app or [in the browser](https://cjbatesii.github.io/lemma/). It loads a CSV
-file, queries it like a dataframe, summarizes and groups it, fits regression
-models, runs hypothesis tests and draws the charts. It also does the symbolic
+app or [in the browser](https://cjbatesii.github.io/lemma/). It reads CSV and
+Excel files and queries SQLite databases, handles dates and time series,
+joins and pivots tables, summarizes and groups them, fits regression models,
+runs hypothesis tests and draws the charts. It also does the symbolic
 math underneath: exact arithmetic, algebra, calculus, differential equations
 and linear algebra. Results are cross-checked against NumPy, SciPy, pandas and
 SymPy on every commit.
@@ -38,12 +39,42 @@ Johnstone and Tibshirani, *Least Angle Regression*, 2004).
 Every number in that table was also computed independently with SciPy,
 NumPy and pandas, and they agree; see [Validation](#validation).
 
+## A second analysis: 44 years of CO2 at Mauna Loa
+
+[`examples/co2-analysis.lnb`](examples/co2-analysis.lnb) takes 2,284 weekly
+readings (Keeling and Whorf, Scripps) through the work real data needs:
+dates parsed on import, 59 missing weeks found and dropped, monthly and yearly
+means, a trend fit, a 52-week moving average, a join with a month-to-season
+table, a decade-by-season pivot table, and the results saved as a three-sheet
+Excel workbook.
+
+![A moving average through the weekly CO2 readings, and a decade-by-season pivot table](docs/images/co2.png)
+
+- CO2 rose from about 315 ppm in 1958 to 371 ppm in 2001, and the rise is
+  speeding up: a quadratic trend (R² = 0.98) gives 0.8 ppm a year at the start
+  and 1.8 ppm a year at the end.
+- On top of the trend is a yearly cycle of about 6 ppm, highest in May and
+  lowest in October, as northern plants grow and take in CO2.
+- Missing data matters: 1964 lost 21 weeks, mostly in spring, which drags its
+  yearly mean down so far that CO2 appears to fall that year. The trend fit,
+  which uses every reading, is not thrown off.
+
+[`examples/sql.lnb`](examples/sql.lnb) loads the same readings into a SQLite
+database and answers the questions in SQL; its yearly means match Lemma's to
+within 2 × 10⁻¹³.
+
 ## What it can do
 
-- **Data:** CSV and TSV import and export, associations, and `Dataset`
-  queries with Mathematica's syntax (`ds[GroupBy["sex"], Mean, "bmi"]`,
-  `ds[Select[#age > 60 &], {"age", "bmi"}]`); missing values; tallies, counts
-  and group-by.
+- **Data:** CSV, TSV and Excel import and export, and `Dataset` queries
+  with Mathematica's syntax (`ds[GroupBy["sex"], Mean, "bmi"]`,
+  `ds[Select[#age > 60 &], {"age", "bmi"}]`); missing values; group-by,
+  pivot tables, and joins (`JoinAcross`, inner, left, right and outer).
+- **SQL:** queries against SQLite databases with Mathematica's DatabaseLink
+  functions (`SQLExecute`, `SQLInsert`), with parameters bound safely and
+  results returned as a `Dataset`.
+- **Dates and time series:** dates read from CSV and Excel, date arithmetic
+  (`DatePlus`, `DateDifference`, `DateRange`), grouping by month or year,
+  moving averages, and `DateListPlot`.
 - **Statistics:** descriptive statistics with Mathematica's quantile
   definitions, covariance and correlation matrices, least-squares `Fit` and
   `LinearModelFit` with standard errors, t-statistics, p-values, R² and
@@ -80,8 +111,8 @@ examples.
 opens the notebook on the diabetes analysis; choose Evaluation > Evaluate
 Notebook. Everything runs on your own machine, compiled to WebAssembly: there
 is no server, and nothing you type or upload leaves the browser. File >
-Open Example has the other notebooks, and File > Upload Data File lets you
-`Import` your own CSV.
+Open Example has the other notebooks, including the CO2 analysis, and File >
+Upload Data File lets you `Import` your own CSV or Excel file.
 
 **On Windows, without installing anything:** download the zip from the
 [latest release](https://github.com/cjbatesii/lemma/releases/latest), unzip
@@ -130,6 +161,7 @@ Correctness is checked two ways on every push, by
 | Differential equations (each solution substituted back into its equation) | SymPy | 138 | 0 |
 | Antiderivatives (each result differentiated back) | SymPy | 48 | 0 |
 | A command-line analysis script run on every column of the dataset | pandas | 124 | 0 |
+| Date arithmetic, time series, Excel files, SQL queries, joins and pivot tables | datetime, pandas, openpyxl, sqlite3 | 5,695 | 0 |
 
 Run them yourself with `cargo build -p lemma-console` and then
 `python validation/run_all.py` (needs the packages in
@@ -142,10 +174,12 @@ Clippy, Rust's linter, runs on every push.
 
 ## How it's built
 
-About 30,000 lines of Rust in three crates, with no computer-algebra or
+About 34,000 lines of Rust in three crates, with no computer-algebra or
 statistics libraries underneath: the parser, pattern matcher, evaluator,
-polynomial algebra, statistics and plotting are all written here. The only
-mathematical dependency is `dashu` for big-integer arithmetic.
+polynomial algebra, statistics, date arithmetic and plotting are all written
+here. The only mathematical dependency is `dashu` for big-integer arithmetic;
+`calamine` and `rust_xlsxwriter` read and write Excel files, and `rusqlite`
+embeds SQLite.
 
 ```
 kernel/       the language and all the mathematics (lemma_kernel library)
@@ -153,13 +187,13 @@ kernel/       the language and all the mathematics (lemma_kernel library)
   src/algebra/    polynomials, factoring, Solve, series, limits, integrals
   src/linalg/     matrices, eigensystems, decompositions
   src/ode/        DSolve, NDSolve (adaptive Dormand–Prince)
-  src/stats/      datasets, CSV, statistics, regression, distributions, tests, charts
+  src/stats/      datasets, joins, CSV, Excel, SQL, dates, statistics, regression, tests, charts
   src/graphics/   plots, 2D/3D layout, SVG
   src/typeset/    results as typeset mathematics, and LaTeX
   tests/          regression tests
 notebook/     the notebook window (egui)
 console/      a text front end
-validation/   cross-checks against NumPy, SciPy, pandas and SymPy
+validation/   cross-checks against NumPy, SciPy, pandas, SymPy, openpyxl and sqlite3
 examples/     sample notebooks, data, and a script with a package (examples/scripts)
 ```
 
@@ -172,4 +206,6 @@ of the implementation.
 Copyright © 2026 cjbatesii. All rights reserved. The source is published
 here so it can be read and evaluated; it is not licensed for reuse or
 redistribution. The diabetes dataset in `examples/data` is from Efron et al.
-(2004), as distributed with scikit-learn.
+(2004), as distributed with scikit-learn; the Mauna Loa CO2 readings are from
+Keeling and Whorf, Scripps Institution of Oceanography (public domain), as
+distributed with statsmodels.

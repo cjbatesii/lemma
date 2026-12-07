@@ -2,3 +2,7 @@
 *.lnb.tmp
 /prebuilt
 /notebook/dist
+# files the example notebooks write
+/examples/co2.db
+/examples/co2-summary.xlsx
+/examples/outliers.csv

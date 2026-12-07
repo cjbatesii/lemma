@@ -1,0 +1,61 @@
+{
+ "format": "lemma-notebook",
+ "version": 1,
+ "cells": [
+  {
+   "input": "(* Round eleven: real-world data.\n   Weekly CO2 readings from Mauna Loa, Hawaii, 1958-2001\n   (Keeling & Whorf, Scripps Institution of Oceanography; public domain).\n   Question: how fast is CO2 rising, is it speeding up, and how big is the\n   yearly cycle? Shift+Enter through the cells. *)\nco2 = Import[\"data/co2.csv\", \"Dataset\"];\nLength[co2]\nco2[1 ;; 4]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Dates come in as dates. Some weeks have no reading: count them, drop them *)\nco2[Count[_Missing], \"co2\"]\n(* where the gaps are: 1964 lost 21 weeks *)\nco2[Select[MissingQ[#co2] &]][GroupBy[DateValue[#date, \"Year\"] &], Length]\nclean = co2[Select[!MissingQ[#co2] &]];\nLength[clean]\n{Min[clean[All, \"date\"]], Max[clean[All, \"date\"]]}\nDateDifference[DateObject[{1958, 3, 29}], DateObject[{2001, 12, 29}], \"Year\"]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Monthly means: group by year and month *)\nmonthly = clean[GroupBy[DateObject[DateValue[#date, {\"Year\", \"Month\"}], \"Month\"] &], Mean, \"co2\"];\nLength[monthly]\nDateListPlot[Normal[monthly] /. Rule -> List, PlotLabel -> \"Mauna Loa CO2, monthly mean (ppm)\"]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Yearly means, and how much CO2 rose each year.\n   1958 starts in March, so it is left out. Watch 1964: it lost 21 weeks,\n   mostly in spring when CO2 is highest, so its mean is too low and the\n   plot dips below zero there. Gaps bias simple averages; the trend fit\n   below uses every reading and is not thrown off. *)\nyearly = clean[GroupBy[DateValue[#date, \"Year\"] &], Mean, \"co2\"];\nTake[Normal[yearly], -4]\nfull = KeyDrop[yearly, 1958];\nrise = Differences[Values[full]];\n{Mean[rise[[;; 10]]], Mean[rise[[-10 ;;]]]}\nListLinePlot[Transpose[{Rest[Keys[full]], rise}], PlotLabel -> \"Rise over the year before (ppm)\", Mesh -> All]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Is the rise speeding up? Fit a quadratic trend in years since 1958 *)\npts = Normal[clean[All, {#date, #co2} &]];\nyears[d_] := (AbsoluteTime[d] - AbsoluteTime[DateObject[{1958, 1, 1}]])/(365.2425*86400.)\ndata = {years[#[[1]]], #[[2]]} & /@ pts;\nfit = LinearModelFit[data, {t, t^2}, t]\nfit[\"ParameterTable\"]\nfit[\"RSquared\"]\n(* growth rate in ppm per year, in 1958 and in 2001 *)\nD[fit[t], t] /. t -> {0, 44}",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* The yearly cycle: what is left after the trend, averaged by month *)\nresid = Transpose[{pts[[All, 1]], data[[All, 2]] - (fit /@ data[[All, 1]])}];\ncycle = KeySort[GroupBy[resid, DateValue[#[[1]], \"Month\"] &, Mean[#[[All, 2]]] &]]\nBarChart[Values[cycle], ChartLabels -> {\"J\",\"F\",\"M\",\"A\",\"M\",\"J\",\"J\",\"A\",\"S\",\"O\",\"N\",\"D\"}, PlotLabel -> \"Seasonal cycle (ppm from trend)\"]\nMax[cycle] - Min[cycle]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Smoothing: a 52-week moving average removes the cycle *)\nsmooth = Transpose[{pts[[52 ;;, 1]], MovingAverage[pts[[All, 2]], 52]}];\nDateListPlot[{pts, smooth}, PlotLabel -> \"Weekly readings and 52-week moving average\"]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Joins: a month-to-season table, joined onto every reading *)\nseasons = Dataset[Table[<|\"month\" -> m, \"season\" -> {\"Winter\", \"Winter\", \"Spring\", \"Spring\", \"Spring\", \"Summer\", \"Summer\", \"Summer\", \"Fall\", \"Fall\", \"Fall\", \"Winter\"}[[m]]|>, {m, 12}]];\nrows = clean[All, <|\"date\" -> #date, \"co2\" -> #co2, \"month\" -> DateValue[#date, \"Month\"], \"decade\" -> 10 Floor[DateValue[#date, \"Year\"]/10]|> &];\njoined = JoinAcross[rows, seasons, \"month\"];\njoined[1 ;; 3]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* A pivot table: decades down, seasons across, mean CO2 in each cell *)\npivot = joined[GroupBy[\"decade\"], GroupBy[\"season\"], Mean, \"co2\"]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Save the results as an Excel workbook with one sheet per table,\n   then read it back to check *)\nExport[\"co2-summary.xlsx\", {\n  \"Yearly\" -> Dataset[KeyValueMap[<|\"year\" -> #1, \"co2\" -> #2|> &, yearly]],\n  \"Seasonal cycle\" -> Dataset[KeyValueMap[<|\"month\" -> #1, \"ppm\" -> #2|> &, cycle]],\n  \"Clean data\" -> clean}]\nImport[\"co2-summary.xlsx\", \"Sheets\"]\nImport[\"co2-summary.xlsx\", {\"Dataset\", \"Yearly\"}][-3 ;;]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* What we found:\n   - CO2 rose from about 315 ppm (1958) to about 371 ppm (2001).\n   - The rise is speeding up: about 0.8 ppm a year at the start, about\n     1.8 ppm a year at the end (the t^2 term is far from zero).\n   - On top of the trend is a yearly cycle of about 6 ppm, highest in May\n     and lowest in October, as northern plants grow and take in CO2.\n   - Missing data matters: 1964's gaps make its yearly mean misleading. *)",
+   "label": "",
+   "outputs": []
+  }
+ ]
+}

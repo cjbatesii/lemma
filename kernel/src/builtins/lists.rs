@@ -862,6 +862,9 @@ pub fn get_part(e: &Expr, idx: &[Expr]) -> Option<Expr> {
         return Some(e.clone());
     }
     let i = &idx[0];
+    if e.has_head("Association") {
+        return assoc_part(e, i, &idx[1..]);
+    }
     let len = e.args().len();
     let single = i.as_i64().is_some();
     let ps = part_index(len, i)?;
@@ -884,6 +887,46 @@ pub fn get_part(e: &Expr, idx: &[Expr]) -> Option<Expr> {
             return None;
         }
         out.push(get_part(&e.args()[p - 1], &idx[1..])?);
+    }
+    Some(e.with_args(out))
+}
+
+/// Part of an association: a["k"], a[[Key[k]]], a[[{"k1", "k2"}]], or by
+/// position, where a[[1]] is the first value (not the rule) and a[[All]],
+/// a[[1 ;; 2]] keep the keys.
+fn assoc_part(e: &Expr, i: &Expr, rest: &[Expr]) -> Option<Expr> {
+    let rules = e.args();
+    let by_key = |k: &Expr| rules.iter().find(|r| r.args().len() == 2 && r.args()[0] == *k).map(|r| r.args()[1].clone());
+    let key_of = |x: &Expr| -> Option<Expr> {
+        match x {
+            Expr::Str(_) => Some(x.clone()),
+            _ if x.has_head("Key") && x.args().len() == 1 => Some(x.args()[0].clone()),
+            _ => None,
+        }
+    };
+    if let Some(k) = key_of(i) {
+        return get_part(&by_key(&k)?, rest);
+    }
+    if i.is_list() && !i.args().is_empty() && i.args().iter().all(|x| key_of(x).is_some()) {
+        let mut out = Vec::new();
+        for x in i.args() {
+            let k = key_of(x)?;
+            out.push(Expr::call("Rule", vec![k.clone(), get_part(&by_key(&k)?, rest)?]));
+        }
+        return Some(e.with_args(out));
+    }
+    if let Some(n) = i.as_i64() {
+        let p = *part_index(rules.len(), i)?.first()?;
+        if p == 0 || n == 0 {
+            return None;
+        }
+        return get_part(rules.get(p - 1)?.args().get(1)?, rest);
+    }
+    let ps = part_index(rules.len(), i)?;
+    let mut out = Vec::new();
+    for p in ps {
+        let r = rules.get(p.checked_sub(1)?)?;
+        out.push(Expr::call("Rule", vec![r.args()[0].clone(), get_part(&r.args()[1], rest)?]));
     }
     Some(e.with_args(out))
 }
@@ -917,7 +960,7 @@ fn part(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
     match get_part(&a[0], &a[1..]) {
         Some(v) => Ok(Some(v)),
         None => {
-            if a[1..].iter().all(|x| x.is_number() || x.is_sym("All") || x.is_list() || x.has_head("Span")) {
+            if a[1..].iter().all(|x| x.is_number() || x.is_sym("All") || x.is_list() || x.has_head("Span") || x.as_str().is_some() || x.has_head("Key")) {
                 k.message(
                     "Part",
                     "partw",

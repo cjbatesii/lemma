@@ -1,0 +1,41 @@
+{
+ "format": "lemma-notebook",
+ "version": 1,
+ "cells": [
+  {
+   "input": "(* SQL databases (desktop only: the browser version has no SQL).\n   Lemma talks to SQLite files with Mathematica's DatabaseLink functions.\n   First, put the Mauna Loa CO2 readings into a database file. *)\nco2 = Import[\"data/co2.csv\", \"Dataset\"];\nconn = OpenSQLConnection[JDBC[\"SQLite\", \"co2.db\"]]\nSQLExecute[conn, \"DROP TABLE IF EXISTS readings\"];\nSQLExecute[conn, \"CREATE TABLE readings (date TEXT, co2 REAL)\"];\nSQLInsert[conn, \"readings\", co2]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* What is in the database *)\nSQLTableNames[conn]\nSQLColumnNames[conn, \"readings\"]\nSQLExecute[conn, \"SELECT * FROM readings LIMIT 3\", \"ShowColumnHeadings\" -> True]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Missing values went in as NULL, and SQL agrees with Lemma's count *)\nSQLExecute[conn, \"SELECT COUNT(*) FROM readings WHERE co2 IS NULL\"]\nco2[Count[_Missing], \"co2\"]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Aggregate in SQL: one row per year, returned as a Dataset *)\nbyYear = SQLExecute[conn, \"\n  SELECT substr(date, 1, 4) AS year, COUNT(co2) AS readings,\n         AVG(co2) AS mean, MIN(co2) AS low, MAX(co2) AS high\n  FROM readings GROUP BY year ORDER BY year\", \"Dataset\"];\nbyYear[-5 ;;]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Parameters: `1`, `2`, ... are filled in safely from a list *)\nSQLExecute[conn, \"SELECT date, co2 FROM readings WHERE substr(date, 1, 4) = `1` AND co2 > `2`\", {\"1990\", 357}]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Cross-check: SQL's yearly means against Lemma's GroupBy *)\nlemma = co2[Select[!MissingQ[#co2] &]][GroupBy[DateValue[#date, \"Year\"] &], Mean, \"co2\"];\nsql = Normal[byYear[All, \"mean\"]];\nMax[Abs[sql - Values[lemma]]]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Results come back as ordinary Lemma data, ready to plot *)\nBarChart[Normal[byYear[All, \"high\"]] - Normal[byYear[All, \"low\"]], PlotLabel -> \"Highest minus lowest reading, each year (ppm)\"]\nCloseSQLConnection[conn]",
+   "label": "",
+   "outputs": []
+  }
+ ]
+}

@@ -318,6 +318,7 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
                 let g = group(k, a[0].args(), &c("Function", vec![c("Slot", vec![Expr::int(1)])]))?;
                 Ok(Some(Expr::list(g.into_iter().map(|(x, v)| Expr::list(vec![x, Expr::int(v.len() as i64)])).collect())))
             }
+            "JoinAcross" if a.len() == 3 || a.len() == 4 => Ok(join_across(k, a)),
             "Counts" if a.len() == 1 && a[0].is_list() => {
                 let g = group(k, a[0].args(), &c("Function", vec![c("Slot", vec![Expr::int(1)])]))?;
                 Ok(Some(make(g.into_iter().map(|(x, v)| (x, Expr::int(v.len() as i64))).collect())))
@@ -381,6 +382,95 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
             _ => Ok(None),
         }
     })())
+}
+
+/// Rows of a list of associations or a Dataset.
+fn table_rows(e: &Expr) -> Option<Vec<Expr>> {
+    let d = if e.has_head("Dataset") { e.args().first()?.clone() } else { e.clone() };
+    let rows = values(&d)?;
+    rows.iter().all(is_assoc).then_some(rows)
+}
+
+/// JoinAcross[a, b, key] joins two tables (lists of associations or datasets)
+/// on the rows whose key values agree; the key may be "k", Key[k], {"k1", "k2"}
+/// or "ka" -> "kb". A fourth argument "Left", "Right" or "Outer" keeps the
+/// unmatched rows too, with Missing[] in the columns of the other table.
+fn join_across(_k: &mut Kernel, a: &[Expr]) -> Option<Expr> {
+    let (ra, rb) = (table_rows(&a[0])?, table_rows(&a[1])?);
+    let ds = a[0].has_head("Dataset") || a[1].has_head("Dataset");
+    let key_list = |x: &Expr| -> Vec<Expr> {
+        let x = if x.has_head("Key") && x.args().len() == 1 { x.args()[0].clone() } else { x.clone() };
+        if x.is_list() { x.args().to_vec() } else { vec![x] }
+    };
+    let (ka, kb) = if a[2].has_head("Rule") && a[2].args().len() == 2 { (key_list(&a[2].args()[0]), key_list(&a[2].args()[1])) } else { (key_list(&a[2]), key_list(&a[2])) };
+    if ka.len() != kb.len() || ka.is_empty() {
+        return None;
+    }
+    let mode = match a.get(3).map(|m| m.as_str()) {
+        None => "Inner",
+        Some(Some(m @ ("Inner" | "Left" | "Right" | "Outer"))) => m,
+        _ => return None,
+    };
+    let keys_of = |r: &Expr, ks: &[Expr]| -> Option<Vec<Expr>> { ks.iter().map(|k| lookup(r, k)).collect() };
+    // every column, in order of first appearance: a's, then b's new ones
+    let mut cols: Vec<Expr> = Vec::new();
+    let renamed = |k0: &Expr| kb.iter().zip(&ka).any(|(b, a2)| b != a2 && b == k0);
+    for (r, from_b) in ra.iter().map(|r| (r, false)).chain(rb.iter().map(|r| (r, true))) {
+        for x in r.args() {
+            let k0 = &x.args()[0];
+            if !cols.contains(k0) && !(from_b && renamed(k0)) {
+                cols.push(k0.clone());
+            }
+        }
+    }
+    let fill = |pairs: Vec<(Expr, Expr)>| -> Expr {
+        make(cols.iter().map(|c0| (c0.clone(), pairs.iter().rev().find(|p| p.0 == *c0).map(|p| p.1.clone()).unwrap_or_else(|| c("Missing", vec![])))).collect())
+    };
+    let pairs_of = |r: &Expr| -> Vec<(Expr, Expr)> { r.args().iter().map(|x| (x.args()[0].clone(), x.args()[1].clone())).collect() };
+    // b's rows by key, so a join of two big tables is not quadratic
+    let text = |key: &[Expr]| key.iter().map(crate::format::input_form).collect::<Vec<_>>().join("\u{1}");
+    let mut index: std::collections::HashMap<String, Vec<usize>> = std::collections::HashMap::new();
+    for (j, s) in rb.iter().enumerate() {
+        if let Some(key) = keys_of(s, &kb) {
+            index.entry(text(&key)).or_default().push(j);
+        }
+    }
+    let mut out = Vec::new();
+    let mut b_used = vec![false; rb.len()];
+    for r in &ra {
+        let key = keys_of(r, &ka);
+        let mut matched = false;
+        if let Some(key) = &key {
+            for &j in index.get(&text(key)).map(|v| v.as_slice()).unwrap_or(&[]) {
+                let s = &rb[j];
+                if keys_of(s, &kb).as_ref() == Some(key) {
+                    matched = true;
+                    b_used[j] = true;
+                    let mut p = pairs_of(r);
+                    // b's key columns under a different name are the same values
+                    p.extend(pairs_of(s).into_iter().filter(|(k0, _)| !renamed(k0)));
+                    out.push(fill(p));
+                }
+            }
+        }
+        if !matched && (mode == "Left" || mode == "Outer") {
+            out.push(fill(pairs_of(r)));
+        }
+    }
+    if mode == "Right" || mode == "Outer" {
+        for (j, s) in rb.iter().enumerate() {
+            if !b_used[j] {
+                // the key goes in a's key columns
+                let mut p: Vec<(Expr, Expr)> = pairs_of(s).into_iter().filter(|(k0, _)| !renamed(k0)).collect();
+                if let Some(key) = keys_of(s, &kb) {
+                    p.extend(ka.iter().cloned().zip(key));
+                }
+                out.push(fill(p));
+            }
+        }
+    }
+    let r = Expr::list(out);
+    Some(if ds { c("Dataset", vec![r]) } else { r })
 }
 
 /// Map, Select, Total, Mean, Length, Normal and Part for associations and datasets.
@@ -458,14 +548,10 @@ pub fn list_like(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
             Ok(Some(super::fit::apply_model(k, &a[0].args()[0], &[Expr::string("BestFit")])?.unwrap_or(Expr::null())))
         }
         "Normal" if a.len() == 1 && is_assoc(&a[0]) => Ok(Some(Expr::list(a[0].args().to_vec()))),
-        "Part" if a.len() >= 2 && (is_assoc(&a[0]) || a[0].has_head("Dataset")) => {
-            let d = if a[0].has_head("Dataset") { a[0].args()[0].clone() } else { a[0].clone() };
-            let mut cur = d;
-            for op in &a[1..] {
-                cur = if op.is_sym("All") { cur } else { part(k, &cur, op)? };
-            }
-            Ok(Some(cur))
-        }
+        // the general Part knows associations; a Dataset's part is a Dataset
+        // again when it is still a table
+        "Part" if a.len() >= 2 && is_assoc(&a[0]) => Ok(crate::builtins::lists::get_part(&a[0], &a[1..])),
+        "Part" if a.len() >= 2 && a[0].has_head("Dataset") => Ok(crate::builtins::lists::get_part(&a[0].args()[0], &a[1..]).map(wrap_dataset)),
         _ => Ok(None),
     }
 }

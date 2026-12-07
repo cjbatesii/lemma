@@ -896,6 +896,19 @@ fn rounding(k: &mut Kernel, e: &Expr, f: impl Fn(&Expr) -> Option<IBig>) -> R<Op
 }
 
 fn modulo(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
+    if e.args().len() == 3 {
+        // Mod[m, n, d]: the result lies between d and d + n
+        let (m, n, d) = (&e.args()[0], &e.args()[1], &e.args()[2]);
+        if !(m.is_number() && n.is_number() && d.is_number()) || num::is_zero(n) {
+            return Ok(None);
+        }
+        let shifted = num::sub(m, d);
+        let r = match modulo(k, &Expr::new(e.head(), vec![shifted, n.clone()]))? {
+            Some(r) => r,
+            None => return Ok(None),
+        };
+        return Ok(Some(num::add(&r, d)));
+    }
     if !argc(k, e, 2) {
         return Ok(None);
     }
@@ -943,6 +956,19 @@ fn maxmin(k: &mut Kernel, is_max: bool, a: &[Expr]) -> R<Option<Expr>> {
     let mut items = Vec::new();
     for x in a {
         flat(&mut items, x);
+    }
+    // the latest or earliest of some dates
+    if !items.is_empty() && items.iter().all(|x| x.has_head("DateObject")) {
+        let mut best = items[0].clone();
+        for x in &items[1..] {
+            match crate::stats::dates::compare(x, &best) {
+                Some(std::cmp::Ordering::Greater) if is_max => best = x.clone(),
+                Some(std::cmp::Ordering::Less) if !is_max => best = x.clone(),
+                Some(_) => {}
+                None => return Ok(None),
+            }
+        }
+        return Ok(Some(best));
     }
     if items.is_empty() {
         return Ok(Some(if is_max { c("Times", vec![Expr::int(-1), Expr::sym("Infinity")]) } else { Expr::sym("Infinity") }));
@@ -1519,6 +1545,8 @@ fn inequality(k: &mut Kernel, name: &str, a: &[Expr]) -> R<Option<Expr>> {
     for w in a.windows(2) {
         let o = if w[0].is_number() && w[1].is_number() {
             num::cmp(&w[0], &w[1])
+        } else if let Some(o) = crate::stats::dates::compare(&w[0], &w[1]) {
+            Some(o)
         } else {
             match (nvalue(k, &w[0])?, nvalue(k, &w[1])?) {
                 (Some(x), Some(y)) => x.partial_cmp(&y),

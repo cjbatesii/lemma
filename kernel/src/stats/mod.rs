@@ -8,6 +8,9 @@ pub mod dist;
 pub mod tests;
 pub mod fit;
 pub mod io;
+pub mod dates;
+pub mod excel;
+pub mod sql;
 
 use crate::eval::{Kernel, R};
 use crate::expr::Expr;
@@ -72,6 +75,12 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
     if let Some(r) = io::call(k, name, e) {
         return Some(r);
     }
+    if let Some(r) = dates::call(k, name, e) {
+        return Some(r);
+    }
+    if let Some(r) = sql::call(k, name, e) {
+        return Some(r);
+    }
     match name {
         "Fit" => return Some(fit::fit(k, e, false)),
         "LinearModelFit" => return Some(fit::fit(k, e, true)),
@@ -93,5 +102,5 @@ pub const NAMES: &[&str] = &[
     "MedianDeviation", "CentralMoment", "Skewness", "Kurtosis", "RootMeanSquare", "GeometricMean", "HarmonicMean",
     "Quantile", "Quartiles", "InterquartileRange", "Standardize", "MinMax", "Covariance", "Correlation", "BinCounts",
     "Histogram", "HistogramList", "BarChart", "BoxWhiskerChart", "ChartLabels", "ChartLegends", "Ticks", "Fit",
-    "LinearModelFit", "FittedModel", "Import", "Directory", "SetDirectory", "FileNames", "ReverseSort",
+    "LinearModelFit", "FittedModel", "Import", "Directory", "SetDirectory", "FileNames", "ReverseSort", "JoinAcross",
 ];

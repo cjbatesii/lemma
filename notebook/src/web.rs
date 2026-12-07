@@ -4,6 +4,7 @@
 /// Example notebooks built into the web version: (file name, title, contents).
 pub const EXAMPLES: &[(&str, &str, &str)] = &[
     ("data-analysis.lnb", "Data analysis: diabetes progression", include_str!("../../examples/data-analysis.lnb")),
+    ("co2-analysis.lnb", "Data analysis: Mauna Loa CO2", include_str!("../../examples/co2-analysis.lnb")),
     ("tour.lnb", "A short tour", include_str!("../../examples/tour.lnb")),
     ("programming.lnb", "Programming", include_str!("../../examples/programming.lnb")),
     ("algebra.lnb", "Algebra", include_str!("../../examples/algebra.lnb")),
@@ -17,6 +18,7 @@ pub const EXAMPLES: &[(&str, &str, &str)] = &[
 /// Data files the example notebooks read, in the kernel's in-memory files.
 #[cfg(target_arch = "wasm32")]
 pub fn install_files() {
+    lemma_kernel::vfs::put("data/co2.csv", include_bytes!("../../examples/data/co2.csv").to_vec());
     lemma_kernel::vfs::put("data/diabetes.csv", include_bytes!("../../examples/data/diabetes.csv").to_vec());
     lemma_kernel::vfs::put("scripts/Stats/Tools.wl", include_bytes!("../../examples/scripts/Stats/Tools.wl").to_vec());
     lemma_kernel::vfs::put("scripts/analyze.wl", include_bytes!("../../examples/scripts/analyze.wl").to_vec());

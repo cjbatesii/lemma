@@ -545,7 +545,7 @@ impl App {
             }
             Act::Upload => {
                 #[cfg(target_arch = "wasm32")]
-                web::pick_file(self.data_inbox.clone(), ctx.clone(), "Data or code file", &["csv", "tsv", "txt", "dat", "wl", "m"]);
+                web::pick_file(self.data_inbox.clone(), ctx.clone(), "Data or code file", &["csv", "tsv", "txt", "dat", "xlsx", "xls", "ods", "wl", "m"]);
             }
             Act::DownloadFile(_name) => {
                 #[cfg(target_arch = "wasm32")]

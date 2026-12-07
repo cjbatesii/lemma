@@ -560,6 +560,7 @@ fn conv(e: &Expr, cx: Cx) -> B {
                     Some(r) => row(vec![t("FittedModel"), B::Fence('[', Box::new(conv(&r.args()[1], cx)), ']')]),
                     None => t(&format::standard(e)),
                 },
+                ("DateObject", 1 | 2) if crate::stats::dates::date_of(e).is_some() => B::T(crate::stats::dates::show(&crate::stats::dates::date_of(e).unwrap()), St::Up),
                 ("Dataset", 1) => match format::dataset_rows(&a[0], 20) {
                     Some((header, body, n)) => {
                         let mut rows: Vec<Vec<B>> = vec![header.iter().map(|h| B::T(h.clone(), St::Up)).collect()];

@@ -127,16 +127,20 @@ pub fn export(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
         None => return Ok(None),
     };
     let ext = std::path::Path::new(&file).extension().and_then(|x| x.to_str()).unwrap_or("").to_ascii_lowercase();
-    let content = match ext.as_str() {
+    let content: Vec<u8> = match ext.as_str() {
+        "xlsx" => match crate::stats::excel::export(k, &a[1])? {
+            Some(b) => b,
+            None => return Ok(Some(Expr::sym("$Failed"))),
+        },
         "svg" => match super::scene_of(k, &a[1])? {
-            Some(s) => to_svg(&super::draw(&s, None)),
+            Some(s) => to_svg(&super::draw(&s, None)).into_bytes(),
             None => {
                 k.message("Export", "nogr", "Only graphics can be exported as SVG.");
                 return Ok(Some(Expr::sym("$Failed")));
             }
         },
         "csv" | "tsv" => match crate::stats::io::to_delimited(&a[1], if ext == "csv" { ',' } else { '\t' }) {
-            Some(t) => t,
+            Some(t) => t.into_bytes(),
             None => {
                 k.message("Export", "type", "Only a list of rows, a list of values or a Dataset can be exported as CSV.");
                 return Ok(Some(Expr::sym("$Failed")));
@@ -145,14 +149,15 @@ pub fn export(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
         "txt" | "m" | "wl" => match a[1].as_str() {
             Some(s) => s.to_string(),
             None => crate::format::input_form(&a[1]) + "\n",
-        },
+        }
+        .into_bytes(),
         _ => {
-            k.message("Export", "fmt", &format!("Cannot export to \"{}\"; the formats are SVG, CSV, TSV and plain text.", file));
+            k.message("Export", "fmt", &format!("Cannot export to \"{}\"; the formats are SVG, CSV, TSV, XLSX and plain text.", file));
             return Ok(Some(Expr::sym("$Failed")));
         }
     };
     if crate::vfs::memory_only() {
-        crate::vfs::put(&file, content.into_bytes());
+        crate::vfs::put(&file, content);
         return Ok(Some(Expr::string(&file)));
     }
     match std::fs::write(k.resolve_path(&file), content) {

@@ -300,6 +300,9 @@ fn fmt(e: &Expr, ctx: u16, st: Style) -> String {
         ("Increment", 1) => format!("{}++", fmt(&a[0], 661, st)),
         ("Decrement", 1) => format!("{}--", fmt(&a[0], 661, st)),
         ("Out", 0) => "%".into(),
+        ("DateObject", 1) | ("DateObject", 2) if !st.quotes && crate::stats::dates::date_of(e).is_some() => {
+            crate::stats::dates::show(&crate::stats::dates::date_of(e).unwrap())
+        }
         ("MessageName", 2) if matches!(a[0], Expr::Sym(_)) && matches!(a[1], Expr::Str(_)) => {
             format!("{}::{}", fmt(&a[0], 1000, st), a[1].as_str().unwrap_or(""))
         }

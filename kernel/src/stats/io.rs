@@ -74,6 +74,11 @@ fn value(s: &str, quoted: bool) -> Expr {
         }
         return crate::parse::parse_one(plain).unwrap_or_else(|_| Expr::string(t));
     }
+    if crate::stats::dates::looks_like_iso_date(t) {
+        if let Some(d) = crate::stats::dates::parse_date(t) {
+            return d.to_expr();
+        }
+    }
     let numeric_chars = plain.bytes().all(|b| b.is_ascii_digit() || matches!(b, b'.' | b'-' | b'+' | b'e' | b'E'));
     if numeric_chars && plain.bytes().any(|b| b.is_ascii_digit()) {
         if let Ok(f) = plain.parse::<f64>() {
@@ -81,6 +86,19 @@ fn value(s: &str, quoted: bool) -> Expr {
         }
     }
     Expr::string(t)
+}
+
+fn read_bytes(k: &mut Kernel, who: &str, name: &str) -> Option<Vec<u8>> {
+    if let Some(bytes) = crate::vfs::get(name) {
+        return Some(bytes);
+    }
+    match std::fs::read(k.resolve_path(name)) {
+        Ok(b) => Some(b),
+        Err(err) => {
+            k.message(who, "nffil", &format!("File {} not found or cannot be read: {}.", crate::format::standard(&Expr::string(name)), err));
+            None
+        }
+    }
 }
 
 fn read_file(k: &mut Kernel, who: &str, name: &str) -> Option<String> {
@@ -104,6 +122,13 @@ pub fn import(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
         None => return Ok(None),
     };
     let ext = std::path::Path::new(&name).extension().and_then(|x| x.to_str()).unwrap_or("").to_ascii_lowercase();
+    if matches!(ext.as_str(), "xlsx" | "xlsm" | "xls" | "xlsb" | "ods") {
+        let bytes = match read_bytes(k, "Import", &name) {
+            Some(b) => b,
+            None => return Ok(Some(Expr::sym("$Failed"))),
+        };
+        return crate::stats::excel::import(k, &name, bytes, a.get(1));
+    }
     let elem = a.get(1).and_then(|x| x.as_str()).unwrap_or("Data").to_string();
     let text = match read_file(k, "Import", &name) {
         Some(t) => t,
@@ -119,7 +144,7 @@ pub fn import(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
             }))
         }
         _ => {
-            k.message("Import", "fmt", &format!("Cannot import \"{}\"; the formats are CSV, TSV and plain text.", name));
+            k.message("Import", "fmt", &format!("Cannot import \"{}\"; the formats are CSV, TSV, Excel and plain text.", name));
             return Ok(Some(Expr::sym("$Failed")));
         }
     };
@@ -165,6 +190,10 @@ fn cell(e: &Expr, sep: char) -> String {
             }
         }
         _ if e.has_head("Missing") => String::new(),
+        _ if e.has_head("DateObject") => match crate::stats::dates::date_of(e) {
+            Some(d) => crate::stats::dates::iso(&d),
+            None => crate::format::input_form(e),
+        },
         _ => crate::format::input_form(e),
     };
     if s.contains(sep) || s.contains('"') || s.contains('\n') {

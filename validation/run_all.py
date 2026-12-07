@@ -13,6 +13,7 @@ CHECKS = [
     ("Differential equations (SymPy substitution)", "check_odes.py"),
     ("Antiderivatives (SymPy differentiation)", "check_integrals.py"),
     ("Scripts and packages from the command line (pandas)", "check_scripts.py"),
+    ("Dates, time series, Excel, SQL, joins and pivots (datetime, pandas, openpyxl, sqlite3)", "check_realdata.py"),
 ]
 
 failed = []

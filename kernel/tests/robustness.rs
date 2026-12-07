@@ -95,3 +95,16 @@ fn empty_iterator() {
     let mut s = Session::new();
     s.check(&[("Sum[1/i^2, {}, 1, Infiniti]", "Sum[1/i^2, {}, 1, Infiniti]"), ("Table[i, {}]", "Table[i, {}]")]);
 }
+
+#[test]
+fn dates_far_out_of_range() {
+    // found by the fuzzer: years this large overflowed the calendar arithmetic
+    let mut s = Session::new();
+    s.check(&[
+        ("DateObject[{10^20, 1, 1}]", "DateObject[{100000000000000000000, 1, 1}]"),
+        ("DatePlus[DateObject[{2024, 1, 31}], {10^18, \"Month\"}]", "DatePlus[Wed 31 Jan 2024, {1000000000000000000, Month}]"),
+        ("FromAbsoluteTime[1.*^308]", "FromAbsoluteTime[1.*10^308]"),
+        ("FromUnixTime[-10^30]", "FromUnixTime[-1000000000000000000000000000000]"),
+        ("DateString[DateObject[{99999999, 12, 31}], \"ISODate\"]", "99999999-12-31"),
+    ]);
+}

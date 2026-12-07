@@ -9,13 +9,13 @@ what it found.
 | When | Check | What it catches |
 |---|---|---|
 | Every push | `cargo test` on Linux and Windows | Regressions in anything a test covers |
-| Every push | Cross-checks against NumPy, SciPy, pandas and SymPy (`validation/run_all.py`) | Wrong answers |
+| Every push | Cross-checks against NumPy, SciPy, pandas, SymPy, Python's datetime, openpyxl and sqlite3 (`validation/run_all.py`) | Wrong answers |
 | Every push | Clippy, Rust's linter; correctness lints fail the build | Code that is very likely a bug |
 | Weekly, and when dependencies change | `cargo audit` against the RustSec advisory database | Dependencies with known vulnerabilities |
 | Weekly | Fuzzing (`validation/fuzz.py`), with a fresh random seed each week | Inputs that crash or hang the kernel |
 | Weekly | Dependabot | Outdated dependencies, proposed as pull requests |
 
-The fuzzer feeds Lemma about 3,250 inputs per run: hand-picked edge cases
+The fuzzer feeds Lemma about 3,350 inputs per run: hand-picked edge cases
 (division by zero, empty lists, huge numbers, broken syntax, missing files),
 every example notebook, and 3,000 mutations, each replaying a notebook up to
 one line and then garbling that line so the damage meets real data. A crash
@@ -32,6 +32,12 @@ notebook can abort it.
   Mathematica's. A notebook from someone else could therefore overwrite a
   file *if you evaluate it*. Opening a notebook never evaluates anything;
   read an untrusted notebook before running it.
+- **Databases.** `SQLExecute` runs the SQL it is given on the database it
+  opened, as any SQL client does, so a statement can change or drop tables
+  in that file. Values passed as parameters (`` `1` ``, `` `2` ``) are bound
+  by SQLite, never pasted into the query text, so data can't inject SQL.
+  SQLite itself is C code compiled into the desktop app (through `rusqlite`);
+  the weekly audit covers it with the Rust crates.
 - **Saving.** Notebooks are written to a temporary file and then renamed, so
   a crash mid-save can't leave a half-written notebook.
 - **Crashes.** The notebook catches an internal error in one evaluation and
@@ -85,3 +91,37 @@ The first scheduled fuzz run after the round, with a fresh seed
 also showed that the Windows test threads' 2 MB stack is too small for the
 recursion-limit test once the evaluator gained Trace support, so CI now gives
 test threads 64 MB (the apps run the kernel on 512 MB).
+
+### 6 December 2026, round eleven (real-world data)
+
+The round added three file-format libraries: `calamine` (reading Excel and
+OpenDocument), `rust_xlsxwriter` (writing Excel) and `rusqlite` (SQLite,
+including SQLite's own C code). Before anything was pushed, `cargo audit`
+found 19 advisories in the versions first chosen: crafted `.xls`, `.xlsb`
+and `.ods` files could make calamine panic or allocate without limit, the
+bundled SQLite had a CVE, and the zip and XML parsers underneath had
+path-traversal, symlink and memory issues. All three were moved to current
+releases (calamine 0.40, rust_xlsxwriter 0.105, rusqlite 0.43), which clears
+every one; the audit reports no vulnerabilities.
+
+The fuzzer gained 69 edge cases for dates, time series, Excel, SQL and joins,
+and both new notebooks joined its mutation pool. Its first run found five
+crashes, all fixed with regression tests:
+
+| Found | Cause | Fix |
+|---|---|---|
+| `DateObject[{10^20, 1, 1}]`, `DatePlus[d, {10^18, "Month"}]`, `FromAbsoluteTime[1.*^308]`, `FromUnixTime[-10^30]` | Calendar arithmetic overflowed 64-bit integers | Dates are limited to 100 million years either side of 1900; beyond that they stay unevaluated |
+| A garbled CO2 notebook line put the whole 2,284-row table into each of 2,225 rows | Every use of a value holding a table re-evaluated and copied the whole table: 200 rows took 4.4 s and 1.6 GB, and the full case ran out of memory | Data that can only evaluate to itself is now returned as it is: the same 200 rows take 0.18 s and 13 MB |
+
+The data shortcut is checked so it can never change an answer: a symbol
+inside the data that later gets a value, an association with a repeated key,
+a date out of range, and a redefined `List` all still take the ordinary route
+(tests in `kernel/tests/realdata.rs`). Its first version also made two old
+fuzz cases slow (`Nest[{#} &, 1, 100000]`), by rescanning deep nests at every
+level; deep nests now take the ordinary route, and those cases are fast again.
+
+After the fixes: 81 tests pass, the six cross-checks show 0 differences in
+8,355 comparisons (5,695 of them new: dates against Python's datetime and
+dateutil, time series, joins and pivots against pandas, Excel against
+openpyxl, SQL against sqlite3), and three fuzz runs with different seeds
+(8,589 cases) find no crashes.

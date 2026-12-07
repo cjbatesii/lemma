@@ -424,7 +424,7 @@ RandomVariate[NormalDistribution[5, 2], 1000]
 
 ## Not yet
 
-More distributions (gamma, beta, log-normal, multivariate), nonparametric tests (Mann–Whitney, Kruskal–Wallis), `NonlinearModelFit`, `PieChart`, Excel and JSON import, dates in data, `DSolve` for linear equations with variable coefficients other than
+More distributions (gamma, beta, log-normal, multivariate), nonparametric tests (Mann–Whitney, Kruskal–Wallis), `NonlinearModelFit`, `PieChart`, JSON import, `DSolve` for linear equations with variable coefficients other than
 the cases above (Airy, Bessel and Legendre equations, which need special
 functions), Riccati equations, higher-order systems, partial differential
 equations; `NDSolve` methods for stiff systems (they run slowly) and
@@ -434,8 +434,7 @@ that need a substitution the integrator does not try (`x Sqrt[x + 1]`,
 `x/(1 + x^4)`, `x^5 E^(x^2)`); `Solve` giving every branch of inverse
 functions (`ConditionalExpression` with `C[1]` in the integers); `Apart` with
 symbolic parameters; `Abs` and `Sign` in limits; arbitrary-precision `N`;
-typing 2D math in input cells; PNG export; animation (`Manipulate`,
-`Animate`); legends for contour and density plots; `LUDecomposition`,
+typing 2D math in input cells; PNG export; animation (`Animate`); legends for contour and density plots; `LUDecomposition`,
 `JordanDecomposition` and exact singular value decompositions.
 
 ## Round ten: programming
@@ -507,6 +506,89 @@ moving them re-evaluates `expr` and redraws it (in the browser version too).
 Also new: `Pick`, `Chop`, and arithmetic on associations with the same keys.
 
 Not yet: `Compile`, true package contexts, `Dynamic`, debugging breakpoints.
+
+## Round eleven: real-world data
+
+Real data has dates in it, lives in spreadsheets and databases, and comes in
+more than one table. [`examples/co2-analysis.lnb`](../examples/co2-analysis.lnb)
+works through 44 years of weekly CO2 readings from Mauna Loa with all of it,
+and [`examples/sql.lnb`](../examples/sql.lnb) shows the SQL functions.
+
+Dates. A CSV column of ISO dates (`2001-12-29`) comes in as dates, and dates
+sort, compare (`<`, `Max`), group and plot:
+
+```
+DateObject[{2024, 2, 29}]              (* Thu 29 Feb 2024 *)
+DateObject["March 5, 2024"]            (* also "2024-03-05", "3/5/2024" *)
+DatePlus[d, {1, "Month"}]              (* 31 Jan + 1 month = 29 Feb *)
+DateDifference[d1, d2, "Year"]         (* or {"Year", "Month", "Day"} *)
+DateRange[d1, d2, {1, "Week"}]
+DateValue[d, "Month"], DayName[d], DateString[d, "ISODate"], DateList[d]
+AbsoluteTime[d], UnixTime[d], FromAbsoluteTime[t], Now, Today, LeapYearQ
+DateListPlot[{{date, value}, ...}]     (* several series, Missing[] skipped *)
+```
+
+Dates run from 100 million years before 1900 to 100 million after.
+
+Time series: `MovingAverage[v, n]`, `MovingMedian[v, n]`,
+`ExponentialMovingAverage[v, a]`, `Ratios`, `Differences`.
+
+Excel files (`.xlsx`, and reading `.xls`, `.xlsb`, `.ods`):
+
+```
+Import["sales.xlsx"]                   (* every sheet's rows *)
+Import["sales.xlsx", "Sheets"]         (* the sheet names *)
+Import["sales.xlsx", {"Data", "2024"}] (* one sheet, by name or number *)
+Import["sales.xlsx", {"Dataset", 1}]   (* first row as column names *)
+Export["out.xlsx", ds]                 (* a Dataset: bold header row, frozen *)
+Export["out.xlsx", {"Summary" -> table, "Raw" -> ds}]   (* several sheets *)
+```
+
+Dates in cells come in as dates and go out as Excel dates; empty cells are
+`""` in rows and `Missing[]` in a Dataset. The browser version reads and
+writes Excel files too (upload one with File > Upload Data File).
+
+SQL databases (SQLite; desktop only), with Mathematica's DatabaseLink
+functions:
+
+```
+conn = OpenSQLConnection[JDBC["SQLite", "sales.db"]]    (* or JDBC["SQLite(Memory)"] *)
+SQLExecute[conn, "SELECT region, SUM(units) FROM sales GROUP BY region"]
+SQLExecute[conn, "SELECT * FROM sales WHERE units > `1`", {10}]   (* bound safely *)
+SQLExecute[conn, query, "ShowColumnHeadings" -> True]
+SQLExecute[conn, query, "Dataset"]      (* Lemma extra: a Dataset *)
+SQLInsert[conn, "sales", {"region", "units"}, {{"West", 12}, {"East", 7}}]
+SQLInsert[conn, "sales", ds]            (* Lemma extra: a whole Dataset *)
+SQLTableNames[conn], SQLColumnNames[conn, "sales"], CloseSQLConnection[conn]
+```
+
+`NULL` comes back as `Null` (`Missing[]` in a Dataset), ISO date text as
+dates. Parameters are passed to SQLite separately from the query, so a value
+can never change what the query does.
+
+Joins: `JoinAcross[a, b, "key"]` joins two tables (lists of associations or
+Datasets) on rows whose keys agree; the key may be `{"k1", "k2"}` or
+`"ka" -> "kb"`, and a fourth argument `"Left"`, `"Right"` or `"Outer"` keeps
+unmatched rows, with `Missing[]` in the other table's columns.
+
+Pivot tables are two `GroupBy`s: `ds[GroupBy["decade"], GroupBy["season"],
+Mean, "co2"]` shows decades down and seasons across.
+
+Also new: `list[[All, "col"]]` takes a column from a list of associations
+and `assoc[[2]]` is the second value, as in Mathematica; `Mod[m, n, d]`;
+dates in notebook output; and data is no longer rebuilt each time it is used,
+so a formula that refers to a big table row by row runs more than 20 times faster
+and in a fraction of the memory.
+
+Cross-checks: `validation/check_realdata.py` compares 5,695 answers with
+Python's datetime and dateutil (400 random dates moved, differenced and
+named), pandas (CO2 monthly and yearly means, rolling and exponential
+averages, all four joins, a pivot table), openpyxl (a random three-sheet
+workbook read and written back) and sqlite3 (the CO2 table written by Lemma,
+six queries with parameters and NULLs); none differ.
+
+Not yet: time zones, `TimeSeries` objects, other databases (MySQL,
+PostgreSQL), SQL in the browser version, `PivotTable`-style totals rows.
 
 ## Planned: documentation
 

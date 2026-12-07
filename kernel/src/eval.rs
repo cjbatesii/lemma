@@ -186,7 +186,7 @@ impl Kernel {
         for (name, a) in builtins::ATTRIBUTES {
             k.defs.entry(crate::expr::intern(name)).or_default().attrs = *a | attr::PROTECTED;
         }
-        for name in builtins::NAMES.iter().chain(builtins::program::NAMES).chain(crate::stats::NAMES).chain(crate::stats::dist::NAMES).chain(crate::stats::tests::NAMES) {
+        for name in builtins::NAMES.iter().chain(builtins::program::NAMES).chain(crate::stats::NAMES).chain(crate::stats::dates::NAMES).chain(crate::stats::sql::NAMES).chain(crate::stats::dist::NAMES).chain(crate::stats::tests::NAMES) {
             k.defs.entry(crate::expr::intern(name)).or_default().attrs |= attr::PROTECTED;
         }
         let i = crate::num::complex(Expr::int(0), Expr::int(1));
@@ -398,8 +398,16 @@ impl Kernel {
             let next = match &cur {
                 Expr::Sym(s) => match self.defs.get(s).and_then(|d| d.own.clone()) {
                     Some((v, _)) => v,
+                    // symbols whose value is the current time
+                    None if &**s == "Now" || &**s == "Today" => match crate::stats::dates::call(self, s, &cur) {
+                        Some(Ok(Some(v))) => return Ok(v),
+                        _ => return Ok(cur),
+                    },
                     None => return Ok(cur),
                 },
+                // data (a table, say) evaluates to itself: return it without
+                // rebuilding it, so a big Dataset used in a formula is not copied
+                Expr::Fn(_) if self.trace.is_none() && self.is_data(&cur) => return Ok(cur),
                 Expr::Fn(n) => {
                     let n = n.clone();
                     match self.eval_normal(&n)? {
@@ -427,6 +435,60 @@ impl Kernel {
             }
             self.check_abort()?;
         }
+    }
+
+    /// Is `e` plain data that evaluation would return unchanged: lists,
+    /// associations with distinct keys, rules, Missing, Dataset and normalized
+    /// dates, holding numbers, strings and symbols that have no value? The
+    /// scan allocates nothing and stops at the first thing that is not data.
+    fn is_data(&self, e: &Expr) -> bool {
+        const HEADS: [&str; 6] = ["List", "Association", "Rule", "Missing", "Dataset", "DateObject"];
+        // a definition for one of these heads could change what they do
+        if HEADS.iter().any(|h| self.defs.get(*h).is_some_and(|d| !d.down.is_empty() || !d.sub.is_empty())) {
+            return false;
+        }
+        // tables are shallow; deeply nested lists take the ordinary route, so
+        // the scan is never repeated level after level of a deep nest
+        const MAX_DEPTH: usize = 64;
+        let mut stack = vec![(e, 0usize)];
+        while let Some((x, depth)) = stack.pop() {
+            if depth > MAX_DEPTH {
+                return false;
+            }
+            match x {
+                Expr::Int(_) | Expr::Rat(_) | Expr::Real(_) | Expr::Complex(_) | Expr::Str(_) => {}
+                Expr::Sym(s) => {
+                    if self.defs.get(s).is_some_and(|d| d.own.is_some()) || &**s == "Now" || &**s == "Today" {
+                        return false;
+                    }
+                }
+                Expr::Fn(n) => {
+                    let h = match n.head.sym_name() {
+                        Some(h) => h,
+                        None => return false,
+                    };
+                    match h {
+                        "List" | "Missing" => {}
+                        "Rule" if n.args.len() == 2 => {}
+                        "Dataset" if n.args.len() == 1 => {}
+                        "DateObject" => {
+                            if !crate::stats::dates::is_normal(x) {
+                                return false;
+                            }
+                            continue;
+                        }
+                        "Association" => {
+                            if !n.args.iter().all(|r| r.has_head("Rule") && r.args().len() == 2) || !distinct_keys(&n.args) {
+                                return false;
+                            }
+                        }
+                        _ => return false,
+                    }
+                    stack.extend(n.args.iter().map(|a| (a, depth + 1)));
+                }
+            }
+        }
+        true
     }
 
     fn eval_normal(&mut self, n: &Normal) -> R<Step> {
@@ -1044,6 +1106,19 @@ fn fill_option_values(e: &Expr, f: &Rc<str>, opts: &Expr) -> Expr {
 
 /// head[<|k1 -> a1, ...|>, x, <|k1 -> b1, ...|>] -> <|k1 -> head[a1, x, b1], ...|>
 /// when every association has the same keys (in any order); None otherwise.
+/// Are the keys of these rules all different? (Strings by hashing; other keys
+/// pairwise, for small associations only.)
+fn distinct_keys(rules: &[Expr]) -> bool {
+    if rules.len() < 2 {
+        return true;
+    }
+    if rules.iter().all(|r| matches!(r.args()[0], Expr::Str(_))) {
+        let mut seen = std::collections::HashSet::with_capacity(rules.len());
+        return rules.iter().all(|r| seen.insert(r.args()[0].as_str().unwrap_or_default()));
+    }
+    rules.len() <= 32 && (0..rules.len()).all(|i| (i + 1..rules.len()).all(|j| rules[i].args()[0] != rules[j].args()[0]))
+}
+
 fn thread_assoc(head: &Expr, args: &[Expr]) -> Option<Expr> {
     let pairs = |e: &Expr| -> Option<Vec<(Expr, Expr)>> {
         e.args().iter().map(|r| if r.args().len() == 2 { Some((r.args()[0].clone(), r.args()[1].clone())) } else { None }).collect()
