@@ -9,13 +9,13 @@ what it found.
 | When | Check | What it catches |
 |---|---|---|
 | Every push | `cargo test` on Linux and Windows | Regressions in anything a test covers |
-| Every push | Cross-checks against NumPy, SciPy, pandas, SymPy, Python's datetime, openpyxl and sqlite3 (`validation/run_all.py`) | Wrong answers |
+| Every push | Cross-checks against NumPy, SciPy, pandas, SymPy, Python's datetime, openpyxl and sqlite3, including the million-row retail analysis (`validation/run_all.py`) | Wrong answers |
 | Every push | Clippy, Rust's linter; correctness lints fail the build | Code that is very likely a bug |
 | Weekly, and when dependencies change | `cargo audit` against the RustSec advisory database | Dependencies with known vulnerabilities |
 | Weekly | Fuzzing (`validation/fuzz.py`), with a fresh random seed each week | Inputs that crash or hang the kernel |
 | Weekly | Dependabot | Outdated dependencies, proposed as pull requests |
 
-The fuzzer feeds Lemma about 3,350 inputs per run: hand-picked edge cases
+The fuzzer feeds Lemma about 3,450 inputs per run: hand-picked edge cases
 (division by zero, empty lists, huge numbers, broken syntax, missing files),
 every example notebook, and 3,000 mutations, each replaying a notebook up to
 one line and then garbling that line so the damage meets real data. A crash
@@ -125,3 +125,36 @@ After the fixes: 81 tests pass, the six cross-checks show 0 differences in
 dateutil, time series, joins and pivots against pandas, Excel against
 openpyxl, SQL against sqlite3), and three fuzz runs with different seeds
 (8,589 cases) find no crashes.
+
+### 7 December 2026, round twelve (data at scale)
+
+This round's dependency changes are `regex` (new, for string patterns),
+eframe and egui 0.36 to 0.38, and rfd 0.17 to 0.18; the last two were the
+open Dependabot proposals, checked in the running notebook before being
+taken. The audit also caught two advisories published the day before in
+`serde_json`, which reads notebook files: a crafted `.lnb` could overflow the
+stack while being parsed. It moved to 1.0.157, and the audit again reports
+no vulnerabilities. The two GitHub Actions bumps Dependabot proposed
+(checkout and setup-python to v7) were applied too.
+
+The new code paths gained 79 fuzzer edge cases (ranking, string patterns,
+`MapThread` and friends, `MatrixPlot`). The retail notebook joined the
+mutation pool on a 1,000-row sample of each sheet, since replaying the full
+workbook thousands of times would take days. Three runs with different seeds
+(8,817 cases) found no crashes. One input was slow: a garbled line that left
+a variable undefined, so `Correlation` ran on 442 symbolic values. That is
+the known slow case from round eleven (symbolic correlation grows with the
+cube of its length), and the notebook can abort it.
+
+Measuring Lemma on a million rows turned up three faults beyond plain
+slowness, all fixed with tests:
+
+| Found | Cause | Fix |
+|---|---|---|
+| A new module answered for every function name, so `LinearModelFit` stopped working | Its dispatcher returned "handled" for names it did not know | It now answers only for its own names; the test suite caught this before it shipped |
+| `Lookup[assoc, Key[{a, b}]]` gave the default | `Key[...]` was not unwrapped for list keys | Unwrapped in the shared lookup |
+| Hashing told `0.` and `-0.` apart while equality did not | Raw bit patterns were hashed | Equal reals hash alike, so grouping can rely on hashing |
+
+After the fixes: 88 tests pass, and the seven cross-checks show 0
+differences in 14,903 comparisons, 6,548 of them new (the retail analysis
+redone in pandas from the same workbook).

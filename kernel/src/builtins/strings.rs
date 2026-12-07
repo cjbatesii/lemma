@@ -78,58 +78,6 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
             let out: String = if name == "StringTake" { s[f..t].iter().collect() } else { s[..f].iter().chain(s[t..].iter()).collect() };
             Ok(Some(Expr::string(&out)))
         }
-        "StringSplit" => {
-            if !argr(k, e, 1, 2) {
-                return Some(none());
-            }
-            let s = match s0(e) {
-                Some(s) => s,
-                None => return Some(none()),
-            };
-            let parts: Vec<Expr> = match a.get(1).and_then(|x| x.as_str()) {
-                Some(sep) if !sep.is_empty() => s.split(sep).filter(|p| !p.is_empty()).map(Expr::string).collect(),
-                _ => s.split_whitespace().map(Expr::string).collect(),
-            };
-            Ok(Some(Expr::list(parts)))
-        }
-        "StringReplace" => {
-            if !argc(k, e, 2) {
-                return Some(none());
-            }
-            let s = match s0(e) {
-                Some(s) => s.to_string(),
-                None => return Some(none()),
-            };
-            let rules: Vec<Expr> = if a[1].is_list() { a[1].args().to_vec() } else { vec![a[1].clone()] };
-            let mut pairs = Vec::new();
-            for r in &rules {
-                match (r.args().first().and_then(|x| x.as_str()), r.args().get(1).and_then(|x| x.as_str())) {
-                    (Some(f), Some(t)) if (r.has_head("Rule") || r.has_head("RuleDelayed")) && !f.is_empty() => {
-                        pairs.push((f.to_string(), t.to_string()))
-                    }
-                    _ => {
-                        k.message("StringReplace", "srep", "Only string rules of the form \"a\" -> \"b\" are supported so far.");
-                        return Some(none());
-                    }
-                }
-            }
-            // scan left to right; the first rule that matches at a position wins
-            let mut out = String::new();
-            let mut i = 0;
-            'outer: while i < s.len() {
-                for (f, t) in &pairs {
-                    if s[i..].starts_with(f.as_str()) {
-                        out.push_str(t);
-                        i += f.len();
-                        continue 'outer;
-                    }
-                }
-                let ch = s[i..].chars().next().unwrap();
-                out.push(ch);
-                i += ch.len_utf8();
-            }
-            Ok(Some(Expr::string(&out)))
-        }
         "ToString" => {
             if !argr(k, e, 1, 2) {
                 return Some(none());

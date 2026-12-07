@@ -256,6 +256,7 @@ fn fmt(e: &Expr, ctx: u16, st: Style) -> String {
         ("ReplaceAll", 2) => paren(format!("{} /. {}", fmt(&a[0], 111, st), fmt(&a[1], 111, st)), 110, ctx),
         ("ReplaceRepeated", 2) => paren(format!("{} //. {}", fmt(&a[0], 111, st), fmt(&a[1], 111, st)), 110, ctx),
         ("Alternatives", l) if l >= 2 => binop(a, " | ", 160, ctx, st),
+        ("StringExpression", l) if l >= 2 => binop(a, " ~~ ", 135, ctx, st),
         ("Or", l) if l >= 2 => binop(a, " || ", 214, ctx, st),
         ("And", l) if l >= 2 => binop(a, " && ", 215, ctx, st),
         ("Not", 1) => paren(format!("!{}", fmt(&a[0], 231, st)), 230, ctx),

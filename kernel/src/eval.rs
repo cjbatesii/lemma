@@ -98,7 +98,7 @@ enum Step {
 }
 
 pub struct Kernel {
-    pub defs: HashMap<Rc<str>, Defs>,
+    pub defs: crate::expr::FxHashMap<Rc<str>, Defs>,
     pub line: usize,
     pub outs: HashMap<usize, Expr>,
     pub abort: Arc<AtomicBool>,
@@ -120,6 +120,10 @@ pub struct Kernel {
     pub trace_steps: usize,
     /// the next evaluation continues the current Trace frame (a rule's body)
     trace_continue: bool,
+    /// Big expressions already found to be plain data (see is_data), so a
+    /// million-row table is scanned once, not every time it is used. Weak, so
+    /// remembering a table never keeps it alive.
+    known_data: std::cell::RefCell<Vec<std::rc::Weak<Normal>>>,
     /// Options[f] defaults, and messages such as f::usage
     pub opts: HashMap<Rc<str>, Vec<Expr>>,
     pub msgs: HashMap<(Rc<str>, Rc<str>), Expr>,
@@ -158,7 +162,7 @@ fn rule_score(lhs: &Expr) -> u32 {
 impl Kernel {
     pub fn new(sink: Box<dyn FnMut(Output)>) -> Kernel {
         let mut k = Kernel {
-            defs: HashMap::new(),
+            defs: Default::default(),
             line: 0,
             outs: HashMap::new(),
             abort: Arc::new(AtomicBool::new(false)),
@@ -174,6 +178,7 @@ impl Kernel {
             trace: None,
             trace_steps: 0,
             trace_continue: false,
+            known_data: Default::default(),
             opts: HashMap::new(),
             msgs: HashMap::new(),
             packages: Vec::new(),
@@ -186,7 +191,7 @@ impl Kernel {
         for (name, a) in builtins::ATTRIBUTES {
             k.defs.entry(crate::expr::intern(name)).or_default().attrs = *a | attr::PROTECTED;
         }
-        for name in builtins::NAMES.iter().chain(builtins::program::NAMES).chain(crate::stats::NAMES).chain(crate::stats::dates::NAMES).chain(crate::stats::sql::NAMES).chain(crate::stats::dist::NAMES).chain(crate::stats::tests::NAMES) {
+        for name in builtins::NAMES.iter().chain(builtins::program::NAMES).chain(crate::stats::NAMES).chain(crate::stats::dates::NAMES).chain(crate::stats::sql::NAMES).chain(crate::stats::rank::NAMES).chain(crate::builtins::strpat::NAMES).chain(crate::stats::dist::NAMES).chain(crate::stats::tests::NAMES) {
             k.defs.entry(crate::expr::intern(name)).or_default().attrs |= attr::PROTECTED;
         }
         let i = crate::num::complex(Expr::int(0), Expr::int(1));
@@ -450,8 +455,21 @@ impl Kernel {
         // tables are shallow; deeply nested lists take the ordinary route, so
         // the scan is never repeated level after level of a deep nest
         const MAX_DEPTH: usize = 64;
+        // symbols in the data could be given values later; the only ones a
+        // remembered table may hold are True and False, checked here
+        let constants_plain = ["True", "False"].iter().all(|s| self.defs.get(*s).is_none_or(|d| d.own.is_none()));
+        if let Expr::Fn(top) = e {
+            if constants_plain && self.known_data.borrow().iter().any(|w| std::ptr::eq(w.as_ptr(), Rc::as_ptr(top))) {
+                return true;
+            }
+        }
+        // the scan below, counting what it visits
+        const REMEMBER: usize = 20_000;
+        let mut visited = 0usize;
+        let mut only_constants = true;
         let mut stack = vec![(e, 0usize)];
         while let Some((x, depth)) = stack.pop() {
+            visited += 1;
             if depth > MAX_DEPTH {
                 return false;
             }
@@ -461,6 +479,7 @@ impl Kernel {
                     if self.defs.get(s).is_some_and(|d| d.own.is_some()) || &**s == "Now" || &**s == "Today" {
                         return false;
                     }
+                    only_constants &= &**s == "True" || &**s == "False";
                 }
                 Expr::Fn(n) => {
                     let h = match n.head.sym_name() {
@@ -486,6 +505,16 @@ impl Kernel {
                     }
                     stack.extend(n.args.iter().map(|a| (a, depth + 1)));
                 }
+            }
+        }
+        if let Expr::Fn(top) = e {
+            if visited >= REMEMBER && only_constants && constants_plain {
+                let mut known = self.known_data.borrow_mut();
+                known.retain(|w| w.strong_count() > 0);
+                if known.len() >= 16 {
+                    known.remove(0);
+                }
+                known.push(Rc::downgrade(top));
             }
         }
         true
@@ -1106,17 +1135,13 @@ fn fill_option_values(e: &Expr, f: &Rc<str>, opts: &Expr) -> Expr {
 
 /// head[<|k1 -> a1, ...|>, x, <|k1 -> b1, ...|>] -> <|k1 -> head[a1, x, b1], ...|>
 /// when every association has the same keys (in any order); None otherwise.
-/// Are the keys of these rules all different? (Strings by hashing; other keys
-/// pairwise, for small associations only.)
+/// Are the keys of these rules all different?
 fn distinct_keys(rules: &[Expr]) -> bool {
     if rules.len() < 2 {
         return true;
     }
-    if rules.iter().all(|r| matches!(r.args()[0], Expr::Str(_))) {
-        let mut seen = std::collections::HashSet::with_capacity(rules.len());
-        return rules.iter().all(|r| seen.insert(r.args()[0].as_str().unwrap_or_default()));
-    }
-    rules.len() <= 32 && (0..rules.len()).all(|i| (i + 1..rules.len()).all(|j| rules[i].args()[0] != rules[j].args()[0]))
+    let mut seen: std::collections::HashSet<&Expr, crate::expr::FxBuild> = Default::default();
+    rules.iter().all(|r| seen.insert(&r.args()[0]))
 }
 
 fn thread_assoc(head: &Expr, args: &[Expr]) -> Option<Expr> {

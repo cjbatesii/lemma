@@ -49,7 +49,7 @@ pub fn mk_rat(r: RBig) -> Expr {
     if r.is_int() {
         Expr::Int(r.numerator().clone())
     } else {
-        Expr::Rat(r)
+        Expr::Rat(std::rc::Rc::new(r))
     }
 }
 
@@ -60,7 +60,7 @@ pub fn rat(n: IBig, d: IBig) -> Expr {
 pub fn to_rat(e: &Expr) -> Option<RBig> {
     match e {
         Expr::Int(i) => Some(RBig::from(i.clone())),
-        Expr::Rat(r) => Some(r.clone()),
+        Expr::Rat(r) => Some(RBig::clone(r)),
         _ => None,
     }
 }
@@ -172,7 +172,7 @@ pub fn mul(a: &Expr, b: &Expr) -> Expr {
 pub fn neg(a: &Expr) -> Expr {
     match a {
         Expr::Int(x) => Expr::Int(-x),
-        Expr::Rat(r) => Expr::Rat(-r),
+        Expr::Rat(r) => Expr::Rat(std::rc::Rc::new(-RBig::clone(r))),
         Expr::Real(f) => Expr::Real(-f),
         Expr::Complex(c) => complex(neg(&c.0), neg(&c.1)),
         _ => a.clone(),

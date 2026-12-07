@@ -354,7 +354,16 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
             if !(2..=36).contains(&base) {
                 return Some(none());
             }
-            Ok(Some(Expr::string(&num::ib_abs(&n).in_radix(base as u8).to_string())))
+            let digits = num::ib_abs(&n).in_radix(base as u8).to_string();
+            // IntegerString[n, b, len]: padded with zeros, or cut to its last len digits
+            Ok(Some(Expr::string(&match a.get(2).map(|l| l.as_i64()) {
+                None => digits,
+                Some(Some(len)) if len >= 0 => {
+                    let len = len as usize;
+                    if digits.len() >= len { digits[digits.len() - len..].to_string() } else { "0".repeat(len - digits.len()) + &digits }
+                }
+                _ => return Some(none()),
+            })))
         }
         _ => return None,
     })

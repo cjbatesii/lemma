@@ -1,0 +1,76 @@
+{
+ "format": "lemma-notebook",
+ "version": 1,
+ "cells": [
+  {
+   "input": "(* Round twelve: a retail business, at scale.\n   Every sale of a UK online gift shop from 1 Dec 2009 to 9 Dec 2011:\n   1,067,371 invoice lines, many of them to wholesalers.\n   (Online Retail II, D. Chen, UCI Machine Learning Repository, CC BY 4.0.)\n   Questions: how is the business doing, who are its customers, which of\n   them are slipping away, and what gets sent back?\n   Loading the two yearly sheets takes about 10 seconds. *)\nfile = \"data/online_retail_II.xlsx\";\nImport[file, \"Sheets\"]\nraw = Dataset[Join @@ Table[Normal[Import[file, {\"Dataset\", s}]], {s, 2}]];\nLength[raw]\nraw[1 ;; 3]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* What needs cleaning before anything is counted *)\ncancelled = raw[Select[StringQ[#Invoice] && StringStartsQ[#Invoice, \"C\"] &]];\nunique = DeleteDuplicates[Normal[raw]];\n<|\"lines\" -> Length[raw],\n  \"no customer ID\" -> raw[Count[_Missing], \"Customer ID\"],\n  \"exact duplicates\" -> Length[raw] - Length[unique],\n  \"cancellation lines\" -> Length[cancelled],\n  \"price zero or less\" -> Length[raw[Select[#Price <= 0 &]]]|>\n(* stock codes that are not products: postage, fees, manual adjustments *)\nisProduct[code_] := IntegerQ[code] || StringMatchQ[code, DigitCharacter.. ~~ ___]\nTake[ReverseSort[Counts[Select[Normal[raw[All, \"StockCode\"]], !isProduct[#] &]]], 8]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Clean sales: one copy of each line, a known customer, a real product, a\n   positive quantity and price, and no cancellations (invoices starting C).\n   Then add each line's revenue and month. *)\nsales = Dataset[unique][Select[\n    !MissingQ[#[\"Customer ID\"]] && IntegerQ[#Invoice] && #Quantity > 0 && #Price > 0 && isProduct[#StockCode] &]];\nsales = sales[All, Join[#, <|\"Revenue\" -> #Quantity #Price,\n    \"Month\" -> DateObject[DateValue[#InvoiceDate, {\"Year\", \"Month\"}], \"Month\"]|>] &];\n{Length[sales], CountDistinct[Normal[sales[All, \"Invoice\"]]], CountDistinct[Normal[sales[All, \"Customer ID\"]]]}\nTotal[sales[All, \"Revenue\"]]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Revenue by month. The data stop on 9 December 2011, so that month is\n   left out *)\nmonthly = KeySort[sales[GroupBy[\"Month\"], Total, \"Revenue\"]];\nmonthly = KeyDrop[monthly, DateObject[{2011, 12}, \"Month\"]];\nDateListPlot[Normal[monthly] /. Rule -> List, PlotLabel -> \"Revenue by month (\u00a3)\", Mesh -> All]\n(* the same months a year apart *)\ngrowth = Table[monthly[DateObject[{2011, m}, \"Month\"]]/monthly[DateObject[{2010, m}, \"Month\"]] - 1, {m, 11}];\nRound[100 growth]\n(* January to November, 2011 against 2010, in % *)\nRound[100 (Total[Table[monthly[DateObject[{2011, m}, \"Month\"]], {m, 11}]]/Total[Table[monthly[DateObject[{2010, m}, \"Month\"]], {m, 11}]] - 1), 0.1]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Where the money comes from: countries and products *)\nbyCountry = ReverseSort[sales[GroupBy[\"Country\"], Total, \"Revenue\"]];\nRound[100 Take[byCountry, 6]/Total[byCountry], 0.1]\nbyProduct = TakeLargest[sales[GroupBy[\"Description\"], Total, \"Revenue\"], 8]\nBarChart[Values[byProduct], ChartLabels -> Range[8], PlotLabel -> \"Top 8 products by revenue (\u00a3)\"]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Orders: value and size of each invoice *)\norders = sales[GroupBy[\"Invoice\"], <|\"value\" -> Total[#[[All, \"Revenue\"]]], \"lines\" -> Length[#]|> &];\nvalues = Values[orders[[All, \"value\"]]];\n<|\"orders\" -> Length[orders], \"mean\" -> Mean[values], \"median\" -> Median[values],\n  \"lines per order\" -> N[Median[Values[orders[[All, \"lines\"]]]]]|>\nHistogram[Select[values, # < 2000 &], {0, 2000, 50}, PlotLabel -> \"Order value (\u00a3), orders under \u00a32,000\"]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* How concentrated are sales? Customers ranked by spend *)\nspend = ReverseSort[Values[sales[GroupBy[\"Customer ID\"], Total, \"Revenue\"]]];\nshare = Accumulate[spend]/Total[spend];\nn = Length[spend];\n{n, share[[Ceiling[0.2 n]]], share[[Ceiling[0.01 n]]]}\nListLinePlot[Transpose[{Range[n]/n 100., 100 share}], PlotLabel -> \"Share of revenue from the top x% of customers\", AxesLabel -> {\"% of customers\", \"% of revenue\"}]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Cohorts: customers grouped by the month of their first purchase, and the\n   share of each group buying again 1, 2, 3... months later (month 0 is\n   100% by definition, so it is left out) *)\nmonths = sales[GroupBy[\"Customer ID\"], DeleteDuplicates[#[[All, \"Month\"]]] &];\nactive = Flatten[Values[Map[With[{f = Min[#]}, {f, Round[DateDifference[f, #, \"Month\"]]} & /@ #] &, months]], 1];\ncounts = Counts[active];\ncohorts = Union[active[[All, 1]]];\nsize = AssociationMap[counts[{#, 0}] &, cohorts];\nlast = DateObject[{2011, 12}, \"Month\"];\nretention = Table[If[DateDifference[c, last, \"Month\"] < o, Missing[], 100. Lookup[counts, Key[{c, o}], 0]/size[c]], {c, cohorts}, {o, 1, 24}];\nMatrixPlot[retention,\n  FrameTicks -> {{Table[{i, DateString[cohorts[[i]], {\"Year\", \"-\", \"Month\"}]}, {i, 1, Length[cohorts], 3}], None}, {Table[{o, ToString[o]}, {o, 1, 24, 3}], None}},\n  FrameLabel -> {\"months after first purchase\", \"first purchase\"}, PlotLabel -> \"Customers buying again (%)\", PlotLegends -> Automatic, ImageSize -> 560]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* New customers: the share still buying 1 to 12 months after their first\n   order, averaged over every cohort from January 2010 on that has reached\n   that month. (December 2009's \"cohort\" is everyone already buying when the\n   data begin, not new customers.) *)\navg = Table[Mean[DeleteMissing[retention[[2 ;;, o]]]], {o, 1, 12}];\nRound[avg, 0.1]\n(* the December 2009 cohort: the shop's existing customers when the data begin *)\nRound[retention[[1, ;; 12]], 0.1]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* RFM: for each customer, Recency (days since the last order), Frequency\n   (orders) and Monetary value (total spend), each scored 1-5 by quintile\n   (5 = most recent, most frequent, highest spend; ties broken by order) *)\nref = DatePlus[Max[sales[All, \"InvoiceDate\"]], 1];\nrfm = sales[GroupBy[\"Customer ID\"], <|\n    \"Recency\" -> Floor[DateDifference[Max[#[[All, \"InvoiceDate\"]]], ref]],\n    \"Frequency\" -> CountDistinct[#[[All, \"Invoice\"]]],\n    \"Monetary\" -> Total[#[[All, \"Revenue\"]]]|> &];\nquintile[v_] := Ceiling[5 Ordering[Ordering[v]]/Length[v]]\nids = Keys[rfm];\nscores = Transpose[{6 - quintile[Values[rfm[[All, \"Recency\"]]]], quintile[Values[rfm[[All, \"Frequency\"]]]], quintile[Values[rfm[[All, \"Monetary\"]]]]}];\nsegment[{r_, f_, _}] := Which[r >= 4 && f >= 4, \"Champions\", r >= 3 && f >= 3, \"Loyal\", r >= 4, \"New or promising\", f >= 3, \"At risk\", r == 3, \"Needs attention\", True, \"Lost\"]\ncustomers = Dataset[MapThread[Join[<|\"Customer ID\" -> #1|>, #2, <|\"R\" -> #3[[1]], \"F\" -> #3[[2]], \"M\" -> #3[[3]], \"Segment\" -> segment[#3]|>] &, {ids, Values[Normal[rfm]], scores}]];\ncustomers[1 ;; 4]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* The segments: how many customers, what share of revenue, how long since\n   they last ordered *)\ntotal = Total[customers[All, \"Monetary\"]];\nsegments = customers[GroupBy[\"Segment\"], <|\"customers\" -> Length[#], \"revenue %\" -> Round[100 Total[#[[All, \"Monetary\"]]]/total, 0.1],\n    \"median days since order\" -> Median[#[[All, \"Recency\"]]], \"median orders\" -> Median[#[[All, \"Frequency\"]]]|> &];\nsegments = segments[SortBy[-#[\"revenue %\"] &]]\nBarChart[segments[All, \"revenue %\"], PlotLabel -> \"Share of revenue by segment (%)\", ImageSize -> 620]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* What gets sent back: cancelled lines, against the sales they undo *)\nreturns = cancelled[Select[!MissingQ[#[\"Customer ID\"]] && isProduct[#StockCode] &]][All, <|\"Description\" -> #Description, \"Value\" -> -#Quantity #Price|> &];\n{Total[returns[All, \"Value\"]], Round[100 Total[returns[All, \"Value\"]]/Total[sales[All, \"Revenue\"]], 0.1]}\nTakeLargest[returns[GroupBy[\"Description\"], Total, \"Value\"], 5]\n(* Two of the \"best sellers\" above were single huge orders cancelled the\n   same day. Revenue net of returns tells the real story *)\nnet = Merge[{sales[GroupBy[\"Description\"], Total, \"Revenue\"], -returns[GroupBy[\"Description\"], Total, \"Value\"]}, Total];\nLookup[net, {\"PAPER CRAFT , LITTLE BIRDIE\", \"MEDIUM CERAMIC TOP STORAGE JAR\"}]\nTakeLargest[net, 8]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Save the results as an Excel workbook, one sheet per table, to share *)\nExport[\"retail-summary.xlsx\", {\n  \"Monthly revenue\" -> Dataset[KeyValueMap[<|\"month\" -> #1, \"revenue\" -> #2|> &, monthly]],\n  \"Segments\" -> Dataset[KeyValueMap[Join[<|\"segment\" -> #1|>, #2] &, Normal[segments]]],\n  \"Customers\" -> customers}]\nImport[\"retail-summary.xlsx\", \"Sheets\"]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* What we found:\n   - After cleaning (776,577 lines, 36,594 orders, 5,852 customers), the shop\n     took \u00a317.1 million in two years. January to November 2011 was flat\n     against 2010 (+0.1%), and each autumn sales roughly double, peaking in\n     November as customers stock up for Christmas.\n   - 84% of revenue is from the UK. Sales are concentrated: the top 20% of\n     customers bring 77% of revenue, and the top 1% bring 32%.\n   - About one new customer in five buys again in each of the next three\n     months, falling to about one in seven by months 9 to 11. Customers who\n     were already buying when the data begin return far more: 33-50% a month.\n   - RFM: 1,517 \"Champions\" (26% of customers) bring 70% of revenue. 713\n     \"At risk\" customers ordered a median of 4 times but not for a year;\n     they brought 9% of revenue and are the win-back list (in the workbook).\n   - Cancellations undo \u00a3720,000, 4.2% of sales. Two of the apparent best\n     sellers were single bulk orders cancelled the same day: net of returns,\n     the paper birdies sold nothing at all. *)\n",
+   "label": "",
+   "outputs": []
+  }
+ ]
+}

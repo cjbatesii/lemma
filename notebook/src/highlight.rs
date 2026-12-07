@@ -38,7 +38,7 @@ pub fn palette(dark: bool) -> Palette {
 fn builtins() -> &'static HashSet<&'static str> {
     static S: OnceLock<HashSet<&'static str>> = OnceLock::new();
     S.get_or_init(|| {
-        let mut s: HashSet<&'static str> = lemma_kernel::builtins::NAMES.iter().chain(lemma_kernel::builtins::program::NAMES).chain(lemma_kernel::stats::dates::NAMES).chain(lemma_kernel::stats::sql::NAMES).chain(lemma_kernel::stats::NAMES).chain(lemma_kernel::stats::dist::NAMES).chain(lemma_kernel::stats::tests::NAMES).copied().collect();
+        let mut s: HashSet<&'static str> = lemma_kernel::builtins::NAMES.iter().chain(lemma_kernel::builtins::program::NAMES).chain(lemma_kernel::stats::dates::NAMES).chain(lemma_kernel::stats::sql::NAMES).chain(lemma_kernel::stats::rank::NAMES).chain(lemma_kernel::builtins::strpat::NAMES).chain(lemma_kernel::stats::NAMES).chain(lemma_kernel::stats::dist::NAMES).chain(lemma_kernel::stats::tests::NAMES).copied().collect();
         for (n, _) in lemma_kernel::builtins::ATTRIBUTES {
             s.insert(n);
         }

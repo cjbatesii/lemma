@@ -8,8 +8,61 @@ use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
+/// A fast hash for the kernel's own tables (FxHash, as in rustc). The
+/// standard SipHash guards against crafted keys from an attacker, which a
+/// local kernel's symbol tables don't face, and costs a third of the time of
+/// a per-row formula.
+#[derive(Default, Clone, Copy)]
+pub struct FxHasher {
+    hash: u64,
+}
+
+const FX_SEED: u64 = 0x51_7c_c1_b7_27_22_0a_95;
+
+impl FxHasher {
+    #[inline]
+    fn add(&mut self, word: u64) {
+        self.hash = (self.hash.rotate_left(5) ^ word).wrapping_mul(FX_SEED);
+    }
+}
+
+impl Hasher for FxHasher {
+    #[inline]
+    fn write(&mut self, bytes: &[u8]) {
+        let mut chunks = bytes.chunks_exact(8);
+        for c in &mut chunks {
+            self.add(u64::from_le_bytes(c.try_into().unwrap()));
+        }
+        let rest = chunks.remainder();
+        if !rest.is_empty() {
+            let mut buf = [0u8; 8];
+            buf[..rest.len()].copy_from_slice(rest);
+            self.add(u64::from_le_bytes(buf));
+        }
+    }
+    #[inline]
+    fn write_u8(&mut self, i: u8) {
+        self.add(i as u64);
+    }
+    #[inline]
+    fn write_u64(&mut self, i: u64) {
+        self.add(i);
+    }
+    #[inline]
+    fn write_usize(&mut self, i: usize) {
+        self.add(i as u64);
+    }
+    #[inline]
+    fn finish(&self) -> u64 {
+        self.hash
+    }
+}
+
+pub type FxBuild = std::hash::BuildHasherDefault<FxHasher>;
+pub type FxHashMap<K, V> = HashMap<K, V, FxBuild>;
+
 thread_local! {
-    static INTERN: RefCell<HashMap<String, Rc<str>>> = RefCell::new(HashMap::new());
+    static INTERN: RefCell<FxHashMap<String, Rc<str>>> = RefCell::new(FxHashMap::default());
 }
 
 /// Interned symbol names, so equal symbols usually share one allocation.
@@ -28,7 +81,7 @@ pub fn intern(s: &str) -> Rc<str> {
 #[derive(Clone, Debug)]
 pub enum Expr {
     Int(IBig),
-    Rat(RBig),
+    Rat(Rc<RBig>),
     Real(f64),
     /// a + b I with real number parts (both exact, or both machine), b nonzero
     Complex(Rc<(Expr, Expr)>),
@@ -205,7 +258,9 @@ impl Hash for Expr {
             }
             Expr::Real(f) => {
                 2u8.hash(h);
-                f.to_bits().hash(h)
+                // equal reals hash alike: 0.0 and -0.0 are equal, and so are NaNs
+                let canonical = if *f == 0.0 { 0.0f64 } else if f.is_nan() { f64::NAN } else { *f };
+                canonical.to_bits().hash(h)
             }
             Expr::Str(s) => {
                 3u8.hash(h);

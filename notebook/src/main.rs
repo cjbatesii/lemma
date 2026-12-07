@@ -727,7 +727,7 @@ impl App {
                 ui.fonts_mut(|f| f.layout_job(job))
             };
             let te = egui::TextEdit::multiline(&mut cell.input)
-                .id(Id::new(("cell", id)))
+                .id(Id::unique(("cell", id)))
                 .font(font.clone())
                 .desired_width(width - LABEL_W - 16.0)
                 .desired_rows(1)
@@ -775,14 +775,24 @@ impl App {
             }
             if let (Some(b), true) = (&o.boxes, typeset_on) {
                 let avail = ui.available_width() - LABEL_W - 2.0 * ui.spacing().item_spacing.x - 12.0;
-                if let Some(block) = tset.prepare(ui.ctx(), o.gid, b, avail) {
+                // a table wider than the window keeps its rows whole and
+                // scrolls sideways, rather than wrapping into a jumble
+                let fitted = tset.prepare(ui.ctx(), o.gid, b, avail).map(|bl| (bl, false));
+                let fitted = fitted.or_else(|| if matches!(**b, lemma_kernel::typeset::B::Grid(_)) { tset.prepare(ui.ctx(), o.gid, b, 100_000.0).map(|bl| (bl, true)) } else { None });
+                if let Some((block, wide)) = fitted {
                     ui.horizontal_top(|ui| {
                         ui.allocate_ui_with_layout(egui::vec2(LABEL_W, CODE_SIZE + 6.0), Layout::right_to_left(Align::Min), |ui| {
                             ui.add_space(4.0);
                             ui.add(egui::Label::new(RichText::new(&o.label).size(12.5).color(label_col).monospace()).selectable(false));
                         });
                         ui.add_space(4.0);
-                        typeset::Typeset::paint(ui, &block, b, &o.text, pal.text);
+                        if wide {
+                            egui::ScrollArea::horizontal().id_salt(("wide", cell_id, k)).max_width(avail).show(ui, |ui| {
+                                typeset::Typeset::paint(ui, &block, b, &o.text, pal.text);
+                            });
+                        } else {
+                            typeset::Typeset::paint(ui, &block, b, &o.text, pal.text);
+                        }
                     });
                     continue;
                 }
@@ -838,7 +848,7 @@ impl App {
     /// A small modal with a heading, a message and buttons; returns the clicked index.
     fn dialog(ctx: &egui::Context, id: &str, heading: &str, body: &str, buttons: &[&str]) -> Option<usize> {
         let mut choice = None;
-        egui::Modal::new(Id::new(id)).show(ctx, |ui| {
+        egui::Modal::new(Id::unique(id)).show(ctx, |ui| {
             ui.set_width(360.0);
             ui.heading(heading);
             ui.add_space(6.0);

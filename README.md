@@ -7,9 +7,10 @@
 
 Lemma reads the Wolfram Language and runs it in a notebook, as a Windows
 app or [in the browser](https://cjbatesii.github.io/lemma/). It reads CSV and
-Excel files and queries SQLite databases, handles dates and time series,
-joins and pivots tables, summarizes and groups them, fits regression models,
-runs hypothesis tests and draws the charts. It also does the symbolic
+Excel files and queries SQLite databases, handles dates, time series and
+messy text, joins and pivots tables, summarizes and groups them, fits
+regression models, runs hypothesis tests and draws the charts, at the scale
+of a million rows. It also does the symbolic
 math underneath: exact arithmetic, algebra, calculus, differential equations
 and linear algebra. Results are cross-checked against NumPy, SciPy, pandas and
 SymPy on every commit.
@@ -63,6 +64,37 @@ Excel workbook.
 database and answers the questions in SQL; its yearly means match Lemma's to
 within 2 × 10⁻¹³.
 
+## A third analysis: a million sales at an online retailer
+
+[`examples/retail-analysis.lnb`](examples/retail-analysis.lnb) works through
+every sale of a UK online gift shop from December 2009 to December 2011:
+1,067,371 invoice lines from a 43 MB Excel workbook (Online Retail II, UCI).
+It cleans the data (243,007 lines with no customer, 34,335 exact duplicates,
+19,494 cancellation lines, postage and fee codes), then looks at revenue,
+customers and returns. The notebook runs in about 75 seconds.
+
+![Cohort retention as a heat map, and customer segments from an RFM analysis](docs/images/retail.png)
+
+- £17.1 million from 5,852 customers in two years. January to November 2011
+  was flat against 2010 (+0.1%); each autumn sales roughly double, peaking in
+  November.
+- Sales are concentrated: the top 20% of customers bring 77% of revenue, the
+  top 1% bring 32%.
+- About one new customer in five buys again in each of the next three
+  months, falling to about one in seven by months 9 to 11. Customers who were
+  already buying when the data begin return far more, at 33–50% a month.
+- An RFM segmentation (recency, frequency, monetary value) finds 1,517
+  "Champions", 26% of customers bringing 70% of revenue, and 713 "At risk"
+  customers who ordered a median of four times but not for a year. That
+  win-back list is exported to Excel.
+- Cancellations undo £720,000, 4.2% of sales. Two apparent best sellers
+  were single bulk orders cancelled the same day; net of returns, one of
+  them sold nothing at all.
+
+To make this possible, the round cut memory use by 76% and made grouping by
+invoice 26 times faster (details in [the reference](docs/REFERENCE.md)).
+Every number above is recomputed independently in pandas.
+
 ## What it can do
 
 - **Data:** CSV, TSV and Excel import and export, and `Dataset` queries
@@ -75,6 +107,11 @@ within 2 × 10⁻¹³.
 - **Dates and time series:** dates read from CSV and Excel, date arithmetic
   (`DatePlus`, `DateDifference`, `DateRange`), grouping by month or year,
   moving averages, and `DateListPlot`.
+- **Text:** Mathematica's string patterns (`DigitCharacter.. ~~ ___`, named
+  parts, `RegularExpression`) for matching, extracting, replacing and
+  splitting text, plus trimming and padding.
+- **Ranking and reshaping:** `TakeLargest`, `MaximalBy`, `CountDistinct`,
+  `Merge`, `MapThread`, `Split`, and `MatrixPlot` heat maps.
 - **Statistics:** descriptive statistics with Mathematica's quantile
   definitions, covariance and correlation matrices, least-squares `Fit` and
   `LinearModelFit` with standard errors, t-statistics, p-values, R² and
@@ -162,6 +199,7 @@ Correctness is checked two ways on every push, by
 | Antiderivatives (each result differentiated back) | SymPy | 48 | 0 |
 | A command-line analysis script run on every column of the dataset | pandas | 124 | 0 |
 | Date arithmetic, time series, Excel files, SQL queries, joins and pivot tables | datetime, pandas, openpyxl, sqlite3 | 5,695 | 0 |
+| The million-row retail analysis, from cleaning counts to every customer's segment | pandas | 6,548 | 0 |
 
 Run them yourself with `cargo build -p lemma-console` and then
 `python validation/run_all.py` (needs the packages in
@@ -174,12 +212,12 @@ Clippy, Rust's linter, runs on every push.
 
 ## How it's built
 
-About 34,000 lines of Rust in three crates, with no computer-algebra or
+About 35,000 lines of Rust in three crates, with no computer-algebra or
 statistics libraries underneath: the parser, pattern matcher, evaluator,
 polynomial algebra, statistics, date arithmetic and plotting are all written
 here. The only mathematical dependency is `dashu` for big-integer arithmetic;
 `calamine` and `rust_xlsxwriter` read and write Excel files, and `rusqlite`
-embeds SQLite.
+embeds SQLite; `regex` runs string patterns.
 
 ```
 kernel/       the language and all the mathematics (lemma_kernel library)
@@ -208,4 +246,6 @@ here so it can be read and evaluated; it is not licensed for reuse or
 redistribution. The diabetes dataset in `examples/data` is from Efron et al.
 (2004), as distributed with scikit-learn; the Mauna Loa CO2 readings are from
 Keeling and Whorf, Scripps Institution of Oceanography (public domain), as
-distributed with statsmodels.
+distributed with statsmodels; the retail transactions are Online Retail II by
+D. Chen, UCI Machine Learning Repository (CC BY 4.0,
+https://doi.org/10.24432/C5CG6D).

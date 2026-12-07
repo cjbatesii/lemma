@@ -34,6 +34,8 @@ pub fn values(e: &Expr) -> Option<Vec<Expr>> {
 }
 
 fn lookup(a: &Expr, key: &Expr) -> Option<Expr> {
+    // Key[k] names the key k itself, even when k is a list
+    let key = if key.has_head("Key") && key.args().len() == 1 { &key.args()[0] } else { key };
     a.args().iter().find(|r| r.args()[0] == *key).map(|r| r.args()[1].clone())
 }
 
@@ -45,22 +47,27 @@ fn missing(key: &Expr) -> Expr {
 /// last value of a repeated key winning, in order of first appearance.
 fn normalize(e: &Expr) -> Option<Expr> {
     let mut pairs: Vec<(Expr, Expr)> = Vec::new();
-    fn add(x: &Expr, pairs: &mut Vec<(Expr, Expr)>) -> bool {
+    let mut index: crate::expr::FxHashMap<Expr, usize> = Default::default();
+    // a later rule for a key replaces the earlier one, in the earlier place
+    fn add(x: &Expr, pairs: &mut Vec<(Expr, Expr)>, index: &mut crate::expr::FxHashMap<Expr, usize>) -> bool {
         if (x.has_head("Rule") || x.has_head("RuleDelayed")) && x.args().len() == 2 {
             let (k, v) = (x.args()[0].clone(), x.args()[1].clone());
-            match pairs.iter_mut().find(|p| p.0 == k) {
-                Some(p) => p.1 = v,
-                None => pairs.push((k, v)),
+            match index.get(&k) {
+                Some(&i) => pairs[i].1 = v,
+                None => {
+                    index.insert(k.clone(), pairs.len());
+                    pairs.push((k, v));
+                }
             }
             true
         } else if x.is_list() || is_assoc(x) {
-            x.args().iter().all(|y| add(y, pairs))
+            x.args().iter().all(|y| add(y, pairs, index))
         } else {
             false
         }
     }
     for a in e.args() {
-        if !add(a, &mut pairs) {
+        if !add(a, &mut pairs, &mut index) {
             return None;
         }
     }
@@ -82,7 +89,7 @@ fn map_values(k: &mut Kernel, f: &Expr, a: &Expr) -> R<Expr> {
 }
 
 /// Apply f (a function, or a key / Key[k] for associations) to x.
-fn apply_key_or_fn(k: &mut Kernel, f: &Expr, x: &Expr) -> R<Expr> {
+pub(crate) fn apply_key_or_fn(k: &mut Kernel, f: &Expr, x: &Expr) -> R<Expr> {
     if let Expr::Str(_) = f {
         return k.apply(x, vec![f.clone()]);
     }
@@ -90,14 +97,20 @@ fn apply_key_or_fn(k: &mut Kernel, f: &Expr, x: &Expr) -> R<Expr> {
 }
 
 /// Elements grouped by key, keys in order of first appearance.
+/// Items grouped by f, groups in order of first appearance. Keys are found
+/// by hashing, so 37,000 groups cost no more per item than 3.
 fn group(k: &mut Kernel, items: &[Expr], f: &Expr) -> R<Vec<(Expr, Vec<Expr>)>> {
     let mut groups: Vec<(Expr, Vec<Expr>)> = Vec::new();
+    let mut index: crate::expr::FxHashMap<Expr, usize> = Default::default();
     let identity = *f == c("Function", vec![c("Slot", vec![Expr::int(1)])]);
     for x in items {
         let key = if identity { x.clone() } else { apply_key_or_fn(k, f, x)? };
-        match groups.iter_mut().find(|g| g.0 == key) {
-            Some(g) => g.1.push(x.clone()),
-            None => groups.push((key, vec![x.clone()])),
+        match index.get(&key) {
+            Some(&i) => groups[i].1.push(x.clone()),
+            None => {
+                index.insert(key.clone(), groups.len());
+                groups.push((key, vec![x.clone()]));
+            }
         }
     }
     Ok(groups)
@@ -138,7 +151,7 @@ pub fn apply(k: &mut Kernel, head: &Expr, args: &[Expr]) -> R<Option<Expr>> {
 }
 
 /// Results that are tables (lists or associations of associations) stay datasets.
-fn wrap_dataset(r: Expr) -> Expr {
+pub(crate) fn wrap_dataset(r: Expr) -> Expr {
     let rows = r.is_list() || is_assoc(&r);
     if rows && !r.args().is_empty() && values(&r).map_or(false, |v| v.iter().all(is_assoc)) {
         c("Dataset", vec![r])

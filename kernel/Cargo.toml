@@ -8,6 +8,7 @@ name = "lemma_kernel"
 
 [dependencies]
 dashu = "0.6"
+regex = "1.13"
 web-time = "1"
 serde = { version = "1", features = ["derive"] }
 calamine = "0.40"

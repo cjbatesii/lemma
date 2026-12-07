@@ -10,6 +10,8 @@ pub mod fit;
 pub mod io;
 pub mod dates;
 pub mod excel;
+pub mod rank;
+pub mod share;
 pub mod sql;
 
 use crate::eval::{Kernel, R};
@@ -81,6 +83,9 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
     if let Some(r) = sql::call(k, name, e) {
         return Some(r);
     }
+    if let Some(r) = rank::call(k, name, e) {
+        return Some(r);
+    }
     match name {
         "Fit" => return Some(fit::fit(k, e, false)),
         "LinearModelFit" => return Some(fit::fit(k, e, true)),
@@ -93,7 +98,7 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
 }
 
 /// Functions with an operator form: f[x][data] = f[data, x].
-pub const OPERATOR_FORMS: &[&str] = &["Select", "SortBy", "GroupBy", "GatherBy", "CountsBy", "Map", "Apply", "KeySortBy", "MaximalBy", "MinimalBy", "DeleteDuplicatesBy", "Lookup", "KeyTake", "KeyDrop", "Cases", "DeleteCases", "Count", "MemberQ"];
+pub const OPERATOR_FORMS: &[&str] = &["Select", "SortBy", "GroupBy", "GatherBy", "CountsBy", "Map", "Apply", "KeySortBy", "MaximalBy", "MinimalBy", "DeleteDuplicatesBy", "Lookup", "KeyTake", "KeyDrop", "Cases", "DeleteCases", "Count", "MemberQ", "StringStartsQ", "StringEndsQ", "StringContainsQ", "TakeLargest", "TakeSmallest"];
 
 pub const NAMES: &[&str] = &[
     "Association", "AssociationQ", "AssociationThread", "Keys", "Values", "Lookup", "KeyExistsQ", "KeySort", "KeyTake",
@@ -101,6 +106,6 @@ pub const NAMES: &[&str] = &[
     "Gather", "GatherBy", "GroupBy", "Commonest", "Median", "Variance", "StandardDeviation", "MeanDeviation",
     "MedianDeviation", "CentralMoment", "Skewness", "Kurtosis", "RootMeanSquare", "GeometricMean", "HarmonicMean",
     "Quantile", "Quartiles", "InterquartileRange", "Standardize", "MinMax", "Covariance", "Correlation", "BinCounts",
-    "Histogram", "HistogramList", "BarChart", "BoxWhiskerChart", "ChartLabels", "ChartLegends", "Ticks", "Fit",
+    "Histogram", "HistogramList", "BarChart", "BoxWhiskerChart", "MatrixPlot", "ChartLabels", "ChartLegends", "Ticks", "Fit",
     "LinearModelFit", "FittedModel", "Import", "Directory", "SetDirectory", "FileNames", "ReverseSort", "JoinAcross",
 ];

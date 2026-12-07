@@ -44,7 +44,7 @@ pub struct SyntaxError {
 
 const OPS: &[&str] = &[
     "...", "===", "=!=", "//.", "@@@", "::", "<<", "..", ":=", ":>", "->", "/.", "//", "/@", "@@", "==", "!=", "<=", ">=", "&&",
-    "||", "++", "--", "+=", "-=", "*=", "/=", "<>", "=.", "/;", ";;", "+", "-", "*", "/", "^", "=", "<",
+    "||", "~~", "++", "--", "+=", "-=", "*=", "/=", "<>", "=.", "/;", ";;", "+", "-", "*", "/", "^", "=", "<",
     ">", "!", "&", ";", ".", "@", "?", "|", ":",
 ];
 
@@ -375,7 +375,7 @@ fn c(h: &str, args: Vec<Expr>) -> Expr {
 fn negate(e: Expr) -> Expr {
     match e {
         Expr::Int(i) => Expr::Int(-i),
-        Expr::Rat(r) => Expr::Rat(-r),
+        Expr::Rat(r) => Expr::Rat(std::rc::Rc::new(-crate::num::RBig::clone(&r))),
         Expr::Real(f) => Expr::Real(-f),
         other => c("Times", vec![Expr::int(-1), other]),
     }
@@ -392,6 +392,7 @@ fn infix_bp(op: &str) -> Option<(u16, bool)> {
         "/." | "//." => (110, false),
         "->" | ":>" => (120, true),
         "/;" => (130, false),
+        "~~" => (135, false),
         ":" => (140, false),
         "|" => (160, false),
         ".." | "..." => (170, false),
@@ -679,6 +680,7 @@ impl Parser {
                         "^" => c("Power", vec![lhs, rhs]),
                         "." => flat("Dot", lhs, rhs),
                         "<>" => flat("StringJoin", lhs, rhs),
+                        "~~" => flat("StringExpression", lhs, rhs),
                         "|" => flat("Alternatives", lhs, rhs),
                         "&&" => flat("And", lhs, rhs),
                         "||" => flat("Or", lhs, rhs),

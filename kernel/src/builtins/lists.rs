@@ -111,7 +111,7 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
                 return Some(none());
             }
             let mut v: Vec<Expr> = Vec::new();
-            let mut seen = std::collections::HashSet::new();
+            let mut seen: std::collections::HashSet<Expr, crate::expr::FxBuild> = Default::default();
             for x in a[0].args() {
                 if seen.insert(x.clone()) {
                     v.push(x.clone());
@@ -163,6 +163,60 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
             }
             let v = a[1].args().iter().map(|x| Expr::new(a[0].clone(), vec![x.clone()])).collect();
             Ok(Some(a[1].with_args(v)))
+        }
+        "MapThread" => {
+            // MapThread[f, {{a1, a2}, {b1, b2}}] = {f[a1, b1], f[a2, b2]}
+            if !argc(k, e, 2) || !a[1].is_list() || a[1].args().is_empty() || !a[1].args().iter().all(|l| l.is_list()) {
+                return Some(none());
+            }
+            let lists = a[1].args();
+            let n = lists[0].args().len();
+            if lists.iter().any(|l| l.args().len() != n) {
+                k.message("MapThread", "mptc", "The lists to thread over must all have the same length.");
+                return Some(none());
+            }
+            Ok(Some(Expr::list((0..n).map(|i| Expr::new(a[0].clone(), lists.iter().map(|l| l.args()[i].clone()).collect())).collect())))
+        }
+        "Inner" => {
+            // Inner[f, {a1, a2}, {b1, b2}, g] = g[f[a1, b1], f[a2, b2]]
+            if !argr(k, e, 3, 4) || !a[1].is_list() || !a[2].is_list() || a[1].args().len() != a[2].args().len() {
+                return Some(none());
+            }
+            let g = a.get(3).cloned().unwrap_or_else(|| Expr::sym("Plus"));
+            Ok(Some(Expr::new(g, a[1].args().iter().zip(a[2].args()).map(|(x, y)| Expr::new(a[0].clone(), vec![x.clone(), y.clone()])).collect())))
+        }
+        "Split" | "SplitBy" => {
+            // runs of neighbours that are the same (Split), pass a test
+            // (Split[list, test]), or have the same f (SplitBy)
+            if !argr(k, e, 1, 2) || !a[0].is_list() || (name == "SplitBy" && a.len() != 2) {
+                return Some(none());
+            }
+            let items = a[0].args();
+            let keys: Vec<Expr> = if name == "SplitBy" {
+                let mut v = Vec::with_capacity(items.len());
+                for x in items {
+                    v.push(tri!(k.apply(&a[1], vec![x.clone()])));
+                }
+                v
+            } else {
+                items.to_vec()
+            };
+            let mut out: Vec<Vec<Expr>> = Vec::new();
+            for (i, x) in items.iter().enumerate() {
+                let same = if i == 0 {
+                    false
+                } else if name == "Split" && a.len() == 2 {
+                    tri!(k.apply(&a[1], vec![items[i - 1].clone(), x.clone()])).is_true()
+                } else {
+                    keys[i - 1] == keys[i]
+                };
+                if same {
+                    out.last_mut().unwrap().push(x.clone());
+                } else {
+                    out.push(vec![x.clone()]);
+                }
+            }
+            Ok(Some(Expr::list(out.into_iter().map(Expr::list).collect())))
         }
         "MapIndexed" => {
             if !argc(k, e, 2) || a[1].is_atom() {
@@ -442,6 +496,27 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
                 }
             }
             Ok(Some(a[0].with_args(out)))
+        }
+        "Tuples" if a.len() == 1 && a[0].is_list() && a[0].args().iter().all(|l| l.is_list()) => {
+            // Tuples[{{a, b}, {c, d}}]: one element from each list
+            let total: f64 = a[0].args().iter().map(|l| l.args().len() as f64).product();
+            if total > 5_000_000.0 {
+                k.message("Tuples", "toomany", "Too many tuples.");
+                return Some(none());
+            }
+            let mut out: Vec<Vec<Expr>> = vec![vec![]];
+            for l in a[0].args() {
+                let mut next = Vec::with_capacity(out.len() * l.args().len());
+                for t in &out {
+                    for x in l.args() {
+                        let mut t2 = t.clone();
+                        t2.push(x.clone());
+                        next.push(t2);
+                    }
+                }
+                out = next;
+            }
+            Ok(Some(Expr::list(out.into_iter().map(Expr::list).collect())))
         }
         "Tuples" => {
             if !argc(k, e, 2) || a[0].is_atom() {

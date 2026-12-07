@@ -590,6 +590,91 @@ six queries with parameters and NULLs); none differ.
 Not yet: time zones, `TimeSeries` objects, other databases (MySQL,
 PostgreSQL), SQL in the browser version, `PivotTable`-style totals rows.
 
+## Round twelve: data at scale
+
+A real business's data runs to a million rows, so this round made Lemma fast
+and lean enough for that, then used it on one.
+[`examples/retail-analysis.lnb`](../examples/retail-analysis.lnb) analyzes
+every sale of a UK online gift shop over two years: 1,067,371 invoice lines
+read from a 43 MB Excel workbook. It covers data quality, cleaning, revenue by
+month and year, countries and products, order sizes, how concentrated sales
+are, cohort retention, RFM customer segments, and returns. The whole notebook
+runs in about 75 seconds on the full data.
+
+Speed and memory, measured on the same machine before and after:
+
+| On the retail data | Before | After |
+|---|---|---|
+| Memory to hold one year's sheet (525,461 rows) | 2,076 MB | 497 MB |
+| Grouping 805,000 lines into 36,969 invoices | 66 s | 2.5 s |
+| Using a big table in a formula (`Length[ds]`) | 0.42 s | 0.02 s |
+| A cleaning-to-segments pipeline on all 1,067,371 rows | 104 s, 1.9 GB | 29 s, 1.2 GB |
+
+The changes behind them:
+
+- Importing a table shares repeated cells: a column's `"Country" ->
+  "United Kingdom"` is one object, not 485,852 copies.
+- Every value takes 32 bytes rather than 56 (exact fractions, rare in data,
+  now live behind a pointer).
+- A big table that is plain data is checked once and remembered, not
+  rescanned each time it is used.
+- `GroupBy`, `Association`, `DeleteDuplicates` and the data check find keys
+  by hashing, not by searching, and the kernel's own tables use a fast hash.
+
+New functions, all with Mathematica's syntax:
+
+```
+TakeLargest[assoc, 5], TakeSmallest, TakeLargestBy[list, f, n], TakeSmallestBy
+MaximalBy[list, f], MinimalBy, CountDistinct, Ordering, Rescale
+AssociationMap[f, keys], Merge[{a1, a2}, Total], MapThread, Inner, Split, SplitBy
+MatrixPlot[m]                      (* heat maps: a cohort table, say *)
+```
+
+String patterns, for cleaning text. They work in `StringMatchQ`,
+`StringCases`, `StringCount`, `StringReplace`, `StringSplit`, `StringTrim`,
+`StringContainsQ`, `StringStartsQ` and `StringEndsQ`, with `IgnoreCase ->
+True`:
+
+```
+StringMatchQ[code, DigitCharacter.. ~~ ___]        (* starts with digits *)
+StringCases["x=1, y=22", k : LetterCharacter ~~ "=" ~~ v : DigitCharacter.. :> k -> ToExpression[v]]
+StringReplace[s, d : DigitCharacter.. :> "<" <> d <> ">"]
+StringMatchQ[s, RegularExpression["\\d{4}-\\d{2}"]]
+```
+
+Pattern pieces: text, `_`, `__`, `___`, named parts (`x_`, `x : p`), `~~`,
+`|`, `..`, `...`, `DigitCharacter`, `LetterCharacter`, `WhitespaceCharacter`,
+`WordCharacter`, `StartOfString`, `EndOfString`, `StartOfLine`, `EndOfLine`,
+`WordBoundary`, `NumberString`, `CharacterRange`, `Except[class]`,
+`Shortest`, `RegularExpression`. Also `DigitQ`, `LetterQ`, `UpperCaseQ`,
+`LowerCaseQ`, `StringPadLeft`, `StringPadRight`, `StringRiffle`, and
+`IntegerString[n, base, length]`.
+
+Also fixed: `Lookup[assoc, Key[{a, b}]]` (a list as a key), `StringSplit`
+now keeps empty pieces between separators (`"a::b"` gives `{"a", "", "b"}`),
+and a table wider than the notebook scrolls sideways instead of wrapping.
+The notebook moved to egui 0.38.
+
+Cross-check: `validation/check_retail.py` redoes the whole analysis in pandas
+from the same workbook and compares 6,548 numbers: the cleaning counts, every
+month's revenue, every country, the top products before and after returns,
+the two cancelled bulk orders net of returns, order statistics, the concentration curve, all 300 cells of the retention
+table, and each of the 5,852 customers' recency, frequency, spend, scores and
+segment. None differ.
+
+One difference from Mathematica to know: a `Dataset` query whose result is
+not a table (a column, or one value per group) gives a plain list or
+association, where Mathematica keeps a `Dataset`. So `Normal` of such a
+result gives a list of rules (as `Normal` of any association does); use the
+association directly instead.
+
+The retail notebook is desktop only: the browser version does not carry the
+43 MB workbook, though it can read it if you upload it.
+
+Not yet: string patterns with conditions (`_?LetterQ`, `/;`) or a name used
+twice; `PivotTable`-style totals; a `Dataset` that stays a `Dataset` through
+every query.
+
 ## Planned: documentation
 
 - **One source for all documentation.** Each function gets one reference

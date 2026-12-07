@@ -10,6 +10,7 @@ pub mod lists;
 pub mod numtheory;
 pub mod program;
 pub mod strings;
+pub mod strpat;
 
 use crate::eval::attr::*;
 use crate::eval::{Kernel, R};
@@ -29,6 +30,9 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
         return r;
     }
     if let Some(r) = numtheory::call(k, name, e) {
+        return r;
+    }
+    if let Some(r) = strpat::call(k, name, e) {
         return r;
     }
     if let Some(r) = strings::call(k, name, e) {
@@ -229,6 +233,7 @@ pub const NAMES: &[&str] = &[
     "BlankSequence", "Block", "Boole", "Break", "Cases", "Catalan", "Catch", "Ceiling", "Characters", "Chop",
     "ChineseRemainder", "Clear", "ClearAll", "ClearAttributes", "Complement", "ComplexInfinity",
     "CompoundExpression", "Condition", "ConstantArray", "Continue", "Cos", "Cosh", "Cot", "Count", "Csc",
+    "StringStartsQ", "StringEndsQ", "StringContainsQ", "IgnoreCase", "MapThread", "Inner", "Split", "SplitBy",
     "Decrement", "Definition", "Degree", "DeleteCases", "DeleteDuplicates", "Denominator", "Depth",
     "Differences", "Divide", "DivideBy", "Divisors", "DivisorSigma", "Do", "Dot", "Drop", "E", "Echo",
     "Equal", "EulerGamma", "EulerPhi", "Evaluate", "EvenQ", "Exp", "ExtendedGCD", "FactorInteger",

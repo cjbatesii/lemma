@@ -764,13 +764,14 @@ fn numeric_power(k: &mut Kernel, b: &Expr, x: &Expr) -> Option<Expr> {
                 if n == ib(-1) {
                     // reduce the exponent into (0, 1): (-1)^(4/3) = -(-1)^(1/3)
                     let two = RBig::from(2);
+                    let r: RBig = RBig::clone(r);
                     let mut red = r.clone() - RBig::from((r.clone() / two.clone()).floor()) * two;
                     let mut neg = false;
                     if red > RBig::ONE {
                         red -= RBig::ONE;
                         neg = true;
                     }
-                    if red == *r {
+                    if red == r {
                         return None;
                     }
                     let pw = c("Power", vec![Expr::int(-1), num::mk_rat(red)]);

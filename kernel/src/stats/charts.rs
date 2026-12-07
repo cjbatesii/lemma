@@ -1,5 +1,5 @@
 //! Statistical charts built from Graphics primitives: Histogram,
-//! HistogramList, BarChart and BoxWhiskerChart.
+//! HistogramList, BarChart, BoxWhiskerChart and MatrixPlot.
 
 use super::{assoc::is_assoc, c, rule, values};
 use crate::eval::{Kernel, R};
@@ -400,6 +400,154 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
         "HistogramList" => histogram(k, e, true),
         "BarChart" => bar_chart(k, e),
         "BoxWhiskerChart" => box_whisker(k, e),
+        "MatrixPlot" => matrix_plot(k, e),
         _ => return None,
     })
+}
+
+/// MatrixPlot[m]: a grid of colored cells, row 1 at the top. As in
+/// Mathematica, values shade from white to red when none is negative, and
+/// from blue through white to red around zero otherwise; Missing[] and other
+/// non-numbers are left blank. Options: ColorFunction (a gradient name or a
+/// function of the scaled value), PlotRange -> {lo, hi} for the values,
+/// FrameTicks -> {{left, right}, {bottom, top}} with {i, label} ticks, Mesh,
+/// PlotLegends -> Automatic, and the usual Graphics options.
+fn matrix_plot(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
+    let (pos, mut opts) = split_opts(e.args());
+    let m = match pos.first() {
+        Some(m) if m.is_list() && !m.args().is_empty() && m.args().iter().all(|r| r.is_list()) => m.clone(),
+        _ => return Ok(None),
+    };
+    let rows = m.args().len();
+    let cols = m.args().iter().map(|r| r.args().len()).max().unwrap_or(0);
+    if cols == 0 {
+        return Ok(None);
+    }
+    let mut vals: Vec<Vec<Option<f64>>> = Vec::with_capacity(rows);
+    for r in m.args() {
+        let mut row = Vec::with_capacity(cols);
+        for x in r.args() {
+            row.push(crate::builtins::arith::nvalue(k, x)?.filter(|v| v.is_finite()));
+        }
+        vals.push(row);
+    }
+    let finite: Vec<f64> = vals.iter().flatten().flatten().cloned().collect();
+    let (mut lo, mut hi) = finite.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), v| (a.min(*v), b.max(*v)));
+    if finite.is_empty() {
+        lo = 0.0;
+        hi = 1.0;
+    }
+    if let Some(r) = take_opt(&mut opts, "PlotRange") {
+        if r.is_list() && r.args().len() == 2 {
+            if let (Some(a), Some(b)) = (crate::builtins::arith::nvalue(k, &r.args()[0])?, crate::builtins::arith::nvalue(k, &r.args()[1])?) {
+                lo = a;
+                hi = b;
+            }
+        }
+    }
+    let diverging = lo < 0.0 && hi > 0.0;
+    if diverging {
+        let m = lo.abs().max(hi.abs());
+        lo = -m;
+        hi = m;
+    } else if lo >= 0.0 {
+        lo = 0.0_f64.min(lo);
+    }
+    let span = if hi > lo { hi - lo } else { 1.0 };
+    let cf = take_opt(&mut opts, "ColorFunction");
+    let white = [1.0f32, 1.0, 1.0, 1.0];
+    let red = [0.80f32, 0.22, 0.13, 1.0];
+    let blue = [0.17f32, 0.36, 0.72, 1.0];
+    let color_of = |k: &mut Kernel, v: f64| -> R<Expr> {
+        let t = ((v - lo) / span).clamp(0.0, 1.0);
+        let c4 = match &cf {
+            Some(Expr::Str(s)) if crate::graphics::color::has_gradient(s) => crate::graphics::color::gradient(s, t),
+            Some(f) if !f.is_sym("Automatic") => {
+                let r = k.eval_quiet(&Expr::new(f.clone(), vec![Expr::Real(t)]))?;
+                crate::graphics::color::parse(&r).unwrap_or(white)
+            }
+            _ if diverging => {
+                if t < 0.5 {
+                    crate::graphics::color::mix(blue, white, (t * 2.0) as f32)
+                } else {
+                    crate::graphics::color::mix(white, red, ((t - 0.5) * 2.0) as f32)
+                }
+            }
+            _ => crate::graphics::color::mix(white, red, t as f32),
+        };
+        Ok(crate::graphics::color::to_expr(c4))
+    };
+    let mesh = take_opt(&mut opts, "Mesh").is_some_and(|m| m.is_true() || m.is_sym("All"));
+    let mut prims = vec![if mesh { c("EdgeForm", vec![c("GrayLevel", vec![Expr::Real(0.85)])]) } else { c("EdgeForm", vec![]) }];
+    for (i, row) in vals.iter().enumerate() {
+        let y0 = (rows - 1 - i) as f64;
+        for (j, v) in row.iter().enumerate() {
+            if let Some(v) = v {
+                prims.push(color_of(k, *v)?);
+                prims.push(rect(j as f64, y0, j as f64 + 1.0, y0 + 1.0));
+            }
+        }
+    }
+    // ticks: rows count down from the top; {i, label} pairs or plain indices
+    let index_ticks = |n: usize, at: &dyn Fn(f64) -> f64| -> Expr {
+        let step = crate::graphics::layout2d::nice_step(n as f64, 6.0).0.max(1.0) as usize;
+        let mut idx: Vec<usize> = vec![1];
+        idx.extend((1..=n).filter(|i| i % step == 0 && *i != 1));
+        Expr::list(idx.into_iter().map(|i| Expr::list(vec![Expr::Real(at(i as f64)), Expr::string(&i.to_string())])).collect())
+    };
+    let row_at = |i: f64| rows as f64 - i + 0.5;
+    let col_at = |j: f64| j - 0.5;
+    let custom = |spec: &Expr, at: &dyn Fn(f64) -> f64, k: &mut Kernel| -> R<Option<Expr>> {
+        if !spec.is_list() {
+            return Ok(None);
+        }
+        let mut out = Vec::new();
+        for t in spec.args() {
+            let (p, lab) = if t.is_list() && !t.args().is_empty() { (&t.args()[0], t.args().get(1).cloned()) } else { (t, None) };
+            if let Some(p) = crate::builtins::arith::nvalue(k, p)? {
+                out.push(Expr::list(vec![Expr::Real(at(p)), lab.unwrap_or_else(|| p_label(p))]));
+            }
+        }
+        Ok(Some(Expr::list(out)))
+    };
+    fn p_label(p: f64) -> Expr {
+        Expr::string(&crate::format::standard(&if p.fract() == 0.0 { Expr::int(p as i64) } else { Expr::Real(p) }))
+    }
+    let (mut yt, mut xt) = (index_ticks(rows, &row_at), index_ticks(cols, &col_at));
+    if let Some(ft) = take_opt(&mut opts, "FrameTicks") {
+        // {{left, right}, {bottom, top}}
+        if ft.is_list() && ft.args().len() == 2 && ft.args().iter().all(|s| s.is_list() && s.args().len() == 2) {
+            if let Some(t) = custom(&ft.args()[0].args()[0], &row_at, k)? {
+                yt = t;
+            }
+            let b = &ft.args()[1].args()[0];
+            let top = &ft.args()[1].args()[1];
+            if let Some(t) = custom(if b.is_list() { b } else { top }, &col_at, k)? {
+                xt = t;
+            }
+        } else if ft.is_sym("None") {
+            yt = Expr::sym("None");
+            xt = Expr::sym("None");
+        }
+    }
+    let mut defaults = vec![
+        ("Frame".to_string(), Expr::tru()),
+        ("Axes".to_string(), Expr::list(vec![Expr::fals(), Expr::fals()])),
+        ("AspectRatio".to_string(), Expr::Real((rows as f64 / cols as f64).clamp(0.25, 2.0))),
+        ("PlotRange".to_string(), Expr::list(vec![Expr::list(vec![Expr::Real(0.0), Expr::Real(cols as f64)]), Expr::list(vec![Expr::Real(0.0), Expr::Real(rows as f64)])])),
+        ("Ticks".to_string(), Expr::list(vec![xt, yt])),
+    ];
+    if let Some(l) = take_opt(&mut opts, "PlotLegends") {
+        if !l.is_sym("None") {
+            // five swatches across the value range
+            let mut items = Vec::new();
+            for i in 0..5 {
+                let v = lo + span * i as f64 / 4.0;
+                let shown = crate::graphics::layout2d::tick_label(v, span / 4.0, lo.abs().max(hi.abs()));
+                items.push(Expr::list(vec![Expr::string(&shown), color_of(k, v)?, Expr::string("Swatch")]));
+            }
+            defaults.push(("PlotLegends".to_string(), Expr::list(items)));
+        }
+    }
+    Ok(Some(graphics(prims, defaults, opts)))
 }

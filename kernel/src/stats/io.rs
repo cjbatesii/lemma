@@ -4,7 +4,7 @@
 //! Import["file.csv", "Dataset"] uses the first row as column names and gives
 //! a Dataset of associations, with empty cells as Missing[].
 
-use super::assoc::{is_assoc, make};
+use super::assoc::is_assoc;
 use super::c;
 use crate::eval::{Kernel, R};
 use crate::expr::Expr;
@@ -157,17 +157,18 @@ pub fn import(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
                 None => return Ok(Some(c("Dataset", vec![Expr::list(vec![])]))),
             };
             let keys: Vec<Expr> = head.iter().map(|(f, _)| Expr::string(f.trim())).collect();
-            let mut out = Vec::new();
+            // repeated cells share one rule (see share.rs); a cell is known by
+            // its text and whether it was quoted
+            let mut rows = super::share::Rows::<(String, bool)>::new(keys);
+            let mut out = Vec::with_capacity(body.len());
             for r in body {
-                let mut pairs = Vec::new();
-                for (i, key) in keys.iter().enumerate() {
-                    let v = match r.get(i) {
-                        Some((f, q)) if !(f.trim().is_empty() && !q) => value(f, *q),
-                        _ => c("Missing", vec![]),
-                    };
-                    pairs.push((key.clone(), v));
-                }
-                out.push(make(pairs));
+                let rules = (0..rows.width())
+                    .map(|i| match r.get(i) {
+                        Some((f, q)) if !(f.trim().is_empty() && !q) => rows.rule(i, Some((f.clone(), *q)), || value(f, *q)),
+                        _ => rows.rule(i, Some((String::new(), false)), || c("Missing", vec![])),
+                    })
+                    .collect();
+                out.push(rows.row(rules));
             }
             Ok(Some(c("Dataset", vec![Expr::list(out)])))
         }

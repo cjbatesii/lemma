@@ -112,6 +112,26 @@ EDGE = [
     "JoinAcross[{<|\"k\" -> 1|>}, {<|\"k\" -> 1|>}, {}]", "JoinAcross[{<|\"k\" -> 1|>}, {<|\"j\" -> 1|>}, \"k\" -> {\"j\", \"m\"}]",
     "JoinAcross[{<|\"k\" -> 1|>}, {<|\"k\" -> 1|>}, \"k\", \"Sideways\"]", "JoinAcross[1, 2, 3]",
     "<|\"a\" -> 1|>[[0]]", "<|\"a\" -> 1|>[[2 ;; 1]]", "<||>[[All]]", "{<|\"a\" -> 1|>, 5}[[All, \"a\"]]",
+    # round twelve: ranking, string patterns, threading, MatrixPlot
+    "TakeLargest[{}, 1]", "TakeLargest[{1}, -1]", "TakeLargest[{1}, 10^20]", "TakeLargest[<||>, 0]", "TakeLargestBy[{1}, f, 1]",
+    "TakeLargestBy[{x, y}, # &, 1]", "MaximalBy[{}, f]", "MinimalBy[{Missing[], 1}, Identity]", "CountDistinct[{}]",
+    "CountDistinct[1]", "Ordering[{}]", "Ordering[{1}, 0]", "Ordering[{1, 2}, -5]", "Ordering[{1}, x]", "Rescale[{}]",
+    "Rescale[{1, 1}]", "Rescale[x]", "Rescale[1, {2, 2}]", "Rescale[{1, 2}, {0, 1}, {x, y}]", "AssociationMap[f, {}]",
+    "AssociationMap[f, {1, 1}]", "Merge[{}, Total]", "Merge[{<||>}, f]", "Merge[{1}, f]", "Lookup[<||>, Key[{}]]",
+    "StringMatchQ[\"\", \"\"]", "StringMatchQ[\"a\", \"*\"]", "StringMatchQ[\"a\", RegularExpression[\"(\"]]",
+    "StringMatchQ[\"a\", RegularExpression[\"a{99999999}\"]]", "StringMatchQ[\"aa\", x_ ~~ x_]", "StringMatchQ[\"a\", _?LetterQ]",
+    "StringCases[\"\", ___]", "StringCases[\"abc\", \"\"]", "StringCases[\"aaa\", x__ :> x, -1]", "StringCount[\"\", \"\"]",
+    "StringReplace[\"abc\", {}]", "StringReplace[\"abc\", \"\" -> \"x\"]", "StringReplace[\"abc\", ___ -> \"x\"]",
+    "StringReplace[\"abc\", x_ :> f[x]]", "StringSplit[\"\", \",\"]", "StringSplit[\"abc\", \"\"]", "StringSplit[\",,,\", \",\"]",
+    "StringTrim[\"\"]", "StringTrim[\"aaa\", \"a\"..]", "StringPadLeft[\"a\", -1]", "StringPadLeft[\"a\", 10^9, \"\"]",
+    "StringPadRight[{}, 3]", "StringRiffle[{}]", "StringRiffle[{1}, {\"a\"}]", "IntegerString[-5, 1]", "IntegerString[5, 10, -2]",
+    "IntegerString[10^100, 36, 3]", "DigitQ[\"\"]", "DigitQ[5]", "\"a\" ~~ 1 ~~ x", "StringExpression[]",
+    "StringCases[\"a1\", Repeated[DigitCharacter, {5, 2}]]", "StringCases[\"ab\", CharacterRange[\"z\", \"a\"]]",
+    "MapThread[f, {}]", "MapThread[f, {{}}]", "MapThread[f, {1, 2}]", "Inner[f, {1}, {1, 2}, g]", "Split[{}]",
+    "SplitBy[{1}, 1]", "Split[{1, 2}, Throw]", "Tuples[{{}, {1}}]", "Tuples[Table[{1, 2}, {30}]]",
+    "MatrixPlot[{{}}]", "MatrixPlot[{{x}}]", "MatrixPlot[{1, 2}]", "MatrixPlot[{{1}}, PlotRange -> {1, 1}]",
+    "MatrixPlot[{{1, 2}}, FrameTicks -> {{{{1, \"a\"}}, None}, {{{9, \"z\"}}, None}}]", "MatrixPlot[ConstantArray[1., {300, 300}]]",
+    "MatrixPlot[{{1}}, ColorFunction -> (Hue[#] &)]", "MatrixPlot[{{Infinity, -Infinity, Indeterminate}}]",
 ]
 
 TOKENS = list("[]{}(),;#&@'\"_.+-*/^=<>|!?~:") + [
@@ -121,6 +141,28 @@ TOKENS = list("[]{}(),;#&@'\"_.+-*/^=<>|!?~:") + [
 ]
 
 
+# The retail notebook reads a million-row workbook; replayed thousands of
+# times that would take days, so it is fuzzed on the first rows of each sheet.
+BIG = "online_retail_II.xlsx"
+
+
+def retail_sample(rows=1000):
+    import openpyxl
+    path = os.path.join(WORK, "retail-sample.xlsx")
+    if not os.path.exists(path):
+        src = openpyxl.load_workbook(DATA + BIG, read_only=True)
+        out = openpyxl.Workbook()
+        out.remove(out.active)
+        for ws in src.worksheets:
+            dst = out.create_sheet(ws.title)
+            for i, r in enumerate(ws.iter_rows(values_only=True)):
+                if i > rows:
+                    break
+                dst.append(r)
+        out.save(path)
+    return path.replace("\\", "/")
+
+
 def notebooks():
     """Every example notebook as (name, list of input lines)."""
     out = []
@@ -128,6 +170,8 @@ def notebooks():
         lines = []
         for c in json.load(open(f, encoding="utf-8"))["cells"]:
             for line in c["input"].splitlines():
+                if "data/" + BIG in line:
+                    line = line.replace("data/" + BIG, retail_sample())
                 lines.append(line.replace("\"data/", "\"" + DATA))
         out.append((os.path.basename(f), lines))
     return out

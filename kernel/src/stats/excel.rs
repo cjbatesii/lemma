@@ -53,6 +53,30 @@ fn cell(v: &calamine::Data, missing: bool) -> Expr {
     }
 }
 
+/// What a cell holds, for sharing repeated cells on import.
+#[derive(Hash, PartialEq, Eq)]
+enum CellId {
+    Int(i64),
+    Bits(u64),
+    Date(u64),
+    Text(String),
+    Bool(bool),
+    Empty,
+}
+
+fn cell_id(v: &calamine::Data) -> Option<CellId> {
+    use calamine::Data;
+    Some(match v {
+        Data::Int(i) => CellId::Int(*i),
+        Data::Float(f) => CellId::Bits(f.to_bits()),
+        Data::String(s) => CellId::Text(s.clone()),
+        Data::Bool(b) => CellId::Bool(*b),
+        Data::DateTime(t) => CellId::Date(t.as_f64().to_bits()),
+        Data::Empty => CellId::Empty,
+        _ => return None,
+    })
+}
+
 /// Import an Excel file. Elements: "Data" (every sheet), {"Data", n} (sheet n),
 /// "Sheets" (their names), "Dataset" or {"Dataset", n} (a sheet whose first row
 /// names the columns).
@@ -114,13 +138,20 @@ pub fn import(k: &mut Kernel, name: &str, bytes: Vec<u8>, elem: Option<&Expr>) -
                 calamine::Data::String(s) => Expr::string(s.trim()),
                 other => Expr::string(&crate::format::standard(&cell(other, false))),
             }).collect();
-            let mut out = Vec::new();
+            // repeated cells share one rule (see share.rs)
+            let mut rows = super::share::Rows::<CellId>::new(keys);
+            let mut out = Vec::with_capacity(body.len());
             for r in body {
                 if r.iter().all(|v| matches!(v, calamine::Data::Empty)) {
                     continue;
                 }
-                let pairs: Vec<Expr> = keys.iter().enumerate().map(|(i, key)| c("Rule", vec![key.clone(), r.get(i).map(|v| cell(v, true)).unwrap_or_else(|| c("Missing", vec![]))])).collect();
-                out.push(c("Association", pairs));
+                let rules = (0..rows.width())
+                    .map(|i| match r.get(i) {
+                        Some(v) => rows.rule(i, cell_id(v), || cell(v, true)),
+                        None => rows.rule(i, Some(CellId::Empty), || c("Missing", vec![])),
+                    })
+                    .collect();
+                out.push(rows.row(rules));
             }
             sheets.push(c("Dataset", vec![Expr::list(out)]));
         } else {
