@@ -143,6 +143,10 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
                 return Some(none());
             }
             let dims: Vec<i64> = if a[1].is_list() { a[1].args().iter().filter_map(|x| x.as_i64()).collect() } else { a[1].as_i64().into_iter().collect() };
+            if dims.iter().try_fold(1i64, |p, d| p.checked_mul(d.max(&0).max(&1).to_owned())).is_none_or(|p| p > 50_000_000) {
+                k.message("ConstantArray", "toolong", "That is too many elements.");
+                return Some(none());
+            }
             fn build(v: &Expr, d: &[i64]) -> Expr {
                 if d.is_empty() {
                     return v.clone();
@@ -163,6 +167,23 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
             }
             let v = a[1].args().iter().map(|x| Expr::new(a[0].clone(), vec![x.clone()])).collect();
             Ok(Some(a[1].with_args(v)))
+        }
+        "TakeDrop" => {
+            // TakeDrop[list, n] = {Take[list, n], Drop[list, n]}
+            if !argc(k, e, 2) || !a[0].is_list() {
+                return Some(none());
+            }
+            let v = a[0].args();
+            let n = match a[1].as_i64() {
+                Some(n) if n.unsigned_abs() as usize <= v.len() => n,
+                _ => {
+                    k.message("TakeDrop", "take", "Cannot take that many elements.");
+                    return Some(none());
+                }
+            };
+            let cut = if n >= 0 { n as usize } else { v.len() - n.unsigned_abs() as usize };
+            let (t, d) = if n >= 0 { (v[..cut].to_vec(), v[cut..].to_vec()) } else { (v[cut..].to_vec(), v[..cut].to_vec()) };
+            Ok(Some(Expr::list(vec![Expr::list(t), Expr::list(d)])))
         }
         "MapThread" => {
             // MapThread[f, {{a1, a2}, {b1, b2}}] = {f[a1, b1], f[a2, b2]}

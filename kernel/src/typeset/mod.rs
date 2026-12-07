@@ -556,6 +556,7 @@ fn conv(e: &Expr, cx: Cx) -> B {
                     v.push(t("|>"));
                     row(v)
                 }
+                ("ClassifierFunction" | "ClassifierMeasurementsObject", 1) if crate::stats::learn::summary(e).is_some() => t(&crate::stats::learn::summary(e).unwrap()),
                 ("FittedModel", 1) => match a[0].args().iter().find(|r| r.args().len() == 2 && r.args()[0].as_str() == Some("BestFit")) {
                     Some(r) => row(vec![t("FittedModel"), B::Fence('[', Box::new(conv(&r.args()[1], cx)), ']')]),
                     None => t(&format::standard(e)),

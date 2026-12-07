@@ -675,6 +675,97 @@ Not yet: string patterns with conditions (`_?LetterQ`, `/;`) or a name used
 twice; `PivotTable`-style totals; a `Dataset` that stays a `Dataset` through
 every query.
 
+## Round thirteen: predictive modeling
+
+Lemma now fits and checks predictive models.
+[`examples/churn-model.lnb`](../examples/churn-model.lnb) uses the same retail
+data as round twelve to ask a question a business would pay to answer: which
+customers will order again next quarter? From each of the 5,224 customers'
+history before 1 September 2011 it builds recency, tenure, orders, spend,
+products and country, and labels whether they ordered in the next three
+months. Then it fits a logistic regression to see what matters, holds back 30%
+of customers to test a classifier on, compares it with simple rules, ranks the
+customers least likely to return, and finds four customer groups with k-means,
+shown on their principal components. It runs in about 45 seconds.
+
+Logistic regression, with the statistics of `LinearModelFit`:
+
+```
+lm = LogitModelFit[data, {x1, x2}, {x1, x2}]     (* data rows end in a 0/1 response *)
+lm["ParameterTable"]      (* estimates, standard errors, z-statistics, p-values *)
+lm[2.5]                   (* the fitted probability *)
+lm["BestFitParameters"], lm["ParameterConfidenceIntervals"], lm["CovarianceMatrix"]
+lm["Deviance"], lm["NullDeviance"], lm["AIC"], lm["BIC"], lm["LogLikelihood"]
+lm["LikelihoodRatioStatistic"], lm["LikelihoodRatioIndex"]   (* McFadden's R² *)
+lm["CoxSnellPseudoRSquared"], lm["NagelkerkePseudoRSquared"]
+lm["PredictedResponse"], lm["DevianceResiduals"], lm["LinearPredictor"]
+```
+
+Perfectly separated data (where the estimates run off to infinity) gives a
+`LogitModelFit::sep` message rather than a wrong answer.
+
+Classifiers and how good they are:
+
+```
+c = Classify[train, Method -> "LogisticRegression"]
+c = Classify[Dataset[train] -> "Buys"]           (* predict one column from the rest *)
+c[x], c[{x1, x2}], c[x, "Probabilities"], c[x, "Probability" -> "yes"]
+cm = ClassifierMeasurements[c, test]
+cm["Accuracy"], cm["ConfusionMatrix"], cm["ConfusionMatrixPlot"]
+cm["Precision"], cm["Recall"], cm["F1Score"], cm["Specificity"]
+cm["AreaUnderROCCurve"], cm["ROCCurve"], cm["MeanCrossEntropy"]
+```
+
+Training data take Mathematica's forms: `{x -> class, ...}`,
+`{xs} -> {classes}`, `<|class -> {xs}, ...|>`, or a dataset (or list of
+associations) `-> "column"`. An example can be a number, a list, or an
+association whose values are numbers or text. Numbers are standardized and
+text is one-hot encoded; a missing value counts as the column's mean.
+
+Splitting data, clusters and components:
+
+```
+SeedRandom[1]; {train, test} = TakeDrop[RandomSample[data], Round[0.7 Length[data]]]
+RandomChoice[list, n]                         (* with replacement *)
+FindClusters[data, 4], FindClusters[data -> labels, 4], ClusteringComponents[data, 4]
+PrincipalComponents[m], PrincipalComponents[m, Method -> "Correlation"]
+Log10, Log2, Boole
+```
+
+How Lemma's versions differ from Mathematica's, on purpose:
+
+- `Classify` has one method, logistic regression with a ridge penalty
+  (`Method -> {"LogisticRegression", "L2Regularization" -> 1}` is the
+  default). It does not search among methods, so the answer is reproducible
+  and explainable. It matches scikit-learn's `StandardScaler` followed by
+  `LogisticRegression(C = 1/λ)`.
+- `FindClusters` and `ClusteringComponents` use k-means (k-means++ seeding,
+  ten starts, the best kept) and need the number of clusters. Mathematica
+  picks one itself; Lemma asks, because the number of groups is a choice the
+  analyst should make and defend.
+- Results with random steps repeat exactly after `SeedRandom`, but are not
+  the numbers Mathematica would draw.
+
+Cross-check: `validation/check_models.py` builds random problems and compares
+1,504 numbers with statsmodels and scikit-learn. 40 logistic fits against
+statsmodels' `Logit` (estimates, errors, p-values, deviances, AIC/BIC,
+pseudo-R²); 30 classifiers against scikit-learn's pipeline (every probability,
+accuracy, log loss, the confusion matrix, precision, recall, F1 and AUC);
+15 k-means problems, where each answer must be a stable clustering within 1%
+of scikit-learn's best (Lemma's are within 0.16%, and better in one); and 15
+PCAs, equal up to sign. None differ.
+
+Also fixed: `ConstantArray` and `RandomChoice` with billions of elements now
+give a message instead of stopping the program, `Log10[0]` is `-Infinity`,
+and a plot's y-axis label no longer runs off the left edge.
+
+Like the retail notebook, the churn notebook is desktop only, since it reads
+the 43 MB workbook, though the browser version can read it if you upload it.
+
+Not yet: other `Classify` methods (trees, nearest neighbours, boosting),
+`Predict`, cross-validation, and choosing the number of clusters
+automatically.
+
 ## Planned: documentation
 
 - **One source for all documentation.** Each function gets one reference

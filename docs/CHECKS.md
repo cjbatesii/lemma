@@ -158,3 +158,47 @@ slowness, all fixed with tests:
 After the fixes: 88 tests pass, and the seven cross-checks show 0
 differences in 14,903 comparisons, 6,548 of them new (the retail analysis
 redone in pandas from the same workbook).
+
+### 7 December 2026, round thirteen (predictive modeling)
+
+No Rust dependencies were added this round: logistic regression, k-means and
+PCA are written in the kernel on its existing linear algebra. The Python
+cross-checks gained statsmodels 0.15.0 and scikit-learn 1.9.1 as reference
+libraries (validation only; they are not part of Lemma). The audit reports no
+vulnerabilities. It did report two new notices: `pin-project-lite` 0.2.18
+(used by egui on Linux) had been yanked, so it moved to 0.2.19; and `chrono`,
+which Lemma uses for date arithmetic, is now marked unmaintained
+(RUSTSEC-2026-0543). That notice is informational, with no known flaw and no
+fixed version to move to; replacing `chrono` is a self-contained job for a
+later round, since the date code goes through a few helper functions.
+
+The new functions gained 53 fuzzer edge cases (degenerate and separated
+logistic fits, one-class and mismatched training data, unknown classes,
+empty test sets, k-means with more clusters than distinct points, PCA of a
+single row or constant columns), and the churn notebook joined the mutation
+pool on the 1,000-row retail sample, where every customer falls before the
+cutoff and the fits meet one-class data. Three runs with different seeds
+(10,479 cases) found no crashes in Lemma. One case was killed by the test
+machine running out of memory while three fuzzers each built a
+1,000,000,000-character string at once; alone it passes, using 1.9 GB. One
+mutation was slow: the known symbolic `Correlation` case.
+
+The edge cases turned up three faults, all fixed with tests:
+
+| Found | Cause | Fix |
+|---|---|---|
+| `RandomChoice[{1}, 10^12]` and `ConstantArray[1, 10^12]` stopped the program | They tried to allocate the whole result | Above 50 million elements they give a message, as `Range` already did |
+| `Log10[0]` gave `-Infinity/Log[10]` | `Log10[x]` became `Log[x]/Log[10]` before the infinity was simplified | `Log10[0]` and `Log2[0]` give `-Infinity` directly |
+| A bad `"L2Regularization"` or an unknown class in `c[x, "Probability" -> class]` returned unevaluated with no message | No message was written for those cases | Each now says what is wrong |
+
+Checking the churn notebook in the window also showed a plot's y-axis label
+running off the left edge when it is wider than the tick labels (the ROC
+curve's "true positive rate"); the layout now leaves room for it. And
+`FindClusters[data -> labels, k]`, Mathematica's form for clustering labels by
+their data, was added when the tests found it missing.
+
+After the fixes: 93 tests pass, clippy's notes on the new code are style lints of kinds the
+codebase already has (index loops in numeric code), and
+the eight cross-checks show 0 differences in 16,407 comparisons, 1,504 of
+them new (logistic regression against statsmodels; classifiers, k-means and
+PCA against scikit-learn).

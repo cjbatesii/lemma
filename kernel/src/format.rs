@@ -190,6 +190,11 @@ fn fmt(e: &Expr, ctx: u16, st: Style) -> String {
     if h == "Dataset" && a.len() == 1 && !st.quotes {
         return dataset_text(&a[0]);
     }
+    if (h == "ClassifierFunction" || h == "ClassifierMeasurementsObject") && a.len() == 1 && !st.quotes {
+        if let Some(s) = crate::stats::learn::summary(e) {
+            return s;
+        }
+    }
     if h == "FittedModel" && a.len() == 1 && !st.quotes {
         let bf = a[0].args().iter().find(|r| r.args().len() == 2 && r.args()[0].as_str() == Some("BestFit")).map(|r| r.args()[1].clone());
         if let Some(bf) = bf {

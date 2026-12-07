@@ -67,6 +67,12 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
             Ok(Some(c("Power", vec![Expr::sym("E"), a[0].clone()])))
         }
         "Log" => log(k, e),
+        // Boole[True] = 1, Boole[False] = 0 (listable)
+        "Boole" if e.args().len() == 1 && (e.args()[0].is_sym("True") || e.args()[0].is_sym("False")) => Ok(Some(Expr::int(if e.args()[0].is_sym("True") { 1 } else { 0 }))),
+        // Log10[x] and Log2[x] are Log[10, x] and Log[2, x], as in Mathematica
+        // Log10[0] is -Infinity, not -Infinity/Log[10]
+        "Log10" | "Log2" if e.args().len() == 1 && num::is_zero(&e.args()[0]) => Ok(Some(c("Times", vec![Expr::int(-1), Expr::sym("Infinity")]))),
+        "Log10" | "Log2" if e.args().len() == 1 => Ok(Some(c("Log", vec![Expr::int(if name == "Log10" { 10 } else { 2 }), e.args()[0].clone()]))),
         "Sin" | "Cos" | "Tan" | "Cot" | "Sec" | "Csc" => trig(k, name, e),
         "ArcSin" | "ArcCos" | "ArcTan" | "Sinh" | "Cosh" | "Tanh" | "Coth" | "Sech" | "Csch" | "ArcSinh" | "ArcCosh" | "ArcTanh" => inverse_trig(k, name, e),
         "Abs" => {

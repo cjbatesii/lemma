@@ -132,6 +132,25 @@ EDGE = [
     "MatrixPlot[{{}}]", "MatrixPlot[{{x}}]", "MatrixPlot[{1, 2}]", "MatrixPlot[{{1}}, PlotRange -> {1, 1}]",
     "MatrixPlot[{{1, 2}}, FrameTicks -> {{{{1, \"a\"}}, None}, {{{9, \"z\"}}, None}}]", "MatrixPlot[ConstantArray[1., {300, 300}]]",
     "MatrixPlot[{{1}}, ColorFunction -> (Hue[#] &)]", "MatrixPlot[{{Infinity, -Infinity, Indeterminate}}]",
+    # round thirteen: modeling
+    "LogitModelFit[{}, x, x]", "LogitModelFit[{{1, 0}}, x, x]", "LogitModelFit[{{1, 0}, {2, 1}}, x, x]",
+    "LogitModelFit[{{1, 2}, {2, 3}}, x, x]", "LogitModelFit[{{1, 0}, {1, 1}, {1, 0}}, {x, x^2}, x]",
+    "LogitModelFit[{{1, 0}, {2, 1}, {3, 0}}, x, x][\"Nope\"]", "LogitModelFit[{{1., 0}, {Infinity, 1}}, x, x]",
+    "Classify[{}]", "Classify[{1 -> a}]", "Classify[{1 -> a, 1 -> b}]", "Classify[{1 -> a, 2 -> a}][3]",
+    "Classify[{x -> a, y -> b}]", "Classify[{{1, 2} -> a, {1} -> b}]", "Classify[{1 -> a, 2 -> b}][{}]",
+    "Classify[{1 -> a, 2 -> b}][\"Nope\"]", "Classify[{1 -> a, 2 -> b}, Method -> {\"LogisticRegression\", \"L2Regularization\" -> -1}]",
+    "Classify[{1 -> a, 2 -> b, 3 -> c}][2, \"Probability\" -> z]", "Classify[{\"u\" -> a, \"v\" -> b}][\"w\"]",
+    "Classify[{<|\"x\" -> 1|> -> a, <|\"x\" -> Missing[]|> -> b}][<||>]", "Classify[<|a -> {1, 2}, b -> {}|>]",
+    "ClassifierMeasurements[Classify[{1 -> a, 2 -> b}], {}]", "ClassifierMeasurements[Classify[{1 -> a, 2 -> b}], {1 -> z}]",
+    "ClassifierMeasurements[Classify[{1 -> a, 2 -> b}], {1 -> a}][\"AreaUnderROCCurve\"]",
+    "ClassifierMeasurements[Classify[{1 -> a, 2 -> b}], {1 -> a, 1 -> a}][{\"ROCCurve\", \"ConfusionMatrixPlot\", \"F1Score\"}]",
+    "ClassifierMeasurements[f, {1 -> a}]", "FindClusters[{}, 2]", "FindClusters[{1}, 2]", "FindClusters[{1, 1, 1, 1}, 3]",
+    "FindClusters[{1, x}, 1]", "FindClusters[{{1}, {1, 2}}, 1]", "FindClusters[{1, 2} -> {a}, 1]", "FindClusters[{1, 2}, 0]",
+    "ClusteringComponents[Range[2000], 50]", "PrincipalComponents[{}]", "PrincipalComponents[{{1}}]",
+    "PrincipalComponents[{{1, 2}, {1, 2}}]", "PrincipalComponents[{{1, x}, {2, 3}}]", "PrincipalComponents[{{1, 2}, {3, 4}}, Method -> \"Correlation\"]",
+    "RandomSample[{}]", "RandomSample[{1, 2}, 5]", "RandomSample[{1, 2}, -1]", "RandomSample[x]", "RandomChoice[{}]",
+    "RandomChoice[{1}, 0]", "RandomChoice[{1}, 10^12]", "TakeDrop[{}, 1]", "TakeDrop[{1}, -5]", "TakeDrop[x, 1]",
+    "Log10[0]", "Log2[-8]", "Log10[x]", "Boole[x]", "Boole[{}]",
 ]
 
 TOKENS = list("[]{}(),;#&@'\"_.+-*/^=<>|!?~:") + [

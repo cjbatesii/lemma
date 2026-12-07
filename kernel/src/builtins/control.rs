@@ -429,6 +429,42 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
         }
         "RandomInteger" => random_integer(k, e),
         "RandomReal" => random_real(k, e),
+        "RandomSample" | "RandomChoice" => {
+            // RandomSample[list]: a shuffle; RandomSample[list, n]: n distinct
+            // elements; RandomChoice[list] or [list, n]: drawn with replacement
+            if !argr(k, e, 1, 2) || !a[0].is_list() {
+                return Some(none());
+            }
+            let v = a[0].args();
+            let n = match a.get(1).map(|n| n.as_i64()) {
+                None => None,
+                Some(Some(n)) if n >= 0 => Some(n as usize),
+                _ => return Some(none()),
+            };
+            let below = |k: &mut Kernel, m: usize| ((k.random_u64() >> 11) as f64 / (1u64 << 53) as f64 * m as f64) as usize % m.max(1);
+            if name == "RandomChoice" {
+                if v.is_empty() {
+                    return Some(none());
+                }
+                if n.is_some_and(|n| n > 50_000_000) {
+                    k.message(name, "toolong", "That is too many elements.");
+                    return Some(none());
+                }
+                return Some(Ok(Some(match n {
+                    None => v[below(k, v.len())].clone(),
+                    Some(n) => Expr::list((0..n).map(|_| v[below(k, v.len())].clone()).collect()),
+                })));
+            }
+            // Fisher-Yates
+            let take = n.unwrap_or(v.len()).min(v.len());
+            let mut w = v.to_vec();
+            for i in 0..take {
+                let j = i + below(k, w.len() - i);
+                w.swap(i, j);
+            }
+            w.truncate(take);
+            Ok(Some(Expr::list(w)))
+        }
         "SeedRandom" => {
             let s = a.first().and_then(|x| x.as_i64()).unwrap_or(0);
             k.rng = (s as u64) ^ 0x9E37_79B9_7F4A_7C15;

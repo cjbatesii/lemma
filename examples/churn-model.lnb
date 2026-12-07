@@ -1,0 +1,61 @@
+{
+ "format": "lemma-notebook",
+ "version": 1,
+ "cells": [
+  {
+   "input": "(* Round thirteen: predicting which customers come back.\n   The online gift shop from the retail analysis: on 1 September 2011, using\n   only what happened before that day, which customers will order again in\n   the next three months (September to November, the Christmas season)?\n   First, the same cleaning as the retail notebook (about 25 seconds). *)\nfile = \"data/online_retail_II.xlsx\";\nraw = Join @@ Table[Normal[Import[file, {\"Dataset\", s}]], {s, 2}];\nisProduct[code_] := IntegerQ[code] || StringMatchQ[code, DigitCharacter.. ~~ ___]\nsales = Dataset[DeleteDuplicates[raw]][Select[\n    !MissingQ[#[\"Customer ID\"]] && IntegerQ[#Invoice] && #Quantity > 0 && #Price > 0 && isProduct[#StockCode] &]][\n    All, Append[#, \"Revenue\" -> #Quantity #Price] &];\nLength[sales]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Split time at the cutoff: the past gives the features, the next three\n   months give the answer *)\ncutoff = DateObject[{2011, 9, 1}];\nend = DateObject[{2011, 12, 1}];\npast = sales[Select[#InvoiceDate < cutoff &]];\nfuture = sales[Select[cutoff <= #InvoiceDate < end &]];\nbuyers = Association[Thread[DeleteDuplicates[Normal[future[All, \"Customer ID\"]]] -> True]];\n(* one row per customer known before the cutoff *)\ncustomers = past[GroupBy[\"Customer ID\"], With[{dates = #[[All, \"InvoiceDate\"]]},\n    <|\"Recency\" -> Floor[DateDifference[Max[dates], cutoff]],\n      \"Tenure\" -> Floor[DateDifference[Min[dates], cutoff]],\n      \"Orders\" -> CountDistinct[#[[All, \"Invoice\"]]],\n      \"Spend\" -> Total[#[[All, \"Revenue\"]]],\n      \"Products\" -> CountDistinct[#[[All, \"StockCode\"]]],\n      \"UK\" -> If[First[#[[All, \"Country\"]]] == \"United Kingdom\", 1, 0]|>] &];\ntable = Dataset[KeyValueMap[Join[<|\"Customer ID\" -> #1|>, #2, <|\"Buys\" -> Lookup[buyers, #1, False]|>] &, Normal[customers]]];\n{Length[table], N[Mean[Boole[Normal[table[All, \"Buys\"]]]]]}\ntable[1 ;; 4]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Hold back 30% of customers to test on, chosen at random *)\nSeedRandom[2011];\n{train, test} = TakeDrop[RandomSample[Normal[table]], Round[0.7 Length[table]]];\n{Length[train], Length[test]}",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* A logistic regression to see what matters. Orders, spend and products\n   are skewed, so they enter as logarithms; the response is 1 for \"buys\" *)\nrows[d_] := N[{#Recency, #Tenure, Log10[#Orders], Log10[#Spend], Log10[#Products], #UK, Boole[#Buys]}] & /@ d;\nlogit = LogitModelFit[rows[train], {r, t, o, s, p, uk}, {r, t, o, s, p, uk}];\nlogit[\"ParameterTable\"]\n(* odds ratios: how the odds of buying change per unit of each variable *)\nAssociationThread[{\"Recency (per 30 days)\", \"Tenure (per 30 days)\", \"10x the orders\", \"10x the spend\", \"10x the products\", \"UK\"},\n  Round[Exp[logit[\"BestFitParameters\"][[2 ;;]] {30, 30, 1, 1, 1, 1}], 0.01]]\n{logit[\"LikelihoodRatioIndex\"], logit[\"AIC\"]}",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* How well does the model predict customers it has not seen? *)\nclf = Classify[Dataset[train][All, KeyDrop[\"Customer ID\"]] -> \"Buys\", Method -> \"LogisticRegression\"]\ncm = ClassifierMeasurements[clf, Dataset[test][All, KeyDrop[\"Customer ID\"]] -> \"Buys\"];\ncm[{\"Accuracy\", \"AreaUnderROCCurve\"}]\ncm[\"ConfusionMatrixPlot\"]\ncm[{\"Precision\", \"Recall\"}]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* The ROC curve: every trade-off between catching buyers and false alarms *)\ncm[\"ROCCurve\"]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Is the model worth more than a simple rule? Two baselines on the same\n   test customers: always guessing the most common answer, and \"buys again\n   if they ordered in the last 90 days\" *)\nactual = Lookup[test, \"Buys\"];\nmajority = N[Max[Counts[actual]]/Length[actual]]\nruleAccuracy = N[Mean[Boole[MapThread[Equal, {Thread[Lookup[test, \"Recency\"] <= 90], actual}]]]]\n(* recency alone, as a ranking: a model with only that variable *)\nrecencyOnly = Classify[Dataset[train][All, {\"Recency\", \"Buys\"}] -> \"Buys\"];\nClassifierMeasurements[recencyOnly, Dataset[test][All, {\"Recency\", \"Buys\"}] -> \"Buys\", \"AreaUnderROCCurve\"]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Who to call: rank the test customers by the model's chance that they buy,\n   and look at the fifth least likely, against everyone *)\np = clf[Map[KeyDrop[#, {\"Customer ID\", \"Buys\"}] &, test], \"Probability\" -> True];\norder = Ordering[p];\nbottom = order[[;; Round[Length[test]/5]]];\n{N[Mean[Boole[Not /@ actual[[bottom]]]]], N[Mean[Boole[Not /@ actual]]]}",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Customer groups without labels: k-means on recency, orders and spend\n   (logarithms, standardized), four groups *)\nfeat = Transpose[Standardize /@ Transpose[N[{Log10[1 + #Recency], Log10[#Orders], Log10[#Spend]}] & /@ Normal[table]]];\nSeedRandom[4];\ngroup = ClusteringComponents[feat, 4];\nprofile = Dataset[Table[With[{rows = Pick[Normal[table], group, g]},\n    <|\"group\" -> g, \"customers\" -> Length[rows], \"median days since order\" -> Median[Lookup[rows, \"Recency\"]],\n      \"median orders\" -> Median[Lookup[rows, \"Orders\"]], \"median spend\" -> Round[Median[Lookup[rows, \"Spend\"]]],\n      \"buy next quarter %\" -> Round[100. Mean[Boole[Lookup[rows, \"Buys\"]]], 0.1]|>], {g, 4}]]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* The same customers on their first two principal components, colored by\n   group: one picture of four dimensions of behaviour *)\npc = PrincipalComponents[feat];\nListPlot[Table[Pick[pc[[All, ;; 2]], group, g], {g, 4}], PlotLegends -> Table[\"group \" <> ToString[g], {g, 4}],\n  AxesLabel -> {\"PC 1\", \"PC 2\"}, PlotLabel -> \"Customers by k-means group\"]\n(* how much of the variation the two components show *)\nRound[100 Accumulate[Variance /@ Transpose[pc]]/Total[Variance /@ Transpose[pc]], 0.1]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* What we found:\n   - 43% of the 5,224 customers known on 1 September 2011 ordered again in\n     the next three months.\n   - Recency matters most: each 30 days since the last order cuts the odds of\n     ordering again by 10%. Then the number of past orders: ten times the\n     orders, 3.9 times the odds. Spend and the range of products bought help\n     a little; UK or not makes no difference (p = 0.95).\n   - On customers held out from the fit, the model is right 71% of the time\n     (AUC 0.78), against 57% for always guessing \"won't order\" and 69% for the\n     rule \"ordered in the last 90 days\" (AUC 0.75). Most of what can be\n     predicted is in recency and frequency: the model's gain over a simple\n     rule is real but modest.\n   - Its value is the ranking: of the fifth of customers it rates least likely\n     to order, 86% did not, against 57% overall. That is the list to send a\n     win-back offer to first.\n   - k-means finds four groups: frequent recent buyers (83% ordered again),\n     recent occasional buyers (53%), lapsing regulars (45%) and one-time\n     buyers gone quiet (19%). *)\n",
+   "label": "",
+   "outputs": []
+  }
+ ]
+}

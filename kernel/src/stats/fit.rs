@@ -101,7 +101,7 @@ pub fn t_pvalue(t: f64, df: f64) -> f64 {
 }
 
 /// Least squares by Householder QR: coefficients and R (upper triangle).
-fn lstsq(x: &[Vec<f64>], y: &[f64]) -> Option<(Vec<f64>, Vec<Vec<f64>>)> {
+pub(crate) fn lstsq(x: &[Vec<f64>], y: &[f64]) -> Option<(Vec<f64>, Vec<Vec<f64>>)> {
     let n = x.len();
     let p = x.first()?.len();
     if n < p {
@@ -146,7 +146,7 @@ fn lstsq(x: &[Vec<f64>], y: &[f64]) -> Option<(Vec<f64>, Vec<Vec<f64>>)> {
 }
 
 /// (R^T R)^-1 from upper-triangular R.
-fn rtr_inverse(r: &[Vec<f64>]) -> Vec<Vec<f64>> {
+pub(crate) fn rtr_inverse(r: &[Vec<f64>]) -> Vec<Vec<f64>> {
     let p = r.len();
     // R^-1 by back substitution
     let mut ri = vec![vec![0.0; p]; p];
@@ -161,15 +161,15 @@ fn rtr_inverse(r: &[Vec<f64>]) -> Vec<Vec<f64>> {
     (0..p).map(|i| (0..p).map(|j| (0..p).map(|m| ri[i][m] * ri[j][m]).sum()).collect()).collect()
 }
 
-struct Problem {
-    vars: Vec<Expr>,
-    funs: Vec<Expr>,
-    x: Vec<Vec<f64>>,
-    y: Vec<f64>,
+pub(crate) struct Problem {
+    pub vars: Vec<Expr>,
+    pub funs: Vec<Expr>,
+    pub x: Vec<Vec<f64>>,
+    pub y: Vec<f64>,
 }
 
 /// Rows of numbers from Fit-style data, design matrix from the basis.
-fn problem(k: &mut Kernel, who: &str, data: &Expr, funs: &Expr, vars: &Expr, add_constant: bool) -> R<Option<Problem>> {
+pub(crate) fn problem(k: &mut Kernel, who: &str, data: &Expr, funs: &Expr, vars: &Expr, add_constant: bool) -> R<Option<Problem>> {
     let data = if data.has_head("Dataset") { Expr::list(super::values(&data.args()[0]).unwrap_or_default()) } else { data.clone() };
     let data = if data.is_list() && data.args().iter().all(super::assoc::is_assoc) {
         Expr::list(data.args().iter().map(|r| Expr::list(super::values(r).unwrap())).collect())
@@ -226,7 +226,7 @@ fn problem(k: &mut Kernel, who: &str, data: &Expr, funs: &Expr, vars: &Expr, add
     Ok(Some(Problem { vars, funs, x, y }))
 }
 
-fn best_fit(k: &mut Kernel, funs: &[Expr], coef: &[f64]) -> R<Expr> {
+pub(crate) fn best_fit(k: &mut Kernel, funs: &[Expr], coef: &[f64]) -> R<Expr> {
     k.eval(&plus(funs.iter().zip(coef).map(|(f, b)| times(vec![Expr::Real(*b), f.clone()])).collect()))
 }
 
@@ -297,7 +297,7 @@ pub fn fit(k: &mut Kernel, e: &Expr, model: bool) -> R<Option<Expr>> {
     Ok(Some(c("FittedModel", vec![info])))
 }
 
-fn prop(info: &Expr, name: &str) -> Option<Expr> {
+pub(crate) fn prop(info: &Expr, name: &str) -> Option<Expr> {
     info.args().iter().find(|r| r.args()[0].as_str() == Some(name)).map(|r| r.args()[1].clone())
 }
 
@@ -317,8 +317,11 @@ pub fn apply_model(k: &mut Kernel, info: &Expr, args: &[Expr]) -> R<Option<Expr>
         return Ok(match name {
             "ParameterTable" => {
                 let funs = prop(info, "BasisFunctions").unwrap_or(Expr::list(vec![]));
-                let cols = ["BestFitParameters", "ParameterErrors", "ParameterTStatistics", "ParameterPValues"].map(|p| prop(info, p).unwrap_or(Expr::list(vec![])));
-                let mut rows = vec![Expr::list(vec![Expr::string(""), Expr::string("Estimate"), Expr::string("Standard Error"), Expr::string("t-Statistic"), Expr::string("P-Value")])];
+                // a logit model has z-statistics where a linear one has t
+                let z = prop(info, "ParameterZStatistics").is_some();
+                let stat = if z { "ParameterZStatistics" } else { "ParameterTStatistics" };
+                let cols = ["BestFitParameters", "ParameterErrors", stat, "ParameterPValues"].map(|p| prop(info, p).unwrap_or(Expr::list(vec![])));
+                let mut rows = vec![Expr::list(vec![Expr::string(""), Expr::string("Estimate"), Expr::string("Standard Error"), Expr::string(if z { "z-Statistic" } else { "t-Statistic" }), Expr::string("P-Value")])];
                 for (i, f) in funs.args().iter().enumerate() {
                     let mut row = vec![f.clone()];
                     for col in &cols {

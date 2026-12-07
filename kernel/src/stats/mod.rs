@@ -10,6 +10,7 @@ pub mod fit;
 pub mod io;
 pub mod dates;
 pub mod excel;
+pub mod learn;
 pub mod rank;
 pub mod share;
 pub mod sql;
@@ -84,6 +85,9 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
         return Some(r);
     }
     if let Some(r) = rank::call(k, name, e) {
+        return Some(r);
+    }
+    if let Some(r) = learn::call(k, name, e) {
         return Some(r);
     }
     match name {

@@ -447,8 +447,10 @@ pub fn layout(s: &Scene2) -> Drawing {
     if has_axes {
         // labels hang off the axes; add room only where an axis is near the edge
         let (mut need_left, mut need_bottom) = (0.0f32, 0.0f32);
+        // the y-axis label is centred over the axis, so it needs half its width to the left
+        let yname_half = if s.axes[1] && !s.axes_label[1].is_empty() { text_width(&s.axes_label[1], LABEL_FONT) / 2.0 + 2.0 } else { 0.0 };
         for _ in 0..3 {
-            need_left = if s.axes[1] { (ylab_w + 8.0 - fx * plot_w).max(0.0) } else { 0.0 };
+            need_left = if s.axes[1] { (ylab_w.max(yname_half - 8.0) + 8.0 - fx * plot_w).max(0.0) } else { 0.0 };
             plot_w = (w_total - left - need_left - right).max(40.0);
             plot_h = plot_w * aspect;
             need_bottom = if s.axes[0] { (TICK_FONT + 6.0 - fy * plot_h).max(0.0) } else { 0.0 };

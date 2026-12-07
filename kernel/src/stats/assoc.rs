@@ -147,6 +147,12 @@ pub fn apply(k: &mut Kernel, head: &Expr, args: &[Expr]) -> R<Option<Expr>> {
     if head.has_head("FittedModel") && head.args().len() == 1 {
         return super::fit::apply_model(k, &head.args()[0], args);
     }
+    if head.has_head("ClassifierFunction") && head.args().len() == 1 {
+        return super::learn::apply_classifier(k, &head.args()[0], args);
+    }
+    if head.has_head("ClassifierMeasurementsObject") && head.args().len() == 1 {
+        return super::learn::apply_measurements(k, &head.args()[0], args);
+    }
     Ok(None)
 }
 

@@ -9,11 +9,11 @@ Lemma reads the Wolfram Language and runs it in a notebook, as a Windows
 app or [in the browser](https://cjbatesii.github.io/lemma/). It reads CSV and
 Excel files and queries SQLite databases, handles dates, time series and
 messy text, joins and pivots tables, summarizes and groups them, fits
-regression models, runs hypothesis tests and draws the charts, at the scale
-of a million rows. It also does the symbolic
+regression and classification models, runs hypothesis tests and draws the
+charts, at the scale of a million rows. It also does the symbolic
 math underneath: exact arithmetic, algebra, calculus, differential equations
-and linear algebra. Results are cross-checked against NumPy, SciPy, pandas and
-SymPy on every commit.
+and linear algebra. Results are cross-checked against NumPy, SciPy, pandas,
+statsmodels, scikit-learn and SymPy on every commit.
 
 ![Loading and summarizing a dataset in the Lemma notebook](docs/images/data.png)
 
@@ -95,6 +95,37 @@ To make this possible, the round cut memory use by 76% and made grouping by
 invoice 26 times faster (details in [the reference](docs/REFERENCE.md)).
 Every number above is recomputed independently in pandas.
 
+## A fourth analysis: which customers will come back?
+
+[`examples/churn-model.lnb`](examples/churn-model.lnb) turns the same retail
+data into a prediction. Standing on 1 September 2011, it describes each of the
+5,224 customers by their history so far (days since their last order, how
+long they have been customers, orders, spend, products, UK or not) and asks
+who will order in the next three months. 43% did. It fits a logistic
+regression, tests a classifier on 30% of customers held back from fitting,
+and groups customers with k-means. The notebook runs in about 45 seconds.
+
+![A confusion matrix and ROC curve for the classifier, and four k-means customer groups on their first two principal components](docs/images/churn.png)
+
+- Recency matters most: each 30 days since the last order cuts the odds of
+  ordering again by 10%. Then frequency: ten times the orders, 3.9 times the
+  odds. Spend and the range of products help a little; being in the UK makes
+  no difference (p = 0.95).
+- On the held-out customers the model is right 71% of the time (AUC 0.78),
+  against 57% for always guessing "won't order" and 69% for the rule "ordered
+  in the last 90 days" (AUC 0.75). Most of what can be predicted is in
+  recency and frequency; the model's gain over a simple rule is real but
+  modest.
+- Its value is the ranking: of the fifth of customers it rates least likely
+  to order, 86% did not, against 57% overall. That is the list to send a
+  win-back offer to first.
+- k-means finds four groups: frequent recent buyers (83% ordered again),
+  recent occasional buyers (53%), lapsing regulars (45%) and one-time buyers
+  gone quiet (19%).
+
+The logistic regression, the classifier's probabilities and measures, k-means
+and PCA are all cross-checked against statsmodels and scikit-learn.
+
 ## What it can do
 
 - **Data:** CSV, TSV and Excel import and export, and `Dataset` queries
@@ -112,6 +143,11 @@ Every number above is recomputed independently in pandas.
   splitting text, plus trimming and padding.
 - **Ranking and reshaping:** `TakeLargest`, `MaximalBy`, `CountDistinct`,
   `Merge`, `MapThread`, `Split`, and `MatrixPlot` heat maps.
+- **Modeling:** `LogitModelFit` with standard errors, z-statistics,
+  p-values, deviance, AIC and pseudo-R²; `Classify` (logistic regression) and
+  `ClassifierMeasurements` (accuracy, confusion matrix, precision, recall,
+  F1, ROC curve and AUC); train/test splits with `RandomSample` and
+  `TakeDrop`; k-means clustering (`FindClusters`) and `PrincipalComponents`.
 - **Statistics:** descriptive statistics with Mathematica's quantile
   definitions, covariance and correlation matrices, least-squares `Fit` and
   `LinearModelFit` with standard errors, t-statistics, p-values, R² and
@@ -200,6 +236,7 @@ Correctness is checked two ways on every push, by
 | A command-line analysis script run on every column of the dataset | pandas | 124 | 0 |
 | Date arithmetic, time series, Excel files, SQL queries, joins and pivot tables | datetime, pandas, openpyxl, sqlite3 | 5,695 | 0 |
 | The million-row retail analysis, from cleaning counts to every customer's segment | pandas | 6,548 | 0 |
+| Logistic regression, classifiers and their measures, k-means, PCA | statsmodels, scikit-learn | 1,504 | 0 |
 
 Run them yourself with `cargo build -p lemma-console` and then
 `python validation/run_all.py` (needs the packages in
@@ -212,7 +249,7 @@ Clippy, Rust's linter, runs on every push.
 
 ## How it's built
 
-About 35,000 lines of Rust in three crates, with no computer-algebra or
+About 38,000 lines of Rust in three crates, with no computer-algebra or
 statistics libraries underneath: the parser, pattern matcher, evaluator,
 polynomial algebra, statistics, date arithmetic and plotting are all written
 here. The only mathematical dependency is `dashu` for big-integer arithmetic;
@@ -225,13 +262,13 @@ kernel/       the language and all the mathematics (lemma_kernel library)
   src/algebra/    polynomials, factoring, Solve, series, limits, integrals
   src/linalg/     matrices, eigensystems, decompositions
   src/ode/        DSolve, NDSolve (adaptive Dormand–Prince)
-  src/stats/      datasets, joins, CSV, Excel, SQL, dates, statistics, regression, tests, charts
+  src/stats/      datasets, joins, CSV, Excel, SQL, dates, statistics, regression, models, tests, charts
   src/graphics/   plots, 2D/3D layout, SVG
   src/typeset/    results as typeset mathematics, and LaTeX
   tests/          regression tests
 notebook/     the notebook window (egui)
 console/      a text front end
-validation/   cross-checks against NumPy, SciPy, pandas, SymPy, openpyxl and sqlite3
+validation/   cross-checks against NumPy, SciPy, pandas, statsmodels, scikit-learn, SymPy, openpyxl and sqlite3
 examples/     sample notebooks, data, and a script with a package (examples/scripts)
 ```
 
