@@ -9,8 +9,8 @@ Lemma reads the Wolfram Language and runs it in a notebook, as a Windows
 app or [in the browser](https://cjbatesii.github.io/lemma/). It reads CSV and
 Excel files and queries SQLite databases, handles dates, time series and
 messy text, joins and pivots tables, summarizes and groups them, fits
-regression and classification models, runs hypothesis tests and draws the
-charts, at the scale of a million rows. It also does the symbolic
+regression, classification and time-series models, forecasts, runs
+hypothesis tests and draws the charts, at the scale of a million rows. It also does the symbolic
 math underneath: exact arithmetic, algebra, calculus, differential equations
 and linear algebra. Results are cross-checked against NumPy, SciPy, pandas,
 statsmodels, scikit-learn and SymPy on every commit.
@@ -126,6 +126,29 @@ and groups customers with k-means. The notebook runs in about 45 seconds.
 The logistic regression, the classifier's probabilities and measures, k-means
 and PCA are all cross-checked against statsmodels and scikit-learn.
 
+## A fifth analysis: forecasting the Christmas rush
+
+[`examples/forecast.lnb`](examples/forecast.lnb) asks the retailer's
+planning question: standing on 1 September 2011, how much will it sell each
+week through the autumn, when the Christmas orders arrive? It fits models to
+the 92 weeks before and checks their forecasts against the 13 weeks that
+followed.
+
+![Forecast errors of four methods, and the seasonal ARIMA forecast with its 95% prediction limits against actual weekly revenue](docs/images/forecast.png)
+
+- Revenue follows the calendar: a week's revenue correlates 0.82 with the same
+  week a year earlier, and autumn weeks run at twice the spring's level.
+- Models without a yearly season miss the surge and put the quarter about 40%
+  too low.
+- The seasonal ARIMA, with its terms chosen by AIC, came down to "the same week
+  last year". Single weeks were off by 18% on average, but the quarter's total
+  came within 2.6% (3.02 million forecast, 3.10 million actual).
+- The 95% prediction limits held 10 of the 13 weeks. With one earlier autumn to
+  learn from, the model underestimates how much autumns differ: plan on the
+  quarter, and treat any one week as give or take a fifth.
+
+The fits, forecasts and limits are cross-checked against statsmodels.
+
 ## What it can do
 
 - **Data:** CSV, TSV and Excel import and export, and `Dataset` queries
@@ -148,6 +171,10 @@ and PCA are all cross-checked against statsmodels and scikit-learn.
   `ClassifierMeasurements` (accuracy, confusion matrix, precision, recall,
   F1, ROC curve and AUC); train/test splits with `RandomSample` and
   `TakeDrop`; k-means clustering (`FindClusters`) and `PrincipalComponents`.
+- **Time series and forecasting:** AR, MA, ARMA, ARIMA and seasonal ARIMA
+  processes; `TimeSeriesModelFit` by exact maximum likelihood with automatic
+  order selection; forecasts with prediction limits, also for dated data;
+  autocorrelation and partial autocorrelation functions; the Ljung-Box test.
 - **Statistics:** descriptive statistics with Mathematica's quantile
   definitions, covariance and correlation matrices, least-squares `Fit` and
   `LinearModelFit` with standard errors, t-statistics, p-values, R² and
@@ -237,6 +264,7 @@ Correctness is checked two ways on every push, by
 | Date arithmetic, time series, Excel files, SQL queries, joins and pivot tables | datetime, pandas, openpyxl, sqlite3 | 5,695 | 0 |
 | The million-row retail analysis, from cleaning counts to every customer's segment | pandas | 6,548 | 0 |
 | Logistic regression, classifiers and their measures, k-means, PCA | statsmodels, scikit-learn | 1,504 | 0 |
+| ARIMA and seasonal ARIMA fits, forecasts and limits, autocorrelations, Ljung-Box | statsmodels | 1,511 | 0 |
 
 Run them yourself with `cargo build -p lemma-console` and then
 `python validation/run_all.py` (needs the packages in
@@ -245,16 +273,16 @@ Run them yourself with `cargo build -p lemma-console` and then
 A weekly job also audits the dependencies for known vulnerabilities and
 fuzzes the kernel with thousands of malformed inputs; the
 [checks page](docs/CHECKS.md) describes it and logs each review.
-Clippy, Rust's linter, runs on every push.
+Clippy, Rust's linter, runs on every push, and any warning fails the build.
 
 ## How it's built
 
-About 36,000 lines of Rust in three crates, with no computer-algebra or
+About 38,000 lines of Rust in three crates, with no computer-algebra or
 statistics libraries underneath: the parser, pattern matcher, evaluator,
 polynomial algebra, statistics, date arithmetic and plotting are all written
 here. The only mathematical dependency is `dashu` for big-integer arithmetic;
 `calamine` and `rust_xlsxwriter` read and write Excel files, and `rusqlite`
-embeds SQLite; `regex` runs string patterns.
+embeds SQLite; `regex` runs string patterns; `jiff` reads the local time zone.
 
 ```
 kernel/       the language and all the mathematics (lemma_kernel library)
@@ -262,7 +290,7 @@ kernel/       the language and all the mathematics (lemma_kernel library)
   src/algebra/    polynomials, factoring, Solve, series, limits, integrals
   src/linalg/     matrices, eigensystems, decompositions
   src/ode/        DSolve, NDSolve (adaptive Dormand–Prince)
-  src/stats/      datasets, joins, CSV, Excel, SQL, dates, statistics, regression, models, tests, charts
+  src/stats/      datasets, joins, CSV, Excel, SQL, dates, statistics, regression, models, time series, tests, charts
   src/graphics/   plots, 2D/3D layout, SVG
   src/typeset/    results as typeset mathematics, and LaTeX
   tests/          regression tests

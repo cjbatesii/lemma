@@ -772,6 +772,90 @@ Not yet: other `Classify` methods (trees, nearest neighbours, boosting),
 `Predict`, cross-validation, and choosing the number of clusters
 automatically.
 
+## Round fourteen: forecasting
+
+Lemma now fits time-series models and forecasts with them.
+[`examples/forecast.lnb`](../examples/forecast.lnb) uses the retail data
+once more: standing on 1 September 2011, it forecasts weekly revenue through
+the autumn rush from the 92 weeks before, compares a seasonal ARIMA with
+models that ignore the season and with "the same week last year", and checks
+the forecasts and their 95% prediction limits against what happened. It runs
+in about 30 seconds.
+
+Processes, in Mathematica's form, with a constant c first when there is one:
+
+```
+ARProcess[{a1, a2}, v]            (* x[t] = a1 x[t-1] + a2 x[t-2] + e[t], Var[e] = v *)
+MAProcess[{b1}, v]                (* x[t] = e[t] + b1 e[t-1] *)
+ARMAProcess[c, {a1}, {b1}, v]
+ARIMAProcess[{a1}, d, {b1}, v]    (* the ARMA process of the d-th differences *)
+SARMAProcess[{a1}, {b1}, {s, {alpha1}, {beta1}}, v]
+SARIMAProcess[{a1}, d, {b1}, {s, {alpha1}, D, {beta1}}, v]
+RandomFunction[process, {n}]      (* a simulated path: a list of n values *)
+CorrelationFunction[process or data, {hmax}], PartialCorrelationFunction[...]
+```
+
+Fitting, forecasting and diagnostics:
+
+```
+m = TimeSeriesModelFit[data]                              (* ARIMA, orders chosen *)
+m = TimeSeriesModelFit[data, {"ARIMA", {1, 1, 1}}]
+m = TimeSeriesModelFit[data, {"SARIMA", 12}]              (* seasonal, orders chosen *)
+m = TimeSeriesModelFit[data, {"SARIMA", {{1, 0, 0}, {0, 1, 1}, 52}}]
+m["Process"], m["ParameterTable"], m["ErrorVariance"], m["AIC"], m["BIC"], m["AICc"]
+m["CandidateSelectionTable"], m["FitResiduals"], m["LjungBoxValues"]
+m[t]                                   (* the data at t, or a forecast beyond the end *)
+m["PredictionLimits"][t]               (* 95% limits; ConfidenceLevel -> 0.9 for others *)
+TimeSeriesForecast[m, {13}]            (* {t, forecast} pairs, t a date for dated data *)
+TimeSeriesForecast[process, data, {n}]
+AutocorrelationTest[data, k]           (* Ljung-Box p-value; also "BoxPierce" *)
+```
+
+The families are "AR", "MA", "ARMA", "ARIMA", "SARMA" and "SARIMA"; each
+order can be a number, `Automatic`, a list or a span of numbers to choose
+among. Data can be a list of numbers or `{date, value}` pairs spaced evenly in
+days or months; then forecasts carry dates, and a model can be evaluated at a
+date. `Method -> {"SelectionCriterion" -> "BIC"}` chooses by BIC instead of
+AIC (AIC tends to choose bigger models).
+
+How the fitting works, and how it differs from Mathematica:
+
+- Estimates maximize the exact Gaussian likelihood of the differenced series
+  (a Kalman filter on the state-space form), as statsmodels' `ARIMA` does; a
+  constant (the mean) is included only when nothing is differenced.
+  Standard errors come from the outer product of the score vectors. Forecasts
+  and prediction limits account for the uncertainty in the filter's last
+  state, which matters when the model is near a unit root.
+- Orders that are `Automatic` are searched over a grid (p, q up to 3, or up
+  to 2 with seasonal terms, which go up to 1), not by Mathematica's stepwise
+  search; d comes from the KPSS test and the seasonal difference from the
+  seasonal strength (over 0.64), as R's `auto.arima` does, and models with a
+  root within 1% of the unit circle are passed over. Lemma may therefore
+  choose a different model than Mathematica would.
+- `RandomFunction` and `TimeSeriesForecast` return lists, not `TemporalData`
+  objects, which Lemma does not have.
+- The likelihood does not depend on the data's units. statsmodels' default
+  start for differenced models does: on data in the hundreds of thousands it
+  reports a different seasonal fit than on the same data in thousands (found
+  while building the forecast notebook, and checked in the validation).
+
+Cross-check: `validation/check_forecast.py` compares 1,511 numbers with
+statsmodels: 42 ARIMA and seasonal ARIMA fits (log-likelihood, every
+coefficient within 2% of its standard error, standard errors, AIC, BIC, AICc,
+residuals, 12 forecasts and their prediction limits), forecasts from given
+processes, sample and theoretical autocorrelations and partial
+autocorrelations, and the Ljung-Box and Box-Pierce tests. Where Lemma found a
+higher likelihood than statsmodels (2 fits), statsmodels' own likelihood
+function confirms it at Lemma's estimates. None differ.
+
+Also new: `DateListPlot` puts only as many date labels on the axis as fit,
+at even steps of months; `Now` uses the jiff library for the local time zone
+(chrono is no longer maintained); and a test's message for an unknown
+property now names the function (`TTest::nprop`).
+
+Not yet: GARCH, exponential smoothing (Holt-Winters), regression with ARIMA
+errors, and missing values in time series.
+
 ## Planned: documentation
 
 - **One source for all documentation.** Each function gets one reference

@@ -190,6 +190,11 @@ fn fmt(e: &Expr, ctx: u16, st: Style) -> String {
     if h == "Dataset" && a.len() == 1 && !st.quotes {
         return dataset_text(&a[0]);
     }
+    if (h == "TimeSeriesModel" || h == "TimeSeriesPredictionLimits") && a.len() == 1 && a[0].has_head("Association") && !st.quotes {
+        if let Some(s) = crate::stats::ts::summary(e) {
+            return s;
+        }
+    }
     if (h == "ClassifierFunction" || h == "ClassifierMeasurementsObject") && a.len() == 1 && !st.quotes {
         if let Some(s) = crate::stats::learn::summary(e) {
             return s;

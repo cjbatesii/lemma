@@ -147,6 +147,12 @@ pub fn apply(k: &mut Kernel, head: &Expr, args: &[Expr]) -> R<Option<Expr>> {
     if head.has_head("FittedModel") && head.args().len() == 1 {
         return super::fit::apply_model(k, &head.args()[0], args);
     }
+    if head.has_head("TimeSeriesModel") && head.args().len() == 1 && head.args()[0].has_head("Association") {
+        return super::ts::apply_model(&head.args()[0], args);
+    }
+    if head.has_head("TimeSeriesPredictionLimits") && head.args().len() == 1 {
+        return Ok(super::ts::apply_limits(&head.args()[0], args));
+    }
     if head.has_head("ClassifierFunction") && head.args().len() == 1 {
         return super::learn::apply_classifier(k, &head.args()[0], args);
     }

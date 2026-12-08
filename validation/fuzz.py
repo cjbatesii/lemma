@@ -164,6 +164,21 @@ EDGE = [
     "{}[[;; ;; 2]]", "x = {1, 2}; x[[;; ;; 2]] = {}; x", "Orthogonalize[{{1, 1, 0}, {1, , 1}, {0, 1, 1}}]",
     "Orthogonalize[{{a, b, c}, {d, e, f}, {g, h, i}}]", "Orthogonalize[{{0, 0}, {0, 0}}]",
     "BarChart[<||>]", "BoxWhiskerChart[<||>]", "Histogram[<||>]", "PieChart[<||>]", "BarChart[<|a -> {}|>]",
+    # round fourteen: time series
+    "TimeSeriesModelFit[{}]", "TimeSeriesModelFit[{1, 1, 1, 1, 1, 1, 1, 1}]", "TimeSeriesModelFit[ConstantArray[0, 50], {\"ARIMA\", {2, 0, 2}}]",
+    "TimeSeriesModelFit[Range[60], {\"SARIMA\", {{1, 1, 1}, {1, 1, 1}, 12}}]", "TimeSeriesModelFit[Range[20], {\"SARIMA\", 400}]",
+    "TimeSeriesModelFit[Range[30], {\"ARIMA\", {31, 0, 0}}]", "TimeSeriesModelFit[Range[30], {\"ARIMA\", {0, 9, 0}}]", "TimeSeriesModelFit[Range[30] + 0., {\"AR\", {-1}}]",
+    "TimeSeriesModelFit[{1., 10.^300, -10.^300, 1., 2., 3., 1., 2.}]", "TimeSeriesModelFit[Range[50], {\"ARMA\", {1 ;; 0, 1}}]",
+    "TimeSeriesModelFit[Range[40] + 0., Method -> {\"SelectionCriterion\" -> \"XYZ\"}]", "TimeSeriesModelFit[Range[40] + 0., ConfidenceLevel -> 2]",
+    "TimeSeriesModelFit[{{DateObject[{2020, 1, 31}], 1}, {DateObject[{2020, 2, 29}], 2}, {DateObject[{2020, 3, 31}], 3}, {DateObject[{2020, 4, 30}], 1}, {DateObject[{2020, 5, 31}], 2}}]",
+    "m = TimeSeriesModelFit[Sin[Range[60.]]]; {m[0], m[-5], m[10^9], m[\"Nope\"], m[{1, 2}], m[\"PredictionLimits\"][x], m[\"PredictionLimits\"][{61, 62}]}",
+    "TimeSeriesForecast[ARProcess[{2}, 1], {1, 2, 3}, {5}]", "TimeSeriesForecast[MAProcess[{5}, 1], {1, 2, 3}, {5}]", "TimeSeriesForecast[ARProcess[{0.5}, 1], {}, {3}]",
+    "TimeSeriesForecast[ARProcess[{0.5}, 1], {1, 2}, {10^9}]", "TimeSeriesForecast[ARProcess[{0.5}, 1], {1, 2}, {3, 1}]", "TimeSeriesForecast[x, {1}, {1}]",
+    "RandomFunction[ARProcess[{1.5}, 1], {1000}]", "RandomFunction[ARProcess[{0.5}, 1], {10^12}]", "RandomFunction[ARProcess[{0.5}, -1], {5}]", "RandomFunction[ARProcess[{a}, 1], {5}]",
+    "RandomFunction[SARIMAProcess[{}, 0, {}, {10^6, {0.5}, 0, {}}, 1], {5}]", "RandomFunction[ARIMAProcess[{}, 20, {}, 1], {5}]",
+    "CorrelationFunction[{1}, {3}]", "CorrelationFunction[{1, 1, 1}, {1}]", "CorrelationFunction[ARProcess[{1}, 1], {3}]", "CorrelationFunction[ARProcess[{0.5}, 1], {10^9}]",
+    "PartialCorrelationFunction[{1, 2, 3}, {0}]", "PartialCorrelationFunction[MAProcess[{1}, 1], {5}]", "AutocorrelationTest[{1, 1, 1, 1}]", "AutocorrelationTest[{}]",
+    "AutocorrelationTest[{1, 2, 3, 4, 5}, 2, \"Nope\"]", "AutocorrelationTest[Range[10], Automatic, All]",
 ]
 
 TOKENS = list("[]{}(),;#&@'\"_.+-*/^=<>|!?~:") + [

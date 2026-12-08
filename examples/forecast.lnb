@@ -1,0 +1,56 @@
+{
+ "format": "lemma-notebook",
+ "version": 1,
+ "cells": [
+  {
+   "input": "(* Round fourteen: forecasting the Christmas season.\n   The online gift shop again. Standing on 1 September 2011, how much will it\n   sell each week through the autumn, when orders for Christmas arrive?\n   First, the same cleaning as the retail notebook (about 25 seconds). *)\nfile = \"data/online_retail_II.xlsx\";\nraw = Join @@ Table[Normal[Import[file, {\"Dataset\", s}]], {s, 2}];\nisProduct[code_] := IntegerQ[code] || StringMatchQ[code, DigitCharacter.. ~~ ___]\nsales = Dataset[DeleteDuplicates[raw]][Select[\n    !MissingQ[#[\"Customer ID\"]] && IntegerQ[#Invoice] && #Quantity > 0 && #Price > 0 && isProduct[#StockCode] &]][\n    All, Append[#, \"Revenue\" -> #Quantity #Price] &];\nLength[sales]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Weekly revenue, weeks starting on Monday. The data begin on Wednesday\n   1 December 2009 and end in the middle of the week of 5 December 2011,\n   which is left out as incomplete. Weeks with no sales (the shop closes over\n   Christmas) count as 0. *)\nstart = DateObject[{2009, 11, 30}];\nbyWeek = sales[GroupBy[Floor[DateDifference[start, #InvoiceDate]/7] &], Total, \"Revenue\"];\nweeks = Range[0, 104];\nweekly = Table[{DatePlus[start, {7 w, \"Day\"}], Round[Lookup[byWeek, w, 0], 0.01]}, {w, weeks}];\nrevenue = weekly[[All, 2]];\nDateListPlot[weekly, PlotLabel -> \"Weekly revenue (GBP)\", Joined -> True]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Is there a yearly pattern? Each week's revenue against the same week a\n   year earlier, and the autocorrelations at one week and at one year *)\nRound[CorrelationFunction[revenue, {1, 52}][[{1, -1}]], 0.01]\nRound[Correlation[revenue[[;; 53]], revenue[[53 ;;]]], 0.01]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Hold out the 13 weeks from 5 September to 28 November 2011, and fit\n   using only the 92 weeks before them *)\ntrain = weekly[[;; 92]];\ntest = weekly[[93 ;;]];\nactual = test[[All, 2]];\n{First[test][[1]], Last[test][[1]], Total[actual]}",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* A model with no yearly season: ARIMA with orders chosen by AIC. Without a\n   season it can only carry the recent level forward. *)\nplain = TimeSeriesModelFit[train, \"ARIMA\"]\nplainForecast = TimeSeriesForecast[plain, {13}][[All, 2]];",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* A seasonal ARIMA with a 52-week season: this year's weeks are last\n   year's weeks plus a short-memory ARMA part (orders chosen by AIC). With\n   two years of data the seasonal part can only be a difference. *)\nseasonal = TimeSeriesModelFit[train, {\"SARIMA\", {{Automatic, 0, Automatic}, {0, 1, 0}, 52}}]\nseasonal[\"CandidateSelectionTable\"]\n(* AIC chose no short-term terms at all: this week = the same week last year\n   plus noise. The noise's standard deviation is the typical surprise: *)\nseasonal[\"Process\"]\nRound[Sqrt[seasonal[\"ErrorVariance\"]]]\n(* are the residuals free of autocorrelation? (a large p-value says yes) *)\nAutocorrelationTest[seasonal[\"FitResiduals\"], 10]\nseasonalForecast = TimeSeriesForecast[seasonal, {13}][[All, 2]];",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Two simple baselines: the average of the last 13 weeks, and the same\n   week last year (a \"seasonal naive\" forecast) *)\nflat = ConstantArray[Mean[train[[-13 ;;, 2]]], 13];\nlastYear = train[[-52 ;; -40, 2]];\nscores[f_] := <|\"mean abs error\" -> Round[Mean[Abs[actual - f]]],\n    \"mean abs % error\" -> Round[100 Mean[Abs[actual - f]/actual], 0.1],\n    \"quarter total error %\" -> Round[100 (Total[f]/Total[actual] - 1), 0.1]|>;\nDataset[<|\"Average of last 13 weeks\" -> scores[flat], \"ARIMA (no season)\" -> scores[plainForecast],\n  \"Same week last year\" -> scores[lastYear], \"Seasonal ARIMA\" -> scores[seasonalForecast]|>]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* The forecasts against what happened, with the seasonal model's 95%\n   prediction limits *)\nlimits = seasonal[\"PredictionLimits\"][Range[93, 105]];\ndates = test[[All, 1]];\nDateListPlot[{train[[-30 ;;]], test, Transpose[{dates, seasonalForecast}], Transpose[{dates, limits[[All, 1]]}],\n    Transpose[{dates, limits[[All, 2]]}], Transpose[{dates, plainForecast}]}, Joined -> True,\n  PlotLegends -> {\"before\", \"actual\", \"seasonal ARIMA\", \"95% lower\", \"95% upper\", \"ARIMA, no season\"},\n  PlotLabel -> \"Autumn 2011: forecast from 1 September\", ImageSize -> Large]",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* How often did the actual week fall inside the 95% limits? *)\ninside = Count[Transpose[{actual, limits}], {a_, {lo_, hi_}} /; lo <= a <= hi]\nN[inside/13]\n(* the quarter as a whole: forecast and actual total revenue *)\n{Round[Total[seasonalForecast]], Round[Total[actual]]}",
+   "label": "",
+   "outputs": []
+  },
+  {
+   "input": "(* Findings\n\n   - Revenue follows the calendar. A week's revenue correlates 0.82 with the\n     same week a year earlier, and autumn weeks run at about twice the\n     spring's level as Christmas orders arrive.\n   - Forecasting September to November 2011 from data up to the end of\n     August: models without a yearly season miss the autumn surge entirely\n     and put the quarter about 40% too low.\n   - The seasonal ARIMA, with its short-term terms chosen by AIC, came down to\n     \"the same week last year\": no extra term earned its place. Its weekly\n     forecasts were off by 18% on average, but the quarter's total came within\n     2.6% (3.02 million forecast, 3.10 million actual).\n   - Weeks are noisy: the typical surprise is about 31,000, and the 95%\n     prediction limits held the actual figure in 10 of the 13 weeks (77%).\n     With one earlier season to learn from, the model cannot know how much\n     one autumn differs from the next, so its limits are too narrow.\n   - In practice: plan stock and staff on the seasonal forecast of the\n     quarter, and treat any single week's forecast as rough, give or take a\n     fifth.\n\n   Every fit and forecast here uses the same code as validation/check_forecast.py,\n   which compares it with statsmodels. *)\n",
+   "label": "",
+   "outputs": []
+  }
+ ]
+}

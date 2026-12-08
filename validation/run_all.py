@@ -16,6 +16,7 @@ CHECKS = [
     ("Dates, time series, Excel, SQL, joins and pivots (datetime, pandas, openpyxl, sqlite3)", "check_realdata.py"),
     ("The million-row retail analysis, redone from the Excel file (pandas)", "check_retail.py"),
     ("Logistic regression, classifiers, k-means and PCA (statsmodels, scikit-learn)", "check_models.py"),
+    ("ARIMA and seasonal ARIMA fits, forecasts, autocorrelations and Ljung-Box tests (statsmodels)", "check_forecast.py"),
 ]
 
 failed = []

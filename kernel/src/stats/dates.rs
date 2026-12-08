@@ -347,9 +347,9 @@ pub fn looks_like_iso_date(s: &str) -> bool {
 fn now() -> D {
     #[cfg(not(target_arch = "wasm32"))]
     {
-        use chrono::{Datelike, Timelike};
-        let t = chrono::Local::now();
-        D { y: t.year() as i64, mo: t.month() as i64, d: t.day() as i64, h: t.hour() as i64, mi: t.minute() as i64, s: t.second() as f64 + t.nanosecond() as f64 / 1e9, n: 6 }
+        // the system time zone's local time
+        let t = jiff::ZonedDateTime::now();
+        D { y: t.year() as i64, mo: t.month() as i64, d: t.day() as i64, h: t.hour() as i64, mi: t.minute() as i64, s: t.second() as f64 + t.subsec_nanosecond() as f64 / 1e9, n: 6 }
     }
     #[cfg(target_arch = "wasm32")]
     {
@@ -481,7 +481,7 @@ fn unit_of(u: &str) -> Option<&'static str> {
 
 /// Add n units to a date. Adding months keeps the day where it can, and
 /// otherwise uses the month's last day (31 Jan + 1 month = 29 Feb in 2024).
-fn add(d: D, n: f64, unit: &str) -> Option<D> {
+pub(crate) fn add(d: D, n: f64, unit: &str) -> Option<D> {
     if n.is_nan() || n.abs() >= MAX_SECONDS {
         return None;
     }
@@ -937,24 +937,31 @@ fn date_list_plot(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
             None => return Ok(None),
         };
         let mut ticks = Vec::new();
+        // as many labels as fit across the plot: about 70 pixels each, with
+        // less room when a legend takes the right-hand side
+        let opt_of = |name: &str| opts.iter().find(|o| o.args().first().is_some_and(|x| x.is_sym(name))).map(|o| o.args()[1].clone());
+        let mut width = crate::graphics::build::image_width(opt_of("ImageSize").as_ref(), 400.0) as f64;
+        if opt_of("PlotLegends").is_some() {
+            width *= 0.7;
+        }
+        let fit = ((width - 60.0) / 70.0).floor().max(2.0);
         if span_days > 45.0 {
-            // month starts, thinned so there are at most about 12 labels
-            let months = (span_days / 30.0).ceil() as i64 + 1;
-            let every = ((months as f64 / 12.0).ceil() as i64).max(1);
+            // month starts, every 1, 2, 3, 4, 6 or 12 months (whichever is the
+            // smallest that fits), on months that divide the year evenly
+            let months = (span_days / 30.44).ceil() + 1.0;
+            let every = [1, 2, 3, 4, 6, 12, 24, 36].into_iter().find(|e| (months / *e as f64).ceil() <= fit).unwrap_or(36);
             let mut d = D { y: first.y, mo: first.mo, d: 1, h: 0, mi: 0, s: 0.0, n: 2 };
-            let mut i = 0;
             while d.abs() <= hi {
-                if d.abs() >= lo && i % every == 0 {
+                if d.abs() >= lo && ((d.y * 12 + d.mo - 1) % every) == 0 {
                     ticks.push(Expr::list(vec![Expr::Real((d.abs() - lo) / 86400.0), Expr::string(&format!("{} {}", &MONTHS[(d.mo - 1) as usize][..3], d.y))]));
                 }
                 d = match add(d, 1.0, "Month") {
                     Some(d) => d,
                     None => break,
                 };
-                i += 1;
             }
         } else {
-            let every = ((span_days / 10.0).ceil() as i64).max(1);
+            let every = ((span_days / (fit + 1.0)).ceil() as i64).max(1);
             let mut i = 0;
             while (i as f64) <= span_days {
                 let d = match add(first, i as f64, "Day") {

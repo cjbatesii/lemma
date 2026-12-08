@@ -109,7 +109,7 @@ fn percent(alpha: f64) -> String {
 }
 
 /// The p-value, or the property asked for.
-fn report(k: &mut Kernel, o: &Outcome, prop: Option<&Expr>, opts: &[(String, Expr)]) -> R<Option<Expr>> {
+fn report(k: &mut Kernel, who: &str, o: &Outcome, prop: Option<&Expr>, opts: &[(String, Expr)]) -> R<Option<Expr>> {
     let alpha = match opt(opts, "SignificanceLevel") {
         Some(v) => crate::builtins::arith::nvalue(k, v)?.unwrap_or(0.05),
         None => 0.05,
@@ -166,7 +166,7 @@ fn report(k: &mut Kernel, o: &Outcome, prop: Option<&Expr>, opts: &[(String, Exp
             Some(name) => match one(name) {
                 Some(v) => Ok(Some(v)),
                 None => {
-                    k.message(o.test, "nprop", &format!("\"{}\" is not a property of the test.", name));
+                    k.message(who, "nprop", &format!("\"{}\" is not a property of the test.", name));
                     Ok(None)
                 }
             },
@@ -270,7 +270,7 @@ fn ttest(k: &mut Kernel, e: &Expr, paired: bool) -> R<Option<Expr>> {
         let t = (mean(&x) - mu) / (var(&x) / n).sqrt();
         Outcome { test: "T test", stat: t, p: t_p(t, n - 1.0, alt), df: Some(n - 1.0), null: format!("the mean of the population is equal to {}", fmt_num(mu)), extra: vec![] }
     };
-    report(k, &o, prop.as_ref(), &opts)
+    report(k, if paired { "PairedTTest" } else { "TTest" }, &o, prop.as_ref(), &opts)
 }
 
 /// Groups for ANOVA: {{group, value}, ...} or a list of samples.
@@ -405,7 +405,56 @@ fn correlation_test(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
     };
     let o = correlation_outcome(&x, &y, alternative(&opts));
     let prop = pos.iter().skip(1).find(|p| p.as_str().is_some() || p.is_sym("All") || p.is_list()).cloned();
-    report(k, &o, prop.as_ref(), &opts)
+    report(k, "CorrelationTest", &o, prop.as_ref(), &opts)
+}
+
+/// AutocorrelationTest[data, k, test]: Ljung-Box (the default) or Box-Pierce
+/// on the first k autocorrelations; k = Automatic is Ceiling[Log[n]].
+fn autocorrelation_test(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
+    let (pos, opts) = split(e.args());
+    let x = match pos.first() {
+        Some(d) => match nums(k, d)? {
+            Some(x) if x.len() >= 3 => x,
+            _ => return Ok(None),
+        },
+        None => return Ok(None),
+    };
+    let n = x.len();
+    let lag = match pos.get(1) {
+        None => None,
+        Some(v) if v.is_sym("Automatic") => None,
+        Some(v) => match v.as_i64() {
+            Some(h) if h >= 1 && (h as usize) < n => Some(h as usize),
+            _ => {
+                k.message("AutocorrelationTest", "lag", "The lag must be a positive integer less than the length of the data.");
+                return Ok(None);
+            }
+        },
+    }
+    .unwrap_or_else(|| ((n as f64).ln().ceil() as usize).clamp(1, n - 1));
+    let mut prop = pos.get(2).cloned();
+    let mut which = "LjungBox";
+    if let Some(p) = &prop {
+        match p.as_str() {
+            Some("LjungBox") => prop = None,
+            Some("BoxPierce") => {
+                which = "BoxPierce";
+                prop = None;
+            }
+            _ => {}
+        }
+    }
+    let (lb, bp) = super::ts::ljung_box(&x, lag);
+    let stat = if which == "BoxPierce" { bp } else { lb };
+    let o = Outcome {
+        test: if which == "BoxPierce" { "Box-Pierce test" } else { "Ljung-Box test" },
+        stat,
+        p: super::dist::gamma_q(lag as f64 / 2.0, stat / 2.0),
+        df: Some(lag as f64),
+        null: format!("the first {} autocorrelations are 0", lag),
+        extra: vec![],
+    };
+    report(k, "AutocorrelationTest", &o, prop.as_ref().filter(|p| !p.is_sym("Automatic")), &opts)
 }
 
 /// IndependenceTest[{x, y}]: Pearson correlation for numbers, Pearson's
@@ -429,7 +478,7 @@ fn independence_test(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
         };
         if x.len() == y.len() && !(categorical(&x) && categorical(&y)) {
             let o = correlation_outcome(&x, &y, alternative(&opts));
-            return report(k, &o, prop.as_ref(), &opts);
+            return report(k, "IndependenceTest", &o, prop.as_ref(), &opts);
         }
     }
     // contingency table, categories in order of first appearance
@@ -479,7 +528,7 @@ fn independence_test(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
         null: "the variables are independent".to_string(),
         extra: vec![("ContingencyTable".to_string(), c("TableForm", vec![Expr::list(table)]))],
     };
-    report(k, &o, prop.as_ref(), &opts)
+    report(k, "IndependenceTest", &o, prop.as_ref(), &opts)
 }
 
 fn level(k: &mut Kernel, opts: &[(String, Expr)]) -> R<f64> {
@@ -540,6 +589,7 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
         "IndependenceTest" => independence_test(k, e),
         "MeanCI" => mean_ci(k, e),
         "MeanDifferenceCI" => mean_difference_ci(k, e),
+        "AutocorrelationTest" => autocorrelation_test(k, e),
         _ => return None,
     };
     match r {
@@ -549,7 +599,7 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
 }
 
 pub const NAMES: &[&str] = &[
-    "TTest", "PairedTTest", "ANOVA", "CorrelationTest", "IndependenceTest", "MeanCI", "MeanDifferenceCI", "AlternativeHypothesis",
+    "TTest", "PairedTTest", "ANOVA", "CorrelationTest", "IndependenceTest", "MeanCI", "MeanDifferenceCI", "AutocorrelationTest", "AlternativeHypothesis",
     "SignificanceLevel", "VerifyTestAssumptions", "ConfidenceLevel", "EqualVariances",
 ];
 

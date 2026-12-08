@@ -237,3 +237,47 @@ times (24,683 cases) as the fixes went in; its three crash or hang findings
 are in the table, and the last run, on the final build with 43 more edge
 cases for everything above, found nothing. The only other slow case was the
 known symbolic `Correlation` one. The audit still reports no vulnerabilities.
+
+### 8 December 2026, round fourteen (forecasting)
+
+Dependencies: `chrono` (marked unmaintained, RUSTSEC-2026-0543) is replaced
+by `jiff` 1.1, used only to read the local time for `Now`; `jiff` reads the
+system time zone on Linux, macOS and Windows. The audit now reports no
+vulnerabilities and the four older notices only (unmaintained font and Linux
+desktop crates under the window toolkit). statsmodels was already among the
+validation libraries; nothing else was added.
+
+The new time-series functions gained 36 fuzzer edge cases (empty, constant
+and enormous series; impossible orders and periods; explosive and
+non-invertible processes; dates of uneven spacing; forecasts of zero or a
+billion steps), and the forecast notebook joined the mutation pool on the
+1,000-row retail sample, where most weeks are empty. The edge cases and the
+new tests found three faults before release, all fixed:
+
+| Found | Cause | Fix |
+|---|---|---|
+| `TimeSeriesForecast[..., {0}]` stopped the program | The step range 1 to 0 underflowed | Fewer than one step gives a message |
+| `TimeSeriesModelFit[Range[20], {"SARIMA", 400}]` never finished | A 400-step season gave a state of about 800 numbers, filtered at every step | A season at least as long as the data is refused; candidates whose state is longer than the data (or 200) are skipped |
+| A bad `ConfidenceLevel` returned unevaluated without a word | No message was written | It says what is wrong |
+
+Checking the new code against statsmodels also showed one thing about
+statsmodels itself: its default start for differenced models (an
+"approximately diffuse" variance of one million) makes the fit depend on the
+data's units once the numbers run into the hundreds of thousands. On the
+retail weekly revenue it gives a seasonal error variance of 6.6 × 10^8; on the
+same data in thousands of pounds, scaled back, 9.708 × 10^8, which is the
+exact value and Lemma's. Lemma's likelihood of the differenced series has no
+such dependence, and the cross-check now verifies that multiplying the data by
+10,000 leaves Lemma's coefficients unchanged.
+
+Two older display faults were fixed: `DateListPlot` crowded up to twelve
+date labels into a 400-pixel axis, where they overlapped (it now fits the
+count to the width, at even steps of months), and a hypothesis test's message
+for an unknown property was named after the test's description
+(`T test::nprop`) instead of the function (`TTest::nprop`).
+
+After the fixes: 107 tests pass; clippy reports nothing (it caught five
+NaN-guard and style lapses in the new code first, under the new rule that
+fails the build on any warning); the nine cross-checks show 0 differences in
+17,918 comparisons, 1,511 of them new; and three fuzz runs (10,719 cases) found
+no crashes, the one slow case being the known symbolic `Correlation` one.

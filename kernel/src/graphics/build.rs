@@ -66,7 +66,7 @@ fn truth(e: &Expr) -> Option<bool> {
     }
 }
 
-fn image_width(e: Option<&Expr>, default: f32) -> f32 {
+pub(crate) fn image_width(e: Option<&Expr>, default: f32) -> f32 {
     let e = match e {
         Some(e) => e,
         None => return default,
