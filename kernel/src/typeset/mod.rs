@@ -375,7 +375,7 @@ fn times(a: &[Expr], cx: Cx) -> B {
         d.extend(den_f);
         let bottom = product(&d, cx, true);
         if cx.script {
-            let wrap_top = num_f.len() + usize::from(coef.as_ref().map_or(false, |c| !num::is_exact_one(c) && !matches!(c, Expr::Rat(_)))) > 1;
+            let wrap_top = num_f.len() + usize::from(coef.as_ref().is_some_and(|c| !num::is_exact_one(c) && !matches!(c, Expr::Rat(_)))) > 1;
             let top_b = if wrap_top { paren(top_b) } else { top_b };
             let bottom = if d.len() > 1 || (d.len() == 1 && prec(&d[0]) <= P_TIMES) { paren(bottom) } else { bottom };
             row(vec![top_b, t("/"), bottom])

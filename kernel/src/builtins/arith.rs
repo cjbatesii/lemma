@@ -679,7 +679,7 @@ pub fn constant_value(e: &Expr) -> Option<f64> {
         "Degree" => Some(std::f64::consts::PI / 180.0),
         "GoldenRatio" => Some((1.0 + 5f64.sqrt()) / 2.0),
         "EulerGamma" => Some(std::f64::consts::EULER_GAMMA),
-        "Catalan" => Some(0.915_965_594_177_219_0),
+        "Catalan" => Some(0.915_965_594_177_219),
         _ => None,
     }
 }
@@ -1115,11 +1115,10 @@ fn log(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
                 return Ok(Some(c("Times", vec![Expr::int(-1), Expr::sym("Infinity")])));
             }
         }
-        Expr::Rat(r) => {
-            if r.numerator() == &ib(1) {
+        Expr::Rat(r)
+            if r.numerator() == &ib(1) => {
                 return Ok(Some(c("Times", vec![Expr::int(-1), c("Log", vec![Expr::Int(IBig::from(r.denominator().clone()))])])));
             }
-        }
         _ => {}
     }
     if x.is_sym("E") {

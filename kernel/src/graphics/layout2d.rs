@@ -82,7 +82,7 @@ fn axis_ticks(s: &Scene2, axis: usize, lo: f64, hi: f64, target: f64) -> Ticks {
 
 pub fn ticks(lo: f64, hi: f64, target: f64) -> Ticks {
     let span = hi - lo;
-    if !(span > 0.0) || !span.is_finite() {
+    if !span.is_finite() || span <= 0.0 {
         return Ticks { major: vec![], minor: vec![], labels: vec![] };
     }
     let (step, minor_step) = nice_step(span, target);

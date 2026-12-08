@@ -113,7 +113,7 @@ pub fn norm_ppf(p: f64) -> f64 {
     if p >= 1.0 {
         return f64::INFINITY;
     }
-    const A: [f64; 6] = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2, 1.383577518672690e2, -3.066479806614716e1, 2.506628277459239];
+    const A: [f64; 6] = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2, 1.383_577_518_672_69e2, -3.066479806614716e1, 2.506628277459239];
     const B: [f64; 5] = [-5.447609879822406e1, 1.615858368580409e2, -1.556989798598866e2, 6.680131188771972e1, -1.328068155288572e1];
     const C: [f64; 6] = [-7.784894002430293e-3, -3.223964580411365e-1, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
     const D: [f64; 4] = [7.784695709041462e-3, 3.224671290700398e-1, 2.445134137142996, 3.754408661907416];
@@ -729,8 +729,8 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
                 };
                 let shape: Vec<usize> = match a.get(1) {
                     None => vec![],
-                    Some(n) if n.as_i64().map_or(false, |v| v >= 0) => vec![n.as_i64().unwrap() as usize],
-                    Some(l) if l.is_list() && l.args().iter().all(|x| x.as_i64().map_or(false, |v| v >= 0)) => l.args().iter().map(|x| x.as_i64().unwrap() as usize).collect(),
+                    Some(n) if n.as_i64().is_some_and(|v| v >= 0) => vec![n.as_i64().unwrap() as usize],
+                    Some(l) if l.is_list() && l.args().iter().all(|x| x.as_i64().is_some_and(|v| v >= 0)) => l.args().iter().map(|x| x.as_i64().unwrap() as usize).collect(),
                     _ => return Ok(None),
                 };
                 if crate::builtins::too_many(k, "RandomVariate", &shape.iter().map(|&n| n as i64).collect::<Vec<_>>()) {

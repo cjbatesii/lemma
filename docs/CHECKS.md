@@ -202,3 +202,38 @@ codebase already has (index loops in numeric code), and
 the eight cross-checks show 0 differences in 16,407 comparisons, 1,504 of
 them new (logistic regression against statsmodels; classifiers, k-means and
 PCA against scikit-learn).
+
+### 8 December 2026, follow-up review (0.13.1)
+
+Prompted by a crash seen but not followed up in the round-thirteen review
+(`Table[1, {10^12}]`), this pass swept every function that builds a list for
+the same fault, cleared the clippy backlog, and ran the fuzzer again. It found
+four wrong answers and five kinds of crash or hang, all present before this
+round and all now fixed with tests:
+
+| Found | Cause | Fix |
+|---|---|---|
+| `Table`, `Array`, `RandomReal`, `RandomInteger`, `RandomVariate`, `DiagonalMatrix`, `UnitVector` and `BinCounts` with a trillion elements stopped the program | They built the whole result before checking its size | One shared check refuses more than 50 million elements with a `toolong` message (as `Range` always did); `Table` checks each iterator against the elements it may still build, before building any |
+| **Wrong answer:** `Sum[i, {i, 10^30}]` gave 0 and `Product[i, {i, 10^30}]` gave 1 | An iterator count beyond 2^63 became zero steps | Huge numeric sums use the closed form (the exact 60-digit answer here); with none, `Sum` and `Product` give a message and stay unevaluated. `Do` with such a count now really loops, as in Mathematica, and can be stopped |
+| **Wrong answer:** `N[Sum[1/i^2, {i, 1, 10^20}]]` gave 46.63, not 1.645 | `N` turned the order of `HarmonicNumber[n, 2]` into 2.0, which was read as order 1 | The order is read correctly; generalized harmonic numbers of real argument evaluate through the Hurwitz zeta (checked against mpmath). `HarmonicNumber[5, 1/2]`, which gave 137/60, now stays unevaluated |
+| **Wrong answer:** `Range[10][[1 ;; 10 ;; 2]]` gave `{1, 2}` | `a ;; b ;; c` was parsed as a span inside a span, and `Part` had no steps | It parses as `Span[a, b, c]`; `Part` and part assignment take steps, including negative ones and `;; ;; -1` to reverse |
+| `list[[1 ;; {}]]` crashed (fuzzer) | A span ending in an empty list was indexed | Such a span is refused |
+| `Orthogonalize` of a 3 × 3 matrix with one symbol never finished (fuzzer) | Each vector was normalized before the next projection, nesting square roots, and every symbolic entry was simplified | Gram–Schmidt projects on the unnormalized vectors and simplifies only exact numeric results; a fully symbolic 3 × 3 takes 0.3 s. Exact results are unchanged, and a complex example now comes out simplified |
+| `BarChart[<||>]` crashed (fuzzer) | No data sets, and the first was indexed | Returns unevaluated |
+
+Clippy: the 120 warnings (all style, none flagged as a likely bug) are
+cleared, 60 by clippy's own fixes (reviewed) and the rest by hand: negated
+comparisons that deliberately catch NaN now say so with `is_nan()`, long types
+got names, and the arithmetic methods on the complex type keep their names
+with a note. One lint, `needless_range_loop`, is allowed for the kernel: the
+matrix code indexes several arrays with the same i and j, as the formulas do,
+and iterator chains would make it harder to check. CI now fails on any clippy
+warning, so new ones cannot pile up. (A new Rust release can add lints; if one
+turns CI red with no code change, that is the cause.)
+
+After the fixes: 98 tests pass; clippy reports nothing; the eight
+cross-checks show 0 differences in 16,407 comparisons. The fuzzer ran seven
+times (24,683 cases) as the fixes went in; its three crash or hang findings
+are in the table, and the last run, on the final build with 43 more edge
+cases for everything above, found nothing. The only other slow case was the
+known symbolic `Correlation` one. The audit still reports no vulnerabilities.

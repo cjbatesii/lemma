@@ -82,7 +82,10 @@ fn numbers(k: &mut Kernel, e: &Expr) -> R<Option<Vec<f64>>> {
 }
 
 /// Several data sets, or one: a list of lists (or an association of lists).
-fn datasets(k: &mut Kernel, e: &Expr) -> R<Option<(Vec<Vec<f64>>, Vec<String>)>> {
+/// Several data sets and their labels.
+type Sets = (Vec<Vec<f64>>, Vec<String>);
+
+fn datasets(k: &mut Kernel, e: &Expr) -> R<Option<Sets>> {
     let multi = (e.is_list() && !e.args().is_empty() && e.args().iter().all(|x| x.is_list() || is_assoc(x)))
         || (is_assoc(e) && e.args().iter().all(|r| r.args()[1].is_list()));
     if multi {
@@ -107,7 +110,7 @@ fn label(e: &Expr) -> String {
 }
 
 fn nice(w: f64) -> f64 {
-    if !(w > 0.0) || !w.is_finite() {
+    if !w.is_finite() || w <= 0.0 {
         return 1.0;
     }
     let p = 10f64.powf(w.log10().floor());
@@ -270,6 +273,10 @@ fn bar_chart(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
         Some(s) => s,
         None => return Ok(None),
     };
+    // an empty association: no data sets at all
+    if groups.is_empty() {
+        return Ok(None);
+    }
     let multi = groups.len() > 1 || (data.is_list() && data.args().iter().all(|x| x.is_list()));
     // one data set: bar i at x = i; several: groups of bars
     let mut labels: Vec<String> = if is_assoc(&data) && !multi { data.args().iter().map(|r| label(&r.args()[0])).collect() } else { keys.clone() };

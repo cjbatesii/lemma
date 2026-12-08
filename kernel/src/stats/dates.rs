@@ -114,7 +114,7 @@ impl D {
     }
 
     fn from_abs(t: f64, n: usize) -> Option<D> {
-        if !(t.abs() < MAX_SECONDS) {
+        if t.is_nan() || t.abs() >= MAX_SECONDS {
             return None;
         }
         let days = (t / 86400.0).floor();
@@ -227,7 +227,7 @@ pub fn date_of(e: &Expr) -> Option<D> {
         }
         // each part within the range, so carrying it into years stays in range
         let limits = [MAX_YEARS, MAX_YEARS * 12.0, MAX_YEARS * 365.0, MAX_YEARS * 8760.0, MAX_YEARS * 525600.0, MAX_SECONDS];
-        if v.iter().zip(limits).any(|(x, l)| !(x.abs() < l)) {
+        if v.iter().zip(limits).any(|(x, l)| x.is_nan() || x.abs() >= l) {
             return None;
         }
         let whole = |i: usize| v[i].floor() as i64;
@@ -482,7 +482,7 @@ fn unit_of(u: &str) -> Option<&'static str> {
 /// Add n units to a date. Adding months keeps the day where it can, and
 /// otherwise uses the month's last day (31 Jan + 1 month = 29 Feb in 2024).
 fn add(d: D, n: f64, unit: &str) -> Option<D> {
-    if !(n.abs() < MAX_SECONDS) {
+    if n.is_nan() || n.abs() >= MAX_SECONDS {
         return None;
     }
     let whole = n.trunc() as i64;
@@ -494,7 +494,8 @@ fn add(d: D, n: f64, unit: &str) -> Option<D> {
                 "Quarter" => 3,
                 _ => 1,
             };
-            if !(((d.y as f64) + months as f64 / 12.0).abs() < MAX_YEARS) {
+            let year = (d.y as f64) + months as f64 / 12.0;
+            if year.is_nan() || year.abs() >= MAX_YEARS {
                 return None;
             }
             let m0 = d.mo - 1 + months;
@@ -776,11 +777,7 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
             let (n, u) = st[0];
             let mut out = Vec::new();
             let mut i = 0.0;
-            loop {
-                let d = match add(d1, n * i, u) {
-                    Some(d) => d,
-                    None => break,
-                };
+            while let Some(d) = add(d1, n * i, u) {
                 if d.abs() > d2.abs() + 1e-6 || out.len() > 1_000_000 {
                     break;
                 }

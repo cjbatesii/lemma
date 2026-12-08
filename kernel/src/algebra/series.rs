@@ -445,7 +445,7 @@ pub fn expand(k: &mut Kernel, e: &Expr, x: &Expr, at: Point, n: i64) -> R<Option
             Some(s) => s,
             None => return Ok(None),
         };
-        if s.o >= n + 1 {
+        if s.o > n {
             let keep = (n + 1 - s.v).max(0) as usize;
             let mut cs = s.c.clone();
             cs.truncate(keep);

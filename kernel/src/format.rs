@@ -274,6 +274,7 @@ fn fmt(e: &Expr, ctx: u16, st: Style) -> String {
         ("LessEqual", l) if l >= 2 => binop(a, " <= ", 290, ctx, st),
         ("GreaterEqual", l) if l >= 2 => binop(a, " >= ", 290, ctx, st),
         ("Span", 2) => paren(format!("{};;{}", fmt(&a[0], 306, st), fmt(&a[1], 306, st)), 305, ctx),
+        ("Span", 3) => paren(format!("{};;{};;{}", fmt(&a[0], 306, st), fmt(&a[1], 306, st), fmt(&a[2], 306, st)), 305, ctx),
         ("Dot", l) if l >= 2 => binop(a, ".", 490, ctx, st),
         ("StringJoin", l) if l >= 2 => binop(a, " <> ", 600, ctx, st),
         ("Factorial", 1) => paren(format!("{}!", fmt(&a[0], 611, st)), 610, ctx),
@@ -297,7 +298,7 @@ fn fmt(e: &Expr, ctx: u16, st: Style) -> String {
         ("BlankSequence", 1) => format!("__{}", fmt(&a[0], 1000, st)),
         ("BlankNullSequence", 0) => "___".into(),
         ("BlankNullSequence", 1) => format!("___{}", fmt(&a[0], 1000, st)),
-        ("Pattern", 2) if matches!(a[0], Expr::Sym(_)) && a[1].head_name().map_or(false, |h| h.starts_with("Blank")) => {
+        ("Pattern", 2) if matches!(a[0], Expr::Sym(_)) && a[1].head_name().is_some_and(|h| h.starts_with("Blank")) => {
             format!("{}{}", fmt(&a[0], 1000, st), fmt(&a[1], 1000, st))
         }
         ("Optional", 1) => format!("{}.", fmt(&a[0], 1000, st)),

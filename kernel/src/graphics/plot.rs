@@ -422,7 +422,10 @@ pub(crate) fn auto_range(curves: &[Curve], dim: usize, all: bool) -> Option<[f64
     res
 }
 
-fn y_range_option(k: &mut Kernel, o: &[(String, Expr)]) -> R<(Option<[f64; 2]>, Option<[f64; 2]>, bool)> {
+/// The x range, the y range, and whether PlotRange -> All was given.
+type Ranges = (Option<[f64; 2]>, Option<[f64; 2]>, bool);
+
+fn y_range_option(k: &mut Kernel, o: &[(String, Expr)]) -> R<Ranges> {
     // returns (explicit x, explicit y, All)
     let v = match opt(o, "PlotRange") {
         Some(v) => k.eval(v)?,
@@ -600,7 +603,7 @@ fn plot(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
     let fs = functions(k, &pos[0], &[x.as_str()], false)?;
     let n = int_opt(k, &o, "PlotPoints", 50, 5, 1000)?;
     let maxrec = int_opt(k, &o, "MaxRecursion", 6, 0, 15)?;
-    let jumps = !opt(&o, "Exclusions").map_or(false, |v| v.is_sym("None"));
+    let jumps = !opt(&o, "Exclusions").is_some_and(|v| v.is_sym("None"));
     let mut cs = Vec::new();
     for (f, vars, _) in &fs {
         let vr: Vec<&str> = vars.iter().map(|s| s.as_str()).collect();
@@ -784,7 +787,7 @@ fn list_plot(k: &mut Kernel, e: &Expr, lines: bool) -> R<Option<Expr>> {
             v
         }
     };
-    let joined = lines || opt(&o, "Joined").map_or(false, |v| v.is_true());
+    let joined = lines || opt(&o, "Joined").is_some_and(|v| v.is_true());
     let fill = fill_spec(k, &o, sets.len())?;
     let mut groups = Vec::new();
     let mut styles = Vec::new();
@@ -814,7 +817,7 @@ fn list_plot(k: &mut Kernel, e: &Expr, lines: bool) -> R<Option<Expr>> {
                 FillTo::Curve(_) => 0.0,
             };
             if joined {
-                if let Some(f) = fill_group(&[good.clone()], &move |_| basev, c("Directive", vec![color::to_expr(color::palette(i)), c("Opacity", vec![real(0.22)]), c("EdgeForm", vec![])])) {
+                if let Some(f) = fill_group(std::slice::from_ref(&good), &move |_| basev, c("Directive", vec![color::to_expr(color::palette(i)), c("Opacity", vec![real(0.22)]), c("EdgeForm", vec![])])) {
                     groups.push(f);
                 }
             } else {

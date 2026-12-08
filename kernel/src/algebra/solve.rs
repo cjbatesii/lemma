@@ -263,7 +263,7 @@ fn inverse_roots(k: &mut Kernel, e: &Expr, w: &Expr, v: &Expr) -> R<Result<Vec<E
                 if let Expr::Rat(_) = &wa[1] {
                     // u^(2/3) = r has u = r^(3/2) and u = -r^(3/2)
                     let num_ = k.eval(&c("Numerator", vec![wa[1].clone()]))?;
-                    if num_.as_i64().map_or(false, |n| n % 2 == 0) {
+                    if num_.as_i64().is_some_and(|n| n % 2 == 0) {
                         let q = k.eval(&c("Plus", vec![wa[0].clone(), c("Times", vec![Expr::int(1), root.clone()])]))?;
                         match univariate_roots(k, &q, v)? {
                             Ok(rs) => out.extend(rs),
@@ -360,7 +360,7 @@ fn rec(k: &mut Kernel, eqs: Vec<Expr>, vars: Vec<Expr>) -> R<Result<Vec<Sol>, Un
         for v in &vars {
             if let Some((a, b)) = linear_in(k, e, v)? {
                 let numeric = a.is_number();
-                let better = best.as_ref().map_or(true, |x| numeric && !x.4);
+                let better = best.as_ref().is_none_or(|x| numeric && !x.4);
                 if better {
                     best = Some((i, v.clone(), a, b, numeric));
                 }

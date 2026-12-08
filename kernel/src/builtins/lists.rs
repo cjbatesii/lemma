@@ -948,9 +948,34 @@ fn part_index(len: usize, i: &Expr) -> Option<Vec<usize>> {
         return Some(v);
     }
     if i.has_head("Span") && i.args().len() == 2 {
-        let f = part_index(len, &i.args()[0])?[0];
-        let t = if i.args()[1].is_sym("All") { len } else { part_index(len, &i.args()[1])?[0] };
+        // each end of a span is a single position, never a list
+        if i.args().iter().any(|x| x.is_list()) {
+            return None;
+        }
+        let f = *part_index(len, &i.args()[0])?.first()?;
+        let t = if i.args()[1].is_sym("All") { len } else { *part_index(len, &i.args()[1])?.first()? };
         return Some((f..=t).collect());
+    }
+    // a ;; b ;; step, the step possibly negative (-1 ;; 1 ;; -1 reverses)
+    if i.has_head("Span") && i.args().len() == 3 {
+        if i.args().iter().any(|x| x.is_list()) {
+            return None;
+        }
+        let step = i.args()[2].as_i64().filter(|s| *s != 0)?;
+        let end = |x: &Expr, all: usize| -> Option<usize> { if x.is_sym("All") { Some(all) } else { part_index(len, x)?.first().copied() } };
+        // ;; ;; -1 is Span[1, All, -1]: with a negative step the defaults swap ends
+        let whole_back = step < 0 && i.args()[0].as_i64() == Some(1) && i.args()[1].is_sym("All");
+        let f = if whole_back { len } else { end(&i.args()[0], len)? };
+        let t = end(&i.args()[1], if step > 0 { len } else { 1 })?;
+        if f == 0 || t == 0 {
+            return None;
+        }
+        let (mut v, mut out) = (f as i64, Vec::new());
+        while (step > 0 && v <= t as i64) || (step < 0 && v >= t as i64) {
+            out.push(v as usize);
+            v += step;
+        }
+        return Some(out);
     }
     None
 }

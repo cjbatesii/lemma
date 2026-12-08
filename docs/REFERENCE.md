@@ -71,7 +71,7 @@ What works in round one:
   `HoldFirst`, `HoldRest`, `Protected`, and `SetAttributes` for your own functions.
 - **Programming:** `Module`, `Block`, `With`, `If`, `Which`, `Switch`, `Do`,
   `While`, `For`, `Table`, `Sum`, `Product`, `Catch`/`Throw`, `Return`, `Break`.
-- **Lists:** `Part` (including `[[2;;5]]` and part assignment), `Map`, `Apply`,
+- **Lists:** `Part` (including `[[2;;5]]`, steps such as `[[1;;-1;;2]]` and `[[;;;;-1]]`, and part assignment), `Map`, `Apply`,
   `Select`, `Cases`, `Fold`, `Nest`, `Sort`, `Transpose`, matrix `Dot`, and more.
 - **Number theory:** `FactorInteger` (Pollard rho), `PrimeQ` (Miller-Rabin),
   `Prime`, `PowerMod`, `ChineseRemainder`, `EulerPhi`, `Fibonacci`, ...
@@ -761,6 +761,12 @@ and a plot's y-axis label no longer runs off the left edge.
 
 Like the retail notebook, the churn notebook is desktop only, since it reads
 the 43 MB workbook, though the browser version can read it if you upload it.
+
+Since 0.13.1, functions that build lists (`Table`, `Array`, `ConstantArray`,
+`Range`, the random-number functions and others) refuse more than 50 million
+elements with a `toolong` message rather than run the computer out of memory.
+`Sum` over a huge numeric range uses its closed form, and says so when it has
+none instead of trying to add the terms one by one.
 
 Not yet: other `Classify` methods (trees, nearest neighbours, boosting),
 `Predict`, cross-validation, and choosing the number of clusters

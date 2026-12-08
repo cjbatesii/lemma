@@ -388,7 +388,7 @@ pub fn matrix_exp_exact(k: &mut Kernel, m: &Mat) -> R<Option<Expr>> {
             sum = k.eval(&c("Plus", vec![sum, c("Times", vec![c("Power", vec![c("Factorial", vec![Expr::int(j as i64)]), Expr::int(-1)]), term.clone()])]))?;
         }
         let r = k.eval(&c("Times", vec![c("Power", vec![Expr::sym("E"), lam]), sum]))?;
-        return Ok(Some(super::map_entries(k, &r, |k, e| crate::algebra::solve::tidy(k, e))?));
+        return Ok(Some(super::map_entries(k, &r, crate::algebra::solve::tidy)?));
     }
     if vecs.iter().any(|v| v.args().iter().all(num::is_exact_zero)) {
         return Ok(None);

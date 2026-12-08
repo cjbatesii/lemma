@@ -472,7 +472,7 @@ impl<'a> Integrator<'a> {
         if e.has_head("Plus") || e.has_head("Times") {
             return e.args().iter().all(|a| self.is_poly(a));
         }
-        e.has_head("Power") && e.args().len() == 2 && e.args()[1].as_i64().map_or(false, |n| n > 0) && self.is_poly(&e.args()[0])
+        e.has_head("Power") && e.args().len() == 2 && e.args()[1].as_i64().is_some_and(|n| n > 0) && self.is_poly(&e.args()[0])
     }
 
     fn by_parts(&mut self, e: &Expr) -> R<Option<Expr>> {
@@ -480,9 +480,9 @@ impl<'a> Integrator<'a> {
         // a factor to differentiate: Log, inverse trig, or a power of Log
         let is_inverse = |f: &Expr| -> bool {
             matches!(f.head_name(), Some("Log") | Some("ArcTan") | Some("ArcSin") | Some("ArcCos") | Some("ArcSinh") | Some("ArcTanh"))
-                || (f.has_head("Power") && f.args()[0].has_head("Log") && f.args()[1].as_i64().map_or(false, |n| n > 0))
+                || (f.has_head("Power") && f.args()[0].has_head("Log") && f.args()[1].as_i64().is_some_and(|n| n > 0))
         };
-        if let Some(i) = factors.iter().position(|f| is_inverse(f)) {
+        if let Some(i) = factors.iter().position(is_inverse) {
             let g = factors[i].clone();
             let rest: Vec<Expr> = factors.iter().enumerate().filter(|(j, _)| *j != i).map(|(_, f)| f.clone()).collect();
             let p = self.ev(times(rest))?;
@@ -568,7 +568,7 @@ impl<'a> Integrator<'a> {
         let mut trig: Vec<(bool, Expr)> = Vec::new(); // (is_sin, argument)
         let mut rest = Vec::new();
         for f in factors {
-            let (base, n) = if f.has_head("Power") && f.args()[1].as_i64().map_or(false, |n| n > 0 && n <= 8) {
+            let (base, n) = if f.has_head("Power") && f.args()[1].as_i64().is_some_and(|n| n > 0 && n <= 8) {
                 (f.args()[0].clone(), f.args()[1].as_i64().unwrap() as usize)
             } else {
                 (f.clone(), 1)
@@ -666,7 +666,7 @@ impl<'a> Integrator<'a> {
             d = d / gcd(d, v) * v;
         }
         let mut base = self.ev(times(vec![a0, num::rat(num::ib(1), num::ib(d))]))?;
-        if crate::builtins::arith::nvalue(self.k, &base)?.map_or(false, |v| v < 0.0) {
+        if crate::builtins::arith::nvalue(self.k, &base)?.is_some_and(|v| v < 0.0) {
             // prefer w = E^x to w = E^(-x)
             base = self.ev(neg(base))?;
             d = -d;
@@ -1068,7 +1068,9 @@ pub fn nintegrate_builtin(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
     let f = k.eval(&a[0])?;
     let bad = std::cell::Cell::new(false);
     // map infinite ranges to finite ones
-    let (ta, tb, map): (f64, f64, Box<dyn Fn(f64) -> (f64, f64)>) = match (lv.is_finite(), hv.is_finite()) {
+    // t -> (x, dx/dt) for the substitution that makes the interval finite
+    type Map = Box<dyn Fn(f64) -> (f64, f64)>;
+    let (ta, tb, map): (f64, f64, Map) = match (lv.is_finite(), hv.is_finite()) {
         (true, true) => (lv, hv, Box::new(|t| (t, 1.0))),
         (true, false) => (0.0, 1.0, Box::new(move |t: f64| (lv + t / (1.0 - t), 1.0 / ((1.0 - t) * (1.0 - t))))),
         (false, true) => (0.0, 1.0, Box::new(move |t: f64| (hv - t / (1.0 - t), 1.0 / ((1.0 - t) * (1.0 - t))))),

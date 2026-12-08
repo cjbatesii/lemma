@@ -507,7 +507,7 @@ fn poly_divide(k: &mut Kernel, p: &Expr, q: &Expr, x: &Expr) -> R<Option<(Expr, 
         }
         quot[s] = coef;
         r.pop();
-        while r.last().map_or(false, num::is_exact_zero) {
+        while r.last().is_some_and(num::is_exact_zero) {
             r.pop();
         }
     }

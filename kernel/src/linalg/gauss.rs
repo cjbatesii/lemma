@@ -30,7 +30,7 @@ pub fn rref<F: Field>(f: &mut F, mut m: M<F::T>, ncols: usize) -> R<Rref<F::T>> 
         for r in row..rows {
             if !f.is_zero(&m[r][col])? {
                 let s = f.pivot_score(&m[r][col]);
-                if best.map_or(true, |b| s > b.1) {
+                if best.is_none_or(|b| s > b.1) {
                     best = Some((r, s));
                 }
             }
@@ -73,11 +73,10 @@ pub fn rref<F: Field>(f: &mut F, mut m: M<F::T>, ncols: usize) -> R<Rref<F::T>> 
         pivots.push(col);
         row += 1;
     }
-    if pivots.len() < ncols.min(rows) || rows != ncols {
-        if pivots.len() < rows.min(ncols) {
+    if (pivots.len() < ncols.min(rows) || rows != ncols)
+        && pivots.len() < rows.min(ncols) {
             det = f.zero();
         }
-    }
     if neg {
         let z = f.zero();
         det = f.sub(&z, &det)?;

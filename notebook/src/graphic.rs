@@ -109,17 +109,21 @@ fn paint(p: egui::Painter, rect: Rect, d: &Drawing, s: f32) {
     for c in &d.cmds {
         match c {
             Cmd::Mesh { pos, col: cs, idx } => {
-                let mut m = epaint::Mesh::default();
-                m.indices = idx.clone();
-                m.vertices = pos.iter().zip(cs).map(|(q, c)| epaint::Vertex { pos: at(*q), uv: epaint::WHITE_UV, color: col(*c) }).collect();
+                let m = epaint::Mesh {
+                    indices: idx.clone(),
+                    vertices: pos.iter().zip(cs).map(|(q, c)| epaint::Vertex { pos: at(*q), uv: epaint::WHITE_UV, color: col(*c) }).collect(),
+                    ..Default::default()
+                };
                 p.add(Shape::mesh(m));
             }
             Cmd::Fill { pts, color } => {
                 let idx = graphics::fill_triangles(pts);
                 if !idx.is_empty() {
-                    let mut m = epaint::Mesh::default();
-                    m.indices = idx;
-                    m.vertices = pts.iter().map(|q| epaint::Vertex { pos: at(*q), uv: epaint::WHITE_UV, color: col(*color) }).collect();
+                    let m = epaint::Mesh {
+                        indices: idx,
+                        vertices: pts.iter().map(|q| epaint::Vertex { pos: at(*q), uv: epaint::WHITE_UV, color: col(*color) }).collect(),
+                        ..Default::default()
+                    };
                     p.add(Shape::mesh(m));
                 }
                 if color[3] > 0.99 {

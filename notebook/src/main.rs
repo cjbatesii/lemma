@@ -960,7 +960,7 @@ impl eframe::App for App {
         if let Some(e) = self.gfx.error.take() {
             self.error = Some(e);
         }
-        if ui.ctx().cumulative_frame_nr() % 120 == 0 {
+        if ui.ctx().cumulative_frame_nr().is_multiple_of(120) {
             let live: std::collections::HashSet<u64> = self.cells.iter().flat_map(|c| c.outputs.iter().map(|o| o.gid)).collect();
             self.gfx.retain(&live);
             self.tset.retain(&live);

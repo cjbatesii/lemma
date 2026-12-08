@@ -177,7 +177,7 @@ pub fn derivative(k: &mut Kernel, dhead: &Expr, args: &[Expr]) -> R<Option<Expr>
         return Ok(Some(f.clone()));
     }
     let can = match f {
-        Expr::Sym(s) => is_known(s) || k.defs.get(s).map_or(false, |d| !d.down.is_empty()),
+        Expr::Sym(s) => is_known(s) || k.defs.get(s).is_some_and(|d| !d.down.is_empty()),
         _ => f.has_head("Function"),
     };
     if !can {

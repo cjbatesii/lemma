@@ -1,5 +1,10 @@
 //! Lemma kernel: expressions, parser, evaluator and built-in functions.
 
+// Matrix and numeric code (elimination, eigenvalues, Householder steps, Hessians)
+// indexes several arrays with the same i and j, the way the formulas are written;
+// iterator chains would hide that and make the arithmetic harder to check.
+#![allow(clippy::needless_range_loop)]
+
 pub mod algebra;
 pub mod builtins;
 pub mod eval;

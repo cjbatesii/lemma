@@ -124,7 +124,7 @@ fn color_fn(k: &mut Kernel, cf: Option<&Expr>, p: [f64; 3], t: f64) -> R<Option<
 }
 
 fn vertex_colors(k: &mut Kernel, cf: Option<&Expr>, s: &Surface, range: [[f64; 2]; 3]) -> R<Option<Vec<Expr>>> {
-    if cf.map_or(true, |f| f.is_sym("Automatic") || f.is_sym("None")) {
+    if cf.is_none_or(|f| f.is_sym("Automatic") || f.is_sym("None")) {
         return Ok(None);
     }
     let mut out = Vec::with_capacity(s.pts.len());

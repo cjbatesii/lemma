@@ -155,7 +155,7 @@ fn report(k: &mut Kernel, o: &Outcome, prop: Option<&Expr>, opts: &[(String, Exp
         Some(p) if p.is_list() => {
             let mut out = Vec::new();
             for q in p.args() {
-                match q.as_str().and_then(&one) {
+                match q.as_str().and_then(one) {
                     Some(v) => out.push(v),
                     None => return Ok(None),
                 }
@@ -274,12 +274,15 @@ fn ttest(k: &mut Kernel, e: &Expr, paired: bool) -> R<Option<Expr>> {
 }
 
 /// Groups for ANOVA: {{group, value}, ...} or a list of samples.
-fn groups(k: &mut Kernel, data: &Expr) -> R<Option<Vec<(Expr, Vec<f64>)>>> {
+/// Labelled groups of numbers.
+type Groups = Vec<(Expr, Vec<f64>)>;
+
+fn groups(k: &mut Kernel, data: &Expr) -> R<Option<Groups>> {
     if !data.is_list() || data.args().is_empty() {
         return Ok(None);
     }
     let pairs = data.args().iter().all(|r| r.is_list() && r.args().len() == 2 && !r.args()[0].is_list());
-    let samples = data.args().iter().all(|r| r.is_list() && r.args().len() >= 1 && r.args().iter().all(|x| !x.is_list()));
+    let samples = data.args().iter().all(|r| r.is_list() && !r.args().is_empty() && r.args().iter().all(|x| !x.is_list()));
     let mut out: Vec<(Expr, Vec<f64>)> = Vec::new();
     if pairs && !(samples && data.args().iter().all(|r| r.args().len() == 2) && data.args().len() <= 2) {
         for r in data.args() {

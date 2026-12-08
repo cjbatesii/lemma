@@ -110,6 +110,9 @@ pub struct C {
     pub im: f64,
 }
 
+// add/sub/mul/div are plain methods rather than operator traits so that the
+// numeric code reads the same for every field type
+#[allow(clippy::should_implement_trait)]
 impl C {
     pub const ZERO: C = C { re: 0.0, im: 0.0 };
     pub const ONE: C = C { re: 1.0, im: 0.0 };
@@ -259,7 +262,7 @@ impl<'a> Ex<'a> {
                     None => return Ok(false),
                 }
             }
-            if !(sum.abs() <= 1e-9 * total.max(1e-300)) {
+            if sum.abs().is_nan() || sum.abs() > 1e-9 * total.max(1e-300) {
                 return Ok(false);
             }
         }
@@ -343,7 +346,7 @@ pub struct NF {
 
 /// Dense polynomial helpers over Q (low to high).
 pub fn ptrim(mut a: Vec<RBig>) -> Vec<RBig> {
-    while a.last().map_or(false, |x| *x == RBig::ZERO) {
+    while a.last().is_some_and(|x| *x == RBig::ZERO) {
         a.pop();
     }
     a

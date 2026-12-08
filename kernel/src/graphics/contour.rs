@@ -137,7 +137,7 @@ impl Grid {
 
 /// Contour levels: nice numbers inside the range, or as given.
 fn levels(k: &mut Kernel, o: &[(String, Expr)], lo: f64, hi: f64) -> R<Vec<f64>> {
-    if !(hi > lo) {
+    if hi.is_nan() || lo.is_nan() || hi <= lo {
         return Ok(vec![]);
     }
     if let Some(v) = opt(o, "Contours") {
@@ -192,12 +192,14 @@ fn clip_band(poly: &[([f64; 2], f64)], level: f64, keep_above: bool) -> Vec<([f6
 
 fn filled(k: &mut Kernel, g: &Grid, vals: &[f64], lo: f64, hi: f64, o: &[(String, Expr)], cf: Option<&Expr>) -> R<Vec<Expr>> {
     let lv = levels(k, o, lo, hi)?;
-    let shading = !opt(o, "ContourShading").map_or(false, |v| v.is_sym("None") || v.is_false());
+    let shading = !opt(o, "ContourShading").is_some_and(|v| v.is_sym("None") || v.is_false());
     let tris = g.triangles(vals);
     let mut prims = Vec::new();
     if shading {
         let nb = lv.len() + 1;
-        let mut bands: Vec<(Vec<[f64; 2]>, Vec<[usize; 3]>)> = vec![(Vec::new(), Vec::new()); nb];
+        // per band: its points and triangles
+        type Band = (Vec<[f64; 2]>, Vec<[usize; 3]>);
+        let mut bands: Vec<Band> = vec![(Vec::new(), Vec::new()); nb];
         // vertices shared by neighbouring triangles are stored once
         let mut seen: Vec<HashMap<(i64, i64), usize>> = vec![HashMap::new(); nb];
         let qx = 1e9 / (g.b - g.a).abs().max(1e-300);
@@ -293,11 +295,11 @@ pub(crate) fn contour_lines(g: &Grid, vals: &[f64], levels: &[f64]) -> Vec<(usiz
                 let (a, b) = (v[i], v[j]);
                 if (a < 0.0) != (b < 0.0) {
                     let key = (t[i].min(t[j]), t[i].max(t[j]));
-                    if !at.contains_key(&key) {
+                    at.entry(key).or_insert_with(|| {
                         let (pa, pb) = (g.pos(t[i]), g.pos(t[j]));
                         let s = a / (a - b);
-                        at.insert(key, [pa[0] + (pb[0] - pa[0]) * s, pa[1] + (pb[1] - pa[1]) * s]);
-                    }
+                        [pa[0] + (pb[0] - pa[0]) * s, pa[1] + (pb[1] - pa[1]) * s]
+                    });
                     cross.push(key);
                 }
             }

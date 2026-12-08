@@ -103,7 +103,7 @@ fn reals(e: &Expr) -> Option<Vec<f64>> {
 thread_local! {
     // parsed data of recently used functions; holding the expression keeps
     // its address from being reused while it is a key
-    static CACHE: RefCell<Vec<(Expr, Rc<Data>)>> = RefCell::new(Vec::new());
+    static CACHE: RefCell<Vec<(Expr, Rc<Data>)>> = const { RefCell::new(Vec::new()) };
 }
 
 fn same(a: &Expr, b: &Expr) -> bool {

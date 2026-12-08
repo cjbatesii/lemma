@@ -326,7 +326,7 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
             }
             let (lo, hi, dx) = match a.get(1) {
                 Some(s) if s.is_list() && s.args().len() == 3 => {
-                    let v: Vec<Option<f64>> = s.args().iter().map(|e| crate::num::num_f64(e)).collect();
+                    let v: Vec<Option<f64>> = s.args().iter().map(crate::num::num_f64).collect();
                     match (v[0], v[1], v[2]) {
                         (Some(a), Some(b), Some(d)) if d > 0.0 => (a, b, d),
                         _ => return Ok(None),

@@ -288,7 +288,7 @@ pub fn layout(s: &Scene3, view: [f64; 3]) -> Drawing {
                     let pm = cam.project(mid);
                     pm[0] as f64 + if cam.depth(mid) < center_depth - 0.3 * radius { 1e5 } else { 0.0 }
                 };
-                if best.map_or(true, |b| score < b.0) {
+                if best.is_none_or(|b| score < b.0) {
                     best = Some((score, i, j));
                 }
             }

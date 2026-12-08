@@ -1956,7 +1956,7 @@ dependencies = [
 
 [[package]]
 name = "lemma"
-version = "0.13.0"
+version = "0.13.1"
 dependencies = [
  "eframe",
  "js-sys",
@@ -1971,14 +1971,14 @@ dependencies = [
 
 [[package]]
 name = "lemma-console"
-version = "0.13.0"
+version = "0.13.1"
 dependencies = [
  "lemma-kernel",
 ]
 
 [[package]]
 name = "lemma-kernel"
-version = "0.13.0"
+version = "0.13.1"
 dependencies = [
  "calamine",
  "chrono",

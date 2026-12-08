@@ -40,6 +40,7 @@ fn finite(v: &[f64]) -> bool {
 }
 
 /// Integrate y' = f(t, y) from t0 to t1 (either direction).
+#[allow(clippy::too_many_arguments)] // the integrator's settings, as NDSolve passes them
 pub fn integrate(k: &mut Kernel, f: &mut Rhs, t0: f64, y0: &[f64], t1: f64, rtol: f64, atol: f64, max_steps: usize) -> R<(Path, Stop)> {
     let n = y0.len();
     let dir = if t1 >= t0 { 1.0 } else { -1.0 };

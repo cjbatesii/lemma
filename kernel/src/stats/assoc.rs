@@ -159,7 +159,7 @@ pub fn apply(k: &mut Kernel, head: &Expr, args: &[Expr]) -> R<Option<Expr>> {
 /// Results that are tables (lists or associations of associations) stay datasets.
 pub(crate) fn wrap_dataset(r: Expr) -> Expr {
     let rows = r.is_list() || is_assoc(&r);
-    if rows && !r.args().is_empty() && values(&r).map_or(false, |v| v.iter().all(is_assoc)) {
+    if rows && !r.args().is_empty() && values(&r).is_some_and(|v| v.iter().all(is_assoc)) {
         c("Dataset", vec![r])
     } else {
         r
@@ -381,7 +381,7 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
                 let g = group(k, a[0].args(), &c("Function", vec![c("Slot", vec![Expr::int(1)])]))?;
                 let mut counted: Vec<(Expr, usize)> = g.into_iter().map(|(x, v)| (x, v.len())).collect();
                 if let Some(n) = a.get(1).and_then(|n| n.as_i64()) {
-                    counted.sort_by(|x, y| y.1.cmp(&x.1));
+                    counted.sort_by_key(|x| std::cmp::Reverse(x.1));
                     return Ok(Some(Expr::list(counted.into_iter().take(n.max(0) as usize).map(|x| x.0).collect())));
                 }
                 let top = counted.iter().map(|x| x.1).max().unwrap_or(0);

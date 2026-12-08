@@ -7,7 +7,7 @@ use crate::num::{self, IBig, RBig};
 pub type QPoly = Vec<RBig>; // lowest degree first, no trailing zeros
 
 fn trim(mut a: QPoly) -> QPoly {
-    while a.last().map_or(false, |c| *c == RBig::ZERO) {
+    while a.last().is_some_and(|c| *c == RBig::ZERO) {
         a.pop();
     }
     a

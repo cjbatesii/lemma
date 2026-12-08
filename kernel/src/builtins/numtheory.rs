@@ -178,7 +178,7 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
             if f.iter().any(|(_, x)| *x > 1) {
                 return Some(Ok(Some(Expr::int(0))));
             }
-            Ok(Some(Expr::int(if f.len() % 2 == 0 { 1 } else { -1 })))
+            Ok(Some(Expr::int(if f.len().is_multiple_of(2) { 1 } else { -1 })))
         }
         "JacobiSymbol" => {
             let (x, n) = match (int_arg(e, 0), int_arg(e, 1)) {
@@ -246,7 +246,7 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
                         _ => none(),
                     }
                 }
-                Expr::Rat(_) if num::num_f64(&a[0]).map_or(false, |v| (v - 0.5).fract() == 0.0 && v > 0.0) => {
+                Expr::Rat(_) if num::num_f64(&a[0]).is_some_and(|v| (v - 0.5).fract() == 0.0 && v > 0.0) => {
                     // Gamma[n + 1/2] = (2n)! / (4^n n!) Sqrt[Pi]
                     let n = (num::num_f64(&a[0]).unwrap() - 0.5) as u64;
                     let r = num::rat(factorial(2 * n), num::ib(4).pow(n as usize) * factorial(n));
@@ -463,13 +463,13 @@ fn is_prime_u64(n: u64) -> bool {
         return false;
     }
     for p in SMALL_BASES {
-        if n % p == 0 {
+        if n.is_multiple_of(p) {
             return n == p;
         }
     }
     let mut d = n - 1;
     let mut s = 0;
-    while d % 2 == 0 {
+    while d.is_multiple_of(2) {
         d /= 2;
         s += 1;
     }
@@ -538,7 +538,7 @@ fn gcd64(mut a: u64, mut b: u64) -> u64 {
 
 /// Pollard rho with batched gcds, for u64.
 fn rho64(n: u64) -> u64 {
-    if n % 2 == 0 {
+    if n.is_multiple_of(2) {
         return 2;
     }
     let mut c = 1u64;
@@ -582,7 +582,7 @@ fn factor_u64(n: u64, out: &mut Vec<u64>) {
         return;
     }
     for p in [2u64, 3, 5, 7, 11, 13] {
-        if n % p == 0 {
+        if n.is_multiple_of(p) {
             out.push(p);
             factor_u64(n / p, out);
             return;
@@ -798,7 +798,7 @@ fn fib(n: u64) -> (IBig, IBig) {
     let (a, b) = fib(n / 2);
     let c = &a * (&b * ib(2) - &a);
     let d = &a * &a + &b * &b;
-    if n % 2 == 0 {
+    if n.is_multiple_of(2) {
         (c, d)
     } else {
         let s = &c + &d;

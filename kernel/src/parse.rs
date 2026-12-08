@@ -566,8 +566,8 @@ impl Parser {
                 }
             },
             Tok::Op(";;") => {
-                // ;;n or ;; alone
-                if ends_operand(self.peek()) {
+                // ;;n or ;; alone (also ;; ;; step)
+                if ends_operand(self.peek()) || matches!(self.peek(), Tok::Op(o) if *o == ";;") {
                     c("Span", vec![Expr::int(1), Expr::sym("All")])
                 } else {
                     c("Span", vec![Expr::int(1), self.expr(305)?])
@@ -656,10 +656,16 @@ impl Parser {
                 "--" => c("Decrement", vec![lhs]),
                 "=." => c("Unset", vec![lhs]),
                 ";;" => {
-                    if ends_operand(self.peek()) {
-                        c("Span", vec![lhs, Expr::sym("All")])
+                    let end = if ends_operand(self.peek()) || matches!(self.peek(), Tok::Op(o) if *o == ";;") {
+                        Expr::sym("All")
                     } else {
-                        c("Span", vec![lhs, self.expr(next_min)?])
+                        self.expr(next_min)?
+                    };
+                    // a ;; b ;; c is one span with a step, Span[a, b, c]
+                    if lhs.has_head("Span") && lhs.args().len() == 2 {
+                        c("Span", vec![lhs.args()[0].clone(), lhs.args()[1].clone(), end])
+                    } else {
+                        c("Span", vec![lhs, end])
                     }
                 }
                 "//" => {

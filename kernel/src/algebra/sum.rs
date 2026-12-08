@@ -349,7 +349,7 @@ fn algebra_is_poly(e: &Expr, x: &Expr) -> bool {
     if e.has_head("Plus") || e.has_head("Times") {
         return e.args().iter().all(|a| algebra_is_poly(a, x));
     }
-    e.has_head("Power") && e.args().len() == 2 && e.args()[1].as_i64().map_or(false, |n| n >= 0) && algebra_is_poly(&e.args()[0], x)
+    e.has_head("Power") && e.args().len() == 2 && e.args()[1].as_i64().is_some_and(|n| n >= 0) && algebra_is_poly(&e.args()[0], x)
 }
 
 /// Sum[f, {i, a, b}] with a symbolic or infinite upper limit.

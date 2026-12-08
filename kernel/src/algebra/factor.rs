@@ -19,7 +19,7 @@ type FP = Vec<u64>;
 // ---------------------------------------------------------------------------
 
 pub fn ztrim(mut a: ZPoly) -> ZPoly {
-    while a.last().map_or(false, num::ib_is_zero) {
+    while a.last().is_some_and(num::ib_is_zero) {
         a.pop();
     }
     a
@@ -390,7 +390,7 @@ fn is_small_prime(n: u64) -> bool {
     }
     let mut i = 2;
     while i * i <= n {
-        if n % i == 0 {
+        if n.is_multiple_of(i) {
             return false;
         }
         i += 1;
@@ -495,7 +495,7 @@ pub fn factor_squarefree(f: &[IBig]) -> Vec<ZPoly> {
                 if facs.len() == 1 {
                     return vec![f];
                 }
-                if best.as_ref().map_or(true, |(_, b)| facs.len() < b.len()) {
+                if best.as_ref().is_none_or(|(_, b)| facs.len() < b.len()) {
                     best = Some((cand, facs));
                 }
             }

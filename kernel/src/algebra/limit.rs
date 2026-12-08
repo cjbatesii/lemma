@@ -180,7 +180,7 @@ impl<'a> L<'a> {
                 Ok(Some(self.k.eval(&c("Plus", fin))?))
             }
             Some("Times") => {
-                if a.iter().any(|f| f.has_head("Power") && f.args().len() == 2 && arith::nvalue(self.k, &f.args()[1]).ok().flatten().map_or(false, |p| p < 0.0)) {
+                if a.iter().any(|f| f.has_head("Power") && f.args().len() == 2 && arith::nvalue(self.k, &f.args()[1]).ok().flatten().is_some_and(|p| p < 0.0)) {
                     return self.quotient(e, depth);
                 }
                 let mut fin = Vec::new();
@@ -224,7 +224,7 @@ impl<'a> L<'a> {
                     let n = self.k.eval(&c("Times", infs))?;
                     let d = self.k.eval(&c("Power", vec![c("Times", zeros), Expr::int(-1)]))?;
                     let r = self.lhopital(&n, &d, depth)?;
-                    return Ok(r.map(|v| if fin.is_empty() { v } else { c("Times", vec![c("Times", fin.clone()), v]) }).map(|v| self.k.eval(&v)).transpose()?);
+                    return r.map(|v| if fin.is_empty() { v } else { c("Times", vec![c("Times", fin.clone()), v]) }).map(|v| self.k.eval(&v)).transpose();
                 }
                 if infinite {
                     let p = self.k.eval(&c("Times", fin))?;
@@ -293,7 +293,7 @@ impl<'a> L<'a> {
             }
             return match pv {
                 Some(q) if q > 0.0 => Ok(Some(Expr::int(0))),
-                Some(q) if q == 0.0 => via_exp(self, depth),
+                Some(0.0) => via_exp(self, depth),
                 _ => self.quotient(&c("Power", vec![b.clone(), p.clone()]), depth),
             };
         }
@@ -415,7 +415,7 @@ fn is_bounded(f: &Expr) -> bool {
     if f.has_head("Sin") || f.has_head("Cos") {
         return true;
     }
-    f.has_head("Power") && f.args().len() == 2 && f.args()[1].as_i64().map_or(false, |n| n > 0) && is_bounded(&f.args()[0])
+    f.has_head("Power") && f.args().len() == 2 && f.args()[1].as_i64().is_some_and(|n| n > 0) && is_bounded(&f.args()[0])
 }
 
 /// Does the expression contain f'[...] for a function D does not know?

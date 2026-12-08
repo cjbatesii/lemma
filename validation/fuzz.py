@@ -159,6 +159,11 @@ EDGE = [
     "UnitVector[10^12, 1]", "BinCounts[{1}, {0, 10^12, 1}]", "BinCounts[{1, 2}, 10^-12]", "StringJoin[Table[\"a\", {10^12}]]",
     "Sum[i, {i, 10^30}]", "Sum[i, {i, 1., 10^30}]", "Sum[1/i^2, {i, 10^20}] // N", "HarmonicNumber[10.^20, 2]",
     "HarmonicNumber[5, 1/2]", "HarmonicNumber[x, 2.5]", "Product[i, {i, 10^30}]",
+    "Range[5][[1 ;; {}]]", "Range[5][[{} ;; 2]]", "Range[5][[1 ;; 5 ;; {}]]", "Range[5][[1 ;; 5 ;; 0]]",
+    "Range[5][[;; ;; -1]]", "Range[5][[0 ;; 2]]", "Range[5][[-10 ;; 2 ;; 1]]", "Range[5][[1 ;; 5 ;; 10^20]]",
+    "{}[[;; ;; 2]]", "x = {1, 2}; x[[;; ;; 2]] = {}; x", "Orthogonalize[{{1, 1, 0}, {1, , 1}, {0, 1, 1}}]",
+    "Orthogonalize[{{a, b, c}, {d, e, f}, {g, h, i}}]", "Orthogonalize[{{0, 0}, {0, 0}}]",
+    "BarChart[<||>]", "BoxWhiskerChart[<||>]", "Histogram[<||>]", "PieChart[<||>]", "BarChart[<|a -> {}|>]",
 ]
 
 TOKENS = list("[]{}(),;#&@'\"_.+-*/^=<>|!?~:") + [

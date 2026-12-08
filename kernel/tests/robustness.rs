@@ -161,3 +161,47 @@ fn sums_over_huge_ranges() {
         assert!(msgs.iter().any(|m| m.contains("::toolong")), "{}: {:?}", input, msgs);
     }
 }
+
+#[test]
+fn spans_with_steps() {
+    // a ;; b ;; c used to parse as a span inside a span, so
+    // Range[10][[1 ;; 10 ;; 2]] gave {1, 2}
+    let mut s = Session::new();
+    s.check(&[
+        ("FullForm[Hold[1 ;; 5 ;; x]]", "Hold[Span[1, 5, x]]"),
+        ("FullForm[Hold[;; ;; 2]]", "Hold[Span[1, All, 2]]"),
+        ("Range[10][[1 ;; 10 ;; 2]]", "{1, 3, 5, 7, 9}"),
+        ("Range[10][[;; ;; 3]]", "{1, 4, 7, 10}"),
+        ("Range[10][[2 ;; ;; 4]]", "{2, 6, 10}"),
+        ("Range[10][[-1 ;; 1 ;; -2]]", "{10, 8, 6, 4, 2}"),
+        ("Range[10][[;; ;; -1]]", "{10, 9, 8, 7, 6, 5, 4, 3, 2, 1}"),
+        ("{{1, 2, 3}, {4, 5, 6}}[[All, 1 ;; 3 ;; 2]]", "{{1, 3}, {4, 6}}"),
+        ("x = Range[6]; x[[1 ;; ;; 2]] = 0; x", "{0, 2, 0, 4, 0, 6}"),
+        ("Hold[1 ;; 5 ;; 2]", "Hold[1;;5;;2]"),
+        ("Range[10][[5 ;; 1 ;; 1]]", "{}"),
+    ]);
+    // found by the fuzzer: a span ending in an empty list was indexed
+    let (res, _) = s.run("Range[5][[1 ;; {}]]");
+    assert_eq!(res[0], "{1, 2, 3, 4, 5}[[1;;{}]]");
+    let (res, _) = s.run("Range[5][[1 ;; 10 ;; 0]]");
+    assert_eq!(res[0], "{1, 2, 3, 4, 5}[[1;;10;;0]]");
+}
+
+#[test]
+fn symbolic_gram_schmidt_stays_small() {
+    // found by the fuzzer: one symbol in a 3x3 matrix made Orthogonalize run forever
+    let mut s = Session::new();
+    s.check(&[
+        ("Simplify[Orthogonalize[{{1, 1, 0}, {1, x, 1}, {0, 1, 1}}] /. x -> 0] == Orthogonalize[{{1, 1, 0}, {1, 0, 1}, {0, 1, 1}}]", "True"),
+        ("Orthogonalize[{{1, I}, {I, 2}}]", "{{1/Sqrt[2], I/Sqrt[2]}, {(I Sqrt[2])/2, 1/Sqrt[2]}}"),
+        ("Orthogonalize[{{1, 2, 3}, {4, 5, 6}, {7, 8, 10}}]", "{{1/Sqrt[14], 2/Sqrt[14], 3/Sqrt[14]}, {4/Sqrt[21], 1/Sqrt[21], -2/Sqrt[21]}, {1/Sqrt[6], -Sqrt[6]/3, 1/Sqrt[6]}}"),
+        ("Orthogonalize[{{1, 2}, {2, 4}}]", "{{1/Sqrt[5], 2/Sqrt[5]}, {0, 0}}"),
+    ]);
+}
+
+#[test]
+fn empty_association_bar_chart() {
+    // found by the fuzzer: BarChart of <||> indexed a missing data set
+    let mut s = Session::new();
+    s.check(&[("BarChart[<||>]", "BarChart[<||>]")]);
+}

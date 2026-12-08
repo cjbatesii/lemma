@@ -425,7 +425,7 @@ pub fn ndsolve_value(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
     let mut fs = Vec::new();
     for n in names {
         let mut found = Vec::new();
-        system::apps(&a[0], &[n.clone()], &mut found);
+        system::apps(&a[0], std::slice::from_ref(&n), &mut found);
         if !found.is_empty() {
             fs.push(Expr::sym(&n));
         }

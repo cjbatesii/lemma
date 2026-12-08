@@ -167,7 +167,7 @@ fn strip_number(e: Expr) -> Expr {
 fn positive_monomial(e: &Expr) -> bool {
     match e {
         Expr::Sym(_) => crate::builtins::arith::constant_value(e).is_none() && !e.is_sym("I"),
-        Expr::Int(_) | Expr::Rat(_) => num::num_f64(e).map_or(false, |v| v > 0.0),
+        Expr::Int(_) | Expr::Rat(_) => num::num_f64(e).is_some_and(|v| v > 0.0),
         Expr::Fn(_) if e.has_head("Times") => e.args().iter().all(positive_monomial),
         Expr::Fn(_) if e.has_head("Power") => positive_monomial(&e.args()[0]) && e.args()[1].is_number(),
         _ => false,
@@ -468,7 +468,7 @@ fn undetermined(cx: &mut Cx, p: &[Expr], roots: &[(Expr, usize)], r: &Expr) -> R
             None => return Ok(None),
         };
         let mut b = tm.b;
-        if crate::builtins::arith::nvalue(cx.k, &b)?.map_or(false, |v| v < 0.0) || (b.has_head("Times") && b.args()[0].as_i64() == Some(-1)) {
+        if crate::builtins::arith::nvalue(cx.k, &b)?.is_some_and(|v| v < 0.0) || (b.has_head("Times") && b.args()[0].as_i64() == Some(-1)) {
             b = cx.ev(neg(b))?;
         }
         match groups.iter_mut().find(|g| g.0 == tm.a && g.1 == b) {
@@ -728,7 +728,7 @@ fn first_branch(cx: &mut Cx, f: &Expr, c0: usize) -> R<Option<Vec<Sol>>> {
                 Sol::Explicit(e) | Sol::Implicit(e) => crate::algebra::solve::leaf_count(e),
             }).sum()
         };
-        if best.as_ref().map_or(true, |b| size(&s) < size(b)) {
+        if best.as_ref().is_none_or(|b| size(&s) < size(b)) {
             *best = Some(s);
         }
     };
@@ -827,7 +827,7 @@ fn first_branch(cx: &mut Cx, f: &Expr, c0: usize) -> R<Option<Vec<Sol>>> {
                 // y = v^(1/m); an even root has two signs
                 let inv_m = cx.ev(pow(m.clone(), Expr::int(-1)))?;
                 let even = match &inv_m {
-                    Expr::Rat(_) => cx.ev(c("Denominator", vec![inv_m.clone()]))?.as_i64().map_or(false, |d| d % 2 == 0),
+                    Expr::Rat(_) => cx.ev(c("Denominator", vec![inv_m.clone()]))?.as_i64().is_some_and(|d| d % 2 == 0),
                     _ => false,
                 };
                 for v in vs {

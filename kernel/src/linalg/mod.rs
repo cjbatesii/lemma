@@ -622,7 +622,7 @@ fn solve_like(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
                 out_matrix(&mut f, &result)?
             });
             if symbolic {
-                return Ok(Some(map_entries(k, &r, |k, x| crate::builtins::algebra::expand(k, x))?));
+                return Ok(Some(map_entries(k, &r, crate::builtins::algebra::expand)?));
             }
             Ok(Some(r))
         }
@@ -691,7 +691,7 @@ fn solve_like(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
                     let ct = c("ConjugateTranspose", vec![cm.clone()]);
                     let ft = c("ConjugateTranspose", vec![fm.clone()]);
                     let r = k.eval(&c("Dot", vec![ft.clone(), c("Inverse", vec![c("Dot", vec![fm, ft])]), c("Inverse", vec![c("Dot", vec![ct.clone(), cm])]), ct]))?;
-                    map_entries(k, &r, |k, x| crate::algebra::solve::tidy(k, x))?
+                    map_entries(k, &r, crate::algebra::solve::tidy)?
                 }
             };
             if name == "PseudoInverse" {
@@ -818,7 +818,7 @@ fn metric(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
             }
             let k = f.k;
             let r = k.eval(&Expr::list(v.iter().map(|x| c("Times", vec![x.clone(), c("Power", vec![n.clone(), Expr::int(-1)])])).collect()))?;
-            Ok(Some(map_entries(k, &r, |k, x| crate::builtins::algebra::simplify(k, x))?))
+            Ok(Some(map_entries(k, &r, crate::builtins::algebra::simplify)?))
         }
         "Projection" if a.len() == 2 => {
             let (u, v) = match (vector(&a[0]), vector(&a[1])) {
@@ -828,28 +828,41 @@ fn metric(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
             let dot = |x: &[Expr], y: &[Expr]| c("Plus", x.iter().zip(y).map(|(p, q)| c("Times", vec![p.clone(), c("Conjugate", vec![q.clone()])])).collect());
             let f = c("Times", vec![dot(&u, &v), c("Power", vec![dot(&v, &v), Expr::int(-1)])]);
             let r = k.eval(&Expr::list(v.iter().map(|x| c("Times", vec![f.clone(), x.clone()])).collect()))?;
-            Ok(Some(map_entries(k, &r, |k, x| crate::algebra::solve::tidy(k, x))?))
+            Ok(Some(map_entries(k, &r, crate::algebra::solve::tidy)?))
         }
         "Orthogonalize" if a.len() == 1 => {
             let vs: Vec<Vec<Expr>> = match a[0].args().iter().map(vector).collect::<Option<Vec<_>>>() {
                 Some(v) if !v.is_empty() && v.iter().all(|x| x.len() == v[0].len()) => v,
                 _ => return Ok(None),
             };
-            let mut basis: Vec<Vec<Expr>> = Vec::new();
+            // Gram-Schmidt on the unnormalized vectors w_j, projecting with
+            // (v . w_j*) / (w_j . w_j*): the same result as projecting on the
+            // normalized vectors, without nesting square roots into every later
+            // vector (which made symbolic input swell until it never finished)
+            // Simplify keeps exact numeric answers tidy, but on symbolic entries the
+            // expressions are large and Simplify dominates the time; Mathematica
+            // leaves symbolic results unsimplified too
+            let symbolic = vs.iter().flatten().any(|x| !crate::builtins::arith::numeric_q(k, x));
+            let tidy = |k: &mut Kernel, t: &Expr| -> R<Expr> { if symbolic { Ok(t.clone()) } else { crate::builtins::algebra::simplify(k, t) } };
+            let mut basis: Vec<(Vec<Expr>, Expr)> = Vec::new();
             let mut out = Vec::new();
+            let dot = |k: &mut Kernel, x: &[Expr], y: &[Expr]| -> R<Expr> {
+                k.eval(&c("Plus", x.iter().zip(y).map(|(x, y)| c("Times", vec![x.clone(), c("Conjugate", vec![y.clone()])])).collect()))
+            };
             for v in vs {
                 let mut w = v.clone();
-                for b in &basis {
-                    let d = k.eval(&c("Plus", w.iter().zip(b).map(|(x, y)| c("Times", vec![x.clone(), c("Conjugate", vec![y.clone()])])).collect()))?;
+                for (b, bb) in &basis {
+                    let d = dot(k, &w, b)?;
+                    let d = k.eval(&c("Times", vec![d, c("Power", vec![bb.clone(), Expr::int(-1)])]))?;
                     let mut nw = Vec::new();
                     for (x, y) in w.iter().zip(b) {
                         let t = k.eval(&c("Plus", vec![x.clone(), c("Times", vec![Expr::int(-1), d.clone(), y.clone()])]))?;
-                        nw.push(crate::builtins::algebra::simplify(k, &t)?);
+                        nw.push(tidy(k, &t)?);
                     }
                     w = nw;
                 }
                 let nrm = k.eval(&c("Norm", vec![Expr::list(w.clone())]))?;
-                let nrm = crate::builtins::algebra::simplify(k, &nrm)?;
+                let nrm = tidy(k, &nrm)?;
                 let mut f = Ex { k };
                 let zero = f.zero_test(&nrm)?;
                 let k2 = f.k;
@@ -860,10 +873,12 @@ fn metric(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
                 let mut u = Vec::new();
                 for x in &w {
                     let t = k2.eval(&c("Times", vec![x.clone(), c("Power", vec![nrm.clone(), Expr::int(-1)])]))?;
-                    u.push(crate::builtins::algebra::simplify(k2, &t)?);
+                    u.push(tidy(k2, &t)?);
                 }
-                out.push(Expr::list(u.clone()));
-                basis.push(u);
+                out.push(Expr::list(u));
+                let ww = dot(k2, &w, &w)?;
+                let ww = tidy(k2, &ww)?;
+                basis.push((w, ww));
             }
             Ok(Some(Expr::list(out)))
         }
@@ -947,7 +962,7 @@ fn metric(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
             let q: Vec<Expr> = qrows.args().iter().filter(|v| !v.args().iter().all(num::is_exact_zero)).cloned().collect();
             let qm = Expr::list(q);
             let r = k.eval(&c("Dot", vec![c("Conjugate", vec![qm.clone()]), to_expr_matrix(&m)]))?;
-            let r = map_entries(k, &r, |k, x| crate::builtins::algebra::simplify(k, x))?;
+            let r = map_entries(k, &r, crate::builtins::algebra::simplify)?;
             Ok(Some(Expr::list(vec![qm, r])))
         }
         "CholeskyDecomposition" if a.len() == 1 => {
@@ -976,7 +991,7 @@ fn metric(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
                 let d = k.eval(&c("Plus", s))?;
                 let d = crate::builtins::algebra::simplify(k, &d)?;
                 let dv = crate::builtins::arith::nvalue(k, &d)?;
-                if dv.map_or(false, |v| v <= 0.0) {
+                if dv.is_some_and(|v| v <= 0.0) {
                     k.message("CholeskyDecomposition", "posdef", &format!("The matrix {} is not sufficiently positive definite.", crate::format::standard(&a[0])));
                     return Ok(None);
                 }
