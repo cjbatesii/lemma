@@ -75,6 +75,22 @@ fn plural(n: usize, w: &str) -> String {
 }
 
 /// Check the argument count; emits a message like Mathematica's f::argx.
+/// The most elements one call may build (as `Range` always allowed): about
+/// 1.6 GB of values. Past it a function gives a `toolong` message instead of
+/// running the machine out of memory.
+pub(crate) const MAX_ELEMENTS: i64 = 50_000_000;
+
+/// True (after a message) when an array of these dimensions would be too big.
+/// A zero dimension still counts as one, since the lists around it are built.
+pub(crate) fn too_many(k: &mut Kernel, who: &str, dims: &[i64]) -> bool {
+    let n = dims.iter().try_fold(1i64, |p, &d| p.checked_mul(d.max(1)));
+    if n.is_none_or(|n| n > MAX_ELEMENTS) {
+        k.message(who, "toolong", "That is too many elements.");
+        return true;
+    }
+    false
+}
+
 pub(crate) fn argc(k: &mut Kernel, e: &Expr, n: usize) -> bool {
     argr(k, e, n, n)
 }

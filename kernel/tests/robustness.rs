@@ -108,3 +108,56 @@ fn dates_far_out_of_range() {
         ("DateString[DateObject[{99999999, 12, 31}], \"ISODate\"]", "99999999-12-31"),
     ]);
 }
+
+#[test]
+fn huge_lists_are_refused() {
+    // each of these used to run the process out of memory; anything past
+    // 50 million elements now gives a message, as Range always did
+    let mut s = Session::new();
+    for (input, who) in [
+        ("Table[1, {10^12}]", "Table"),
+        ("Table[i, {i, 1, 10^12, 1}]", "Table"),
+        ("Table[1, {10^6}, {10^6}]", "Table"),
+        ("Table[x, {i, {1, 2}}, {j, 10^12}]", "Table"),
+        ("Array[f, {10^6, 10^6}]", "Array"),
+        ("RandomReal[1, 10^12]", "RandomReal"),
+        ("RandomInteger[1, 10^12]", "RandomInteger"),
+        ("RandomVariate[NormalDistribution[], 10^12]", "RandomVariate"),
+        ("DiagonalMatrix[Range[10^6]]", "DiagonalMatrix"),
+        ("UnitVector[10^12, 1]", "UnitVector"),
+        ("BinCounts[{1}, {0, 10^12, 1}]", "BinCounts"),
+        ("RandomChoice[{1}, 10^12]", "RandomChoice"),
+        ("ConstantArray[0, {10^6, 10^6}]", "ConstantArray"),
+    ] {
+        let (_, msgs) = s.run(input);
+        assert!(msgs.iter().any(|m| m.contains(&format!("{}::toolong", who))), "{}: {:?}", input, msgs);
+    }
+    // ordinary sizes are untouched
+    s.check(&[
+        ("Length[Table[i, {i, 10^6}]]", "1000000"),
+        ("Dimensions[Array[Plus, {1000, 1000}]]", "{1000, 1000}"),
+        ("Table[i j, {i, 3}, {j, i}]", "{{1}, {2, 4}, {3, 6, 9}}"),
+    ]);
+}
+
+#[test]
+fn sums_over_huge_ranges() {
+    // a count past 2^63 used to become zero iterations, so these were 0
+    let mut s = Session::new();
+    s.check(&[
+        ("Sum[i, {i, 10^30}]", "500000000000000000000000000000500000000000000000000000000000"),
+        ("Sum[i^2, {i, 10, 10^12}]", "333333333333833333333333499999999715"),
+        ("Sum[i, {i, 10^7}]", "50000005000000"),
+        // N of a generalized harmonic number used to drop the order (giving 46.6289)
+        ("N[Sum[1/i^2, {i, 1, 10^20}]]", "1.64493"),
+        ("N[HarmonicNumber[10^6, 3]]", "1.20206"),
+        ("HarmonicNumber[2.5, 3]", "1.14795"),
+        ("HarmonicNumber[5, 1/2]", "HarmonicNumber[5, 1/2]"),
+    ]);
+    // no closed form and too many terms to add: a message, not 1 (Product) or 0 (Sum)
+    for input in ["Product[i, {i, 10^30}]", "Sum[Sin[i], {i, 10^30}]"] {
+        let (res, msgs) = s.run(input);
+        assert_eq!(res[0], input, "{:?}", msgs);
+        assert!(msgs.iter().any(|m| m.contains("::toolong")), "{}: {:?}", input, msgs);
+    }
+}

@@ -446,8 +446,7 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
                 if v.is_empty() {
                     return Some(none());
                 }
-                if n.is_some_and(|n| n > 50_000_000) {
-                    k.message(name, "toolong", "That is too many elements.");
+                if n.is_some_and(|n| super::too_many(k, name, &[n as i64])) {
                     return Some(none());
                 }
                 return Some(Ok(Some(match n {
@@ -580,7 +579,7 @@ fn nested(k: &mut Kernel, who: &str, specs: &[Expr], f: &mut dyn FnMut(&mut Kern
     }
     let rest = &specs[1..];
     let mut cont = true;
-    let ok = k.iterate(who, &specs[0], &mut |k| {
+    let ok = k.iterate(who, &specs[0], i64::MAX, &mut |k| {
         cont = nested(k, who, rest, f)?;
         Ok(cont)
     })?;
@@ -631,17 +630,22 @@ fn table(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
     if a.len() == 1 {
         return Ok(Some(a[0].clone()));
     }
-    table_rec(k, &a[0], &a[1..])
+    let mut left = super::MAX_ELEMENTS;
+    table_rec(k, &a[0], &a[1..], &mut left)
 }
 
-fn table_rec(k: &mut Kernel, body: &Expr, specs: &[Expr]) -> R<Option<Expr>> {
+/// `left` is how many more elements the whole table may hold: each level
+/// refuses an iterator longer than that before building anything.
+fn table_rec(k: &mut Kernel, body: &Expr, specs: &[Expr], left: &mut i64) -> R<Option<Expr>> {
     let mut out = Vec::new();
     let mut bad = false;
-    let ok = k.iterate("Table", &specs[0], &mut |k| {
+    let max = *left;
+    let ok = k.iterate("Table", &specs[0], max, &mut |k| {
         if specs.len() == 1 {
+            *left -= 1;
             out.push(k.eval(body)?);
         } else {
-            match table_rec(k, body, &specs[1..])? {
+            match table_rec(k, body, &specs[1..], left)? {
                 Some(v) => out.push(v),
                 None => {
                     bad = true;
@@ -665,15 +669,35 @@ fn sum_product(k: &mut Kernel, sum: bool, e: &Expr) -> R<Option<Expr>> {
     // symbolic or infinite bounds: closed forms
     if sum && a.len() == 2 && a[1].is_list() && matches!(a[1].args().len(), 2 | 3) {
         let mut symbolic = false;
+        let mut bounds = Vec::new();
         for b in &a[1].args()[1..] {
             let v = k.eval(b)?;
             if !v.is_number() && !v.is_list() {
                 symbolic = true;
             }
+            bounds.push(v);
         }
         if symbolic {
             return crate::algebra::sum::symbolic_sum(k, &a[0], &a[1]);
         }
+        // a huge numeric range (Sum[i, {i, 10^30}]): the closed form when there is one,
+        // rather than a loop that would never finish
+        let (lo, hi) = if bounds.len() == 1 { (Some(1.0), crate::num::num_f64(&bounds[0])) } else { (crate::num::num_f64(&bounds[0]), crate::num::num_f64(&bounds[1])) };
+        if let (Some(lo), Some(hi)) = (lo, hi) {
+            if hi - lo > 1e6 {
+                if let Some(v) = crate::algebra::sum::symbolic_sum(k, &a[0], &a[1])? {
+                    if !v.has_head("Sum") {
+                        return Ok(Some(v));
+                    }
+                }
+            }
+        }
+    }
+    // more terms than could ever be added one at a time (it would take years)
+    if a[1..].iter().any(|spec| spec.is_list() && iterator_length(k, spec).is_some_and(|n| n > 1e15)) {
+        let who = if sum { "Sum" } else { "Product" };
+        k.message(who, "toolong", "There are too many terms to work out one at a time, and no closed form was found.");
+        return Ok(None);
     }
     let h = if sum { "Plus" } else { "Times" };
     let mut terms = Vec::new();
@@ -692,6 +716,23 @@ fn sum_product(k: &mut Kernel, sum: bool, e: &Expr) -> R<Option<Expr>> {
         return Ok(None);
     }
     Ok(Some(c(h, terms)))
+}
+
+/// The number of steps of a numeric iterator {i, n}, {i, a, b} or {i, a, b, d},
+/// without running it (None when the bounds are not plain numbers).
+fn iterator_length(k: &mut Kernel, spec: &Expr) -> Option<f64> {
+    let s = spec.args();
+    let num = |k: &mut Kernel, e: &Expr| -> Option<f64> { k.eval_quiet(e).ok().and_then(|v| crate::num::num_f64(&v)) };
+    let (lo, hi, d) = match s.len() {
+        2 => (1.0, num(k, &s[1])?, 1.0),
+        3 => (num(k, &s[1])?, num(k, &s[2])?, 1.0),
+        4 => (num(k, &s[1])?, num(k, &s[2])?, num(k, &s[3])?),
+        _ => return None,
+    };
+    if d == 0.0 {
+        return None;
+    }
+    Some(((hi - lo) / d).floor() + 1.0)
 }
 
 fn catch(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
@@ -799,6 +840,9 @@ fn random_integer(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
                 Some(n) => n,
                 None => return Ok(None),
             };
+            if super::too_many(k, "RandomInteger", &[n]) {
+                return Ok(None);
+            }
             Ok(Some(Expr::list((0..n).map(|_| Expr::Int(random_range(k, &lo, &hi))).collect())))
         }
     }
@@ -823,6 +867,9 @@ fn random_real(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
                 Some(n) => n,
                 None => return Ok(None),
             };
+            if super::too_many(k, "RandomReal", &[n]) {
+                return Ok(None);
+            }
             Ok(Some(Expr::list((0..n).map(|_| one(k)).collect())))
         }
     }

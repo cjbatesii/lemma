@@ -342,7 +342,11 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
                 },
                 None => return Ok(None),
             };
-            let nb = ((hi - lo) / dx - 1e-9).ceil().max(0.0) as usize;
+            let nb = ((hi - lo) / dx - 1e-9).ceil().max(0.0);
+            if !nb.is_finite() || crate::builtins::too_many(k, "BinCounts", &[nb.min(i64::MAX as f64) as i64]) {
+                return Ok(None);
+            }
+            let nb = nb as usize;
             let mut counts = vec![0i64; nb];
             for v in xs {
                 if v >= lo && v < hi {

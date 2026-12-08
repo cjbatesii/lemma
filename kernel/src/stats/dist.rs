@@ -733,6 +733,9 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
                     Some(l) if l.is_list() && l.args().iter().all(|x| x.as_i64().map_or(false, |v| v >= 0)) => l.args().iter().map(|x| x.as_i64().unwrap() as usize).collect(),
                     _ => return Ok(None),
                 };
+                if crate::builtins::too_many(k, "RandomVariate", &shape.iter().map(|&n| n as i64).collect::<Vec<_>>()) {
+                    return Ok(None);
+                }
                 fn build(k: &mut Kernel, d: &D, p: &[f64], shape: &[usize]) -> Expr {
                     match shape.split_first() {
                         None => {

@@ -1009,7 +1009,17 @@ impl Kernel {
 
     /// Run `f` once for each value of an iterator specification.
     /// Returns Ok(false) if the specification is invalid.
-    pub fn iterate(&mut self, who: &str, spec: &Expr, f: &mut dyn FnMut(&mut Kernel) -> R<bool>) -> R<bool> {
+    /// Run `f` once per step of an iterator spec. `max` is the most steps allowed
+    /// (Table passes how many elements it may still build); past it `who::toolong`.
+    pub fn iterate(&mut self, who: &str, spec: &Expr, max: i64, f: &mut dyn FnMut(&mut Kernel) -> R<bool>) -> R<bool> {
+        let over = |k: &mut Kernel, n: i64| {
+            if n > max {
+                k.message(who, "toolong", "That is too many elements.");
+                true
+            } else {
+                false
+            }
+        };
         // {n} or n: repeat n times
         let simple = if spec.is_list() && spec.args().len() == 1 {
             Some(&spec.args()[0])
@@ -1027,7 +1037,10 @@ impl Kernel {
                     return Ok(false);
                 }
             };
-            let count = crate::num::ib_to_i64(&count).unwrap_or(0);
+            let count = crate::num::ib_to_i64(&count).unwrap_or(if count > crate::num::ib(0) { i64::MAX } else { 0 });
+            if over(self, count) {
+                return Ok(false);
+            }
             for _ in 0..count.max(0) {
                 self.check_abort()?;
                 if !f(self)? {
@@ -1051,6 +1064,9 @@ impl Kernel {
         if a.len() == 2 {
             let r = self.eval(&a[1])?;
             if r.is_list() {
+                if over(self, r.args().len() as i64) {
+                    return Ok(false);
+                }
                 for v in r.args().to_vec() {
                     self.check_abort()?;
                     if !self.with_var(&var, v, &mut |k| f(k))? {
@@ -1079,12 +1095,15 @@ impl Kernel {
         ))?;
         let span = if span.is_number() { span } else { builtins::arith::to_numeric(self, &span)? };
         let count = match crate::num::floor(&span) {
-            Some(c) if span.is_number() => crate::num::ib_to_i64(&c).unwrap_or(-1) + 1,
+            Some(c) if span.is_number() => crate::num::ib_to_i64(&c).map_or(if c > crate::num::ib(0) { i64::MAX } else { -1 }, |c| c.saturating_add(1)),
             _ => {
                 self.message(who, "iterb", "Iterator does not have appropriate bounds.");
                 return Ok(false);
             }
         };
+        if over(self, count) {
+            return Ok(false);
+        }
         let numeric = min.is_number() && step.is_number();
         let mut v = min.clone();
         for i in 0..count.max(0) {

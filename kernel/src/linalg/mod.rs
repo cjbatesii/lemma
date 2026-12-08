@@ -271,7 +271,10 @@ fn construct(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
         "DiagonalMatrix" if !a.is_empty() && a[0].is_list() => {
             let d = a[0].args();
             let off = if a.len() == 2 { int_arg(&a[1]).unwrap_or(0) } else { 0 };
-            let n = d.len() + off.unsigned_abs() as usize;
+            let n = d.len().saturating_add(off.unsigned_abs() as usize);
+            if crate::builtins::too_many(k, "DiagonalMatrix", &[n as i64, n as i64]) {
+                return Ok(None);
+            }
             let rows = (0..n)
                 .map(|i| {
                     Expr::list((0..n).map(|j| {
@@ -317,6 +320,7 @@ fn construct(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
         "UnitVector" if !a.is_empty() => {
             let (n, j) = if a.len() == 2 { (int_arg(&a[0]), int_arg(&a[1])) } else { (Some(2), int_arg(&a[0])) };
             match (n, j) {
+                (Some(n), Some(_)) if crate::builtins::too_many(k, "UnitVector", &[n]) => Ok(None),
                 (Some(n), Some(j)) if n >= 1 && j >= 1 && j <= n => Ok(Some(Expr::list((1..=n).map(|i| Expr::int((i == j) as i64)).collect()))),
                 _ => Ok(None),
             }

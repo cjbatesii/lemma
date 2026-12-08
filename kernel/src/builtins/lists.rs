@@ -143,8 +143,7 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
                 return Some(none());
             }
             let dims: Vec<i64> = if a[1].is_list() { a[1].args().iter().filter_map(|x| x.as_i64()).collect() } else { a[1].as_i64().into_iter().collect() };
-            if dims.iter().try_fold(1i64, |p, d| p.checked_mul(d.max(&0).max(&1).to_owned())).is_none_or(|p| p > 50_000_000) {
-                k.message("ConstantArray", "toolong", "That is too many elements.");
+            if super::too_many(k, "ConstantArray", &dims) {
                 return Some(none());
             }
             fn build(v: &Expr, d: &[i64]) -> Expr {
@@ -870,6 +869,9 @@ fn array(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
     let a = e.args();
     let dims: Vec<i64> = if a[1].is_list() { a[1].args().iter().filter_map(|x| x.as_i64()).collect() } else { a[1].as_i64().into_iter().collect() };
     let start = a.get(2).and_then(|x| x.as_i64()).unwrap_or(1);
+    if super::too_many(k, "Array", &dims) {
+        return Ok(None);
+    }
     fn build(f: &Expr, d: &[i64], idx: &mut Vec<Expr>, start: i64) -> Expr {
         if d.is_empty() {
             return Expr::new(f.clone(), idx.clone());

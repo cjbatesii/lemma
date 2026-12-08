@@ -151,6 +151,14 @@ EDGE = [
     "RandomSample[{}]", "RandomSample[{1, 2}, 5]", "RandomSample[{1, 2}, -1]", "RandomSample[x]", "RandomChoice[{}]",
     "RandomChoice[{1}, 0]", "RandomChoice[{1}, 10^12]", "TakeDrop[{}, 1]", "TakeDrop[{1}, -5]", "TakeDrop[x, 1]",
     "Log10[0]", "Log2[-8]", "Log10[x]", "Boole[x]", "Boole[{}]",
+    # huge sizes: every list builder must refuse past 50 million elements, not run out of memory
+    "Table[1, {10^12}]", "Table[i, {i, 10^12}]", "Table[i, {i, 1, 10^12, 1}]", "Table[1, {10^6}, {10^6}]",
+    "Table[x, {i, {1, 2}}, {j, 10^12}]", "Table[i, {i, 10^30}]", "Array[f, 10^12]", "Array[f, {10^6, 10^6}]",
+    "RandomReal[1, 10^12]", "RandomInteger[1, 10^12]", "RandomVariate[NormalDistribution[], 10^12]",
+    "RandomVariate[NormalDistribution[], {10^6, 10^6}]", "DiagonalMatrix[Range[10^6]]", "DiagonalMatrix[{1}, 10^12]",
+    "UnitVector[10^12, 1]", "BinCounts[{1}, {0, 10^12, 1}]", "BinCounts[{1, 2}, 10^-12]", "StringJoin[Table[\"a\", {10^12}]]",
+    "Sum[i, {i, 10^30}]", "Sum[i, {i, 1., 10^30}]", "Sum[1/i^2, {i, 10^20}] // N", "HarmonicNumber[10.^20, 2]",
+    "HarmonicNumber[5, 1/2]", "HarmonicNumber[x, 2.5]", "Product[i, {i, 10^30}]",
 ]
 
 TOKENS = list("[]{}(),;#&@'\"_.+-*/^=<>|!?~:") + [

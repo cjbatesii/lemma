@@ -418,7 +418,15 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
             _ => Ok(None),
         },
         "HarmonicNumber" if a.len() == 1 || a.len() == 2 => {
-            let r = a.get(1).and_then(|x| x.as_i64()).unwrap_or(1);
+            // the order may arrive as 2. after N[...]; a non-integer order is not handled
+            let r = match a.get(1) {
+                None => 1,
+                Some(Expr::Real(v)) if v.fract() == 0.0 && v.abs() < 1e9 => *v as i64,
+                Some(x) => match x.as_i64() {
+                    Some(r) => r,
+                    None => return Some(Ok(None)),
+                },
+            };
             match a[0].as_i64() {
                 Some(n) if (0..=100_000).contains(&n) => {
                     let mut s = RBig::ZERO;
@@ -440,6 +448,20 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
                             let dg = x.ln() - 0.5 / x - 1.0 / (12.0 * x * x) + 1.0 / (120.0 * x.powi(4)) - 1.0 / (252.0 * x.powi(6));
                             let _ = k;
                             return Some(Ok(Some(Expr::Real(dg + acc + std::f64::consts::EULER_GAMMA))));
+                        }
+                        if r >= 2 && *v >= 0.0 {
+                            // H(x, r) = Zeta(r) - HurwitzZeta(r, x + 1); the Hurwitz zeta by
+                            // recurrence up to q >= 20, then Euler-Maclaurin
+                            let s = r as f64;
+                            let mut q = *v + 1.0;
+                            let mut acc = 0.0;
+                            while q < 20.0 {
+                                acc += q.powf(-s);
+                                q += 1.0;
+                            }
+                            let hz = acc + q.powf(1.0 - s) / (s - 1.0) + 0.5 * q.powf(-s) + s * q.powf(-s - 1.0) / 12.0
+                                - s * (s + 1.0) * (s + 2.0) * q.powf(-s - 3.0) / 720.0;
+                            return Some(Ok(Some(Expr::Real(zeta_f64(s) - hz))));
                         }
                     }
                     Ok(None)
