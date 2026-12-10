@@ -233,10 +233,12 @@ pub(crate) fn best_fit(k: &mut Kernel, funs: &[Expr], coef: &[f64]) -> R<Expr> {
 pub fn fit(k: &mut Kernel, e: &Expr, model: bool) -> R<Option<Expr>> {
     let a = e.args();
     let who = if model { "LinearModelFit" } else { "Fit" };
-    if a.len() != 3 {
+    if a.len() < 3 || !a[3..].iter().all(|o| o.has_head("Rule") && o.args().len() == 2) {
         return Ok(None);
     }
-    let pr = match problem(k, who, &a[0], &a[1], &a[2], model)? {
+    // IncludeConstantBasis -> False fits without an added constant term
+    let constant = !a[3..].iter().any(|o| o.args()[0].is_sym("IncludeConstantBasis") && o.args()[1].is_sym("False"));
+    let pr = match problem(k, who, &a[0], &a[1], &a[2], model && constant)? {
         Some(p) => p,
         None => return Ok(None),
     };

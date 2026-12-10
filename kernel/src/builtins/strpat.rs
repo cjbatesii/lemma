@@ -266,6 +266,22 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
     let ic = ignore_case(&opts);
     Some((|| -> R<Option<Expr>> {
         match name {
+            // CharacterRange["a", "f"] is the list of characters, as in Mathematica
+            "CharacterRange" if pos.len() == 2 => {
+                let code = |x: &Expr| -> Option<u32> {
+                    match x {
+                        Expr::Str(s) if s.chars().count() == 1 => s.chars().next().map(|c| c as u32),
+                        _ => x.as_i64().filter(|&n| (0..=0x10FFFF).contains(&n)).map(|n| n as u32),
+                    }
+                };
+                match (code(&pos[0]), code(&pos[1])) {
+                    (Some(a), Some(b)) if b >= a && b - a <= 100_000 => {
+                        Ok(Some(Expr::list((a..=b).filter_map(char::from_u32).map(|c| Expr::string(&c.to_string())).collect())))
+                    }
+                    (Some(_), Some(_)) => Ok(Some(Expr::list(vec![]))),
+                    _ => Ok(None),
+                }
+            }
             "StringMatchQ" | "StringContainsQ" | "StringStartsQ" | "StringEndsQ" if pos.len() == 2 => {
                 // a list of strings gives a list; anything else not a string is
                 // left unevaluated, as in Mathematica (quietly: a filter may

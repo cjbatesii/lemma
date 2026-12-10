@@ -397,6 +397,11 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
                 if n == 0 {
                     return Some(Ok(Some(num::rat(ib(-1), ib(2)))));
                 }
+                if (-500..0).contains(&n) {
+                    // Zeta[-n] = -B_(n+1)/(n+1)
+                    let m = (1 - n) as usize;
+                    return Some(Ok(Some(num::mk_rat(-bernoulli(m)[m].clone() / RBig::from(m as i64)))));
+                }
                 if n > 0 && n % 2 == 0 && n <= 200 {
                     // Zeta[2k] = (-1)^(k+1) B_2k (2 Pi)^2k / (2 (2k)!)
                     let bn = bernoulli(n as usize)[n as usize].clone();

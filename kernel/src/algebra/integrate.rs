@@ -1054,7 +1054,7 @@ const WG: [f64; 4] = [0.129_484_966_168_869_7, 0.279_705_391_489_276_7, 0.381_83
 
 pub fn nintegrate_builtin(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
     let a = e.args();
-    if a.len() != 2 || !a[1].is_list() || a[1].args().len() != 3 {
+    if a.len() < 2 || !a[1..].iter().all(|r| r.is_list() && r.args().len() == 3) {
         return Ok(None);
     }
     let x = match &a[1].args()[0] {
@@ -1065,7 +1065,15 @@ pub fn nintegrate_builtin(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
     let hi = arith::to_numeric(k, &a[1].args()[2])?;
     let lv = if lo.is_sym("Infinity") { f64::INFINITY } else if is_neg_inf(&lo) { f64::NEG_INFINITY } else { match num::num_f64(&lo) { Some(v) => v, None => return Ok(None) } };
     let hv = if hi.is_sym("Infinity") { f64::INFINITY } else if is_neg_inf(&hi) { f64::NEG_INFINITY } else { match num::num_f64(&hi) { Some(v) => v, None => return Ok(None) } };
-    let f = k.eval(&a[0])?;
+    // a multiple integral: the inner integrals are done at each point of the
+    // outer variable (the first iterator is the outermost, as in Integrate)
+    let f = if a.len() > 2 {
+        let mut inner = vec![a[0].clone()];
+        inner.extend(a[2..].iter().cloned());
+        c("NIntegrate", inner)
+    } else {
+        k.eval(&a[0])?
+    };
     let bad = std::cell::Cell::new(false);
     // map infinite ranges to finite ones
     // t -> (x, dx/dt) for the substitution that makes the interval finite

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$pagetitle$</title>
+<link rel="stylesheet" href="style.css">
+$if(highlighting-css)$<style>$highlighting-css$</style>$endif$
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Lemma <span>manual</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search the manual" autocomplete="off"><div id="hits"></div></div>
+  <a class="webapp" href="../">Open the web version</a>
+</header>
+<div class="wrap">
+<nav class="side">
+$nav$
+</nav>
+<main>
+$if(title)$<h1 class="title">$title$</h1>$endif$
+$if(toc)$<details class="toc" open><summary>On this page</summary>$table-of-contents$</details>$endif$
+$body$
+$pager$
+</main>
+</div>
+<script src="search.js"></script>
+</body>
+</html>

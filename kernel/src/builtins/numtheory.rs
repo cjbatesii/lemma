@@ -21,6 +21,13 @@ fn int_arg(e: &Expr, i: usize) -> Option<IBig> {
 pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
     let a = e.args();
     Some(match name {
+        "GCD" | "LCM" if a.iter().any(|x| matches!(x, Expr::Rat(_))) && a.iter().all(|x| matches!(x, Expr::Int(_) | Expr::Rat(_))) => {
+            // rationals: GCD of the numerators over LCM of the denominators (LCM the other way)
+            let other = if name == "GCD" { "LCM" } else { "GCD" };
+            let nums = Expr::call(name, a.iter().map(|x| Expr::Int(num::to_rat(x).unwrap().numerator().clone())).collect());
+            let dens = Expr::call(other, a.iter().map(|x| Expr::Int(IBig::from(num::to_rat(x).unwrap().denominator().clone()))).collect());
+            k.eval(&Expr::call("Times", vec![nums, Expr::call("Power", vec![dens, Expr::int(-1)])])).map(Some)
+        }
         "GCD" | "LCM" => {
             let mut acc: Option<IBig> = None;
             for x in a {
@@ -107,12 +114,21 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
                 Some(n) => n,
                 None => return Some(none()),
             };
-            let mut c = if n < ib(2) { ib(2) } else { n + ib(1) };
-            while !is_prime(&c) {
-                if let Err(f) = k.check_abort() {
-                    return Some(Err(f));
+            // NextPrime[n, m]: the m-th prime after n
+            let times = match a.get(1).map(|m| m.as_i64()) {
+                None => 1,
+                Some(Some(m)) if (1..=1_000_000).contains(&m) && a.len() == 2 => m,
+                _ => return Some(none()),
+            };
+            let mut c = n;
+            for _ in 0..times {
+                c = if c < ib(2) { ib(2) } else { c + ib(1) };
+                while !is_prime(&c) {
+                    if let Err(f) = k.check_abort() {
+                        return Some(Err(f));
+                    }
+                    c += ib(1);
                 }
-                c += ib(1);
             }
             Ok(Some(Expr::Int(c)))
         }
@@ -229,6 +245,10 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
                     }
                 }
                 Expr::Real(f) => Ok(Some(Expr::Real(gamma(f + 1.0)))),
+                // (1/2)! = Gamma[3/2]
+                Expr::Rat(_) if num::num_f64(&a[0]).is_some_and(|v| (v - 0.5).fract() == 0.0 && v.abs() < 1000.0) => {
+                    k.eval(&Expr::call("Gamma", vec![num::add(&a[0], &Expr::int(1))])).map(Some)
+                }
                 _ => none(),
             }
         }
@@ -251,6 +271,11 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
                     let n = (num::num_f64(&a[0]).unwrap() - 0.5) as u64;
                     let r = num::rat(factorial(2 * n), num::ib(4).pow(n as usize) * factorial(n));
                     Ok(Some(Expr::call("Times", vec![r, Expr::call("Power", vec![Expr::sym("Pi"), num::rat(num::ib(1), num::ib(2))])])))
+                }
+                Expr::Rat(_) if num::num_f64(&a[0]).is_some_and(|v| (v - 0.5).fract() == 0.0 && v < 0.0 && v > -1000.0) => {
+                    // Gamma[x] = Gamma[x + 1]/x, down from the positive half-integers
+                    let up = Expr::call("Gamma", vec![num::add(&a[0], &Expr::int(1))]);
+                    k.eval(&Expr::call("Times", vec![up, Expr::call("Power", vec![a[0].clone(), Expr::int(-1)])])).map(Some)
                 }
                 Expr::Real(f) => {
                     if *f <= 0.0 && f.fract() == 0.0 {

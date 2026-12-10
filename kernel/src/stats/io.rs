@@ -256,18 +256,34 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
             }
             None => Ok(None),
         },
-        "FileNames" if a.len() <= 1 => {
-            let dir = k.dir.clone().or_else(|| std::env::current_dir().ok()).unwrap_or_default();
+        "FileNames" if a.len() <= 2 => {
+            // FileNames[patt, dir]: names in another folder come with the folder in front, as in Mathematica
+            let base = k.dir.clone().or_else(|| std::env::current_dir().ok()).unwrap_or_default();
+            let sub = match a.get(1) {
+                None => None,
+                Some(d) => match d.as_str() {
+                    Some(d) => Some(d.to_string()),
+                    None => return Some(Ok(None)),
+                },
+            };
+            let dir = match &sub {
+                Some(d) => base.join(d),
+                None => base,
+            };
             let pat = a.first().and_then(|p| p.as_str()).unwrap_or("*").to_string();
             let mut names: Vec<String> = std::fs::read_dir(&dir)
                 .map(|it| it.filter_map(|en| en.ok()).map(|en| en.file_name().to_string_lossy().into_owned()).collect())
                 .unwrap_or_default();
-            if crate::vfs::memory_only() {
+            if crate::vfs::memory_only() && sub.is_none() {
                 names.extend(crate::vfs::names());
             }
             names.retain(|n| wildcard(&pat, n));
             names.sort();
-            Ok(Some(Expr::list(names.iter().map(|n| Expr::string(n)).collect())))
+            let full = |n: &String| match &sub {
+                Some(d) => format!("{}/{}", d.trim_end_matches(['/', '\\']), n),
+                None => n.clone(),
+            };
+            Ok(Some(Expr::list(names.iter().map(|n| Expr::string(&full(n))).collect())))
         }
         _ => return None,
     })

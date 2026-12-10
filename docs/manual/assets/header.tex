@@ -1,0 +1,37 @@
+% Lemma manual: additions to Pandoc's LaTeX template
+\usepackage{fancyvrb}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\definecolor{lemmaline}{HTML}{C9D3DE}
+\definecolor{lemmaout}{HTML}{33404C}
+\definecolor{shadecolor}{HTML}{F5F7FA}
+% outputs: framed on the left, under their input
+\DefineVerbatimEnvironment{lemmaout}{Verbatim}{frame=leftline,framerule=1.6pt,rulecolor=\color{lemmaline},
+  xleftmargin=4pt,framesep=8pt,fontsize=\small,formatcom=\color{lemmaout}}
+\titleformat{\chapter}[display]{\sffamily\bfseries\Huge}{\large\color{lemmaout}Chapter \thechapter}{0.4em}{}
+\titleformat{\section}{\sffamily\bfseries\Large}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large}{}{0em}{}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\nouppercase{\leftmark}}\fancyhead[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+% reference entries start on a fresh line with a little room
+\setcounter{secnumdepth}{1}
+\raggedbottom
+
+% the title page
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begin{titlepage}
+  \vspace*{0.22\textheight}
+  {\sffamily\bfseries\fontsize{54}{60}\selectfont Lemma\par}
+  \vspace{0.8em}
+  {\sffamily\Large The user's manual\par}
+  \vspace{2.2em}
+  {\large Mathematics and data analysis in the Wolfram Language\par}
+  \vfill
+  {\sffamily\@date\par}
+  \vspace{0.6em}
+  {\small\sffamily https://github.com/cjbatesii/lemma\par}
+  \end{titlepage}}
+\makeatother

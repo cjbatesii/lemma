@@ -328,8 +328,20 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
             Ok(Some(Expr::list(out)))
         }
         "Total" => {
-            if !argc(k, e, 1) || a[0].is_atom() {
+            if !argr(k, e, 1, 2) || a[0].is_atom() {
                 return Some(none());
+            }
+            if a.len() == 2 {
+                // Total[list, n]: down n levels; Total[list, Infinity]: everything
+                let n = if a[1].is_sym("Infinity") { i64::MAX } else { match a[1].as_i64() { Some(n) if n >= 1 => n, _ => return Some(none()) } };
+                if n > 1 {
+                    let flat = tri!(k.eval(&c("Flatten", vec![a[0].clone(), Expr::int(1)])));
+                    if flat == a[0] {
+                        return Some(Ok(Some(c("Plus", a[0].args().to_vec()))));
+                    }
+                    let rest = if n == i64::MAX { a[1].clone() } else { Expr::int(n - 1) };
+                    return Some(Ok(Some(c("Total", vec![flat, rest]))));
+                }
             }
             Ok(Some(c("Plus", a[0].args().to_vec())))
         }
@@ -357,8 +369,19 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
             Ok(Some(a[0].with_args(out)))
         }
         "Differences" => {
-            if !argc(k, e, 1) || a[0].is_atom() {
+            if !argr(k, e, 1, 2) || a[0].is_atom() {
                 return Some(none());
+            }
+            if a.len() == 2 {
+                // Differences[list, n]: the n-th differences
+                return Some(match a[1].as_i64() {
+                    Some(0) => Ok(Some(a[0].clone())),
+                    Some(n) if n >= 1 => {
+                        let once = tri!(k.eval(&c("Differences", vec![a[0].clone()])));
+                        Ok(Some(c("Differences", vec![once, Expr::int(n - 1)])))
+                    }
+                    _ => return Some(none()),
+                });
             }
             let v = a[0].args();
             let out = v.windows(2).map(|w| c("Plus", vec![w[1].clone(), c("Times", vec![Expr::int(-1), w[0].clone()])])).collect();
@@ -567,19 +590,51 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
             Ok(Some(Expr::list(out.into_iter().map(Expr::list).collect())))
         }
         "Subsets" => {
-            if !argc(k, e, 1) || a[0].is_atom() {
+            if !argr(k, e, 1, 2) || a[0].is_atom() {
                 return Some(none());
             }
             let items = a[0].args();
-            if items.len() > 20 {
+            let n = items.len();
+            // sizes: all; Subsets[s, k] up to k; {k} exactly k; {kmin, kmax}
+            let (lo, hi) = match a.get(1) {
+                None => (0, n),
+                Some(x) if x.is_sym("All") => (0, n),
+                Some(x) => match (x.as_i64(), x.is_list().then(|| x.args().iter().map(|t| t.as_i64()).collect::<Option<Vec<_>>>()).flatten()) {
+                    (Some(m), _) if m >= 0 => (0, (m as usize).min(n)),
+                    (_, Some(v)) if v.len() == 1 && v[0] >= 0 => (v[0] as usize, v[0] as usize),
+                    (_, Some(v)) if v.len() == 2 && v[0] >= 0 && v[1] >= 0 => (v[0] as usize, v[1] as usize),
+                    _ => return Some(none()),
+                },
+            };
+            // count first, so a huge request gives a message
+            let mut total: f64 = 0.0;
+            for size in lo..=hi.min(n) {
+                total += (0..size).fold(1.0, |acc, i| acc * (n - i) as f64 / (i + 1) as f64);
+            }
+            if total > 5_000_000.0 {
                 k.message("Subsets", "toomany", "Too many subsets.");
                 return Some(none());
             }
-            let n = items.len();
-            let mut subs: Vec<Vec<Expr>> =
-                (0u32..(1 << n)).map(|m| (0..n).filter(|j| m & (1 << j) != 0).map(|j| items[j].clone()).collect()).collect();
-            subs.sort_by_key(|s| s.len());
-            Ok(Some(Expr::list(subs.into_iter().map(Expr::list).collect())))
+            let mut out = Vec::new();
+            for size in lo..=hi.min(n) {
+                // combinations of this size in lexicographic order of positions
+                let mut idx: Vec<usize> = (0..size).collect();
+                loop {
+                    out.push(Expr::list(idx.iter().map(|&j| items[j].clone()).collect()));
+                    let mut i = size;
+                    while i > 0 && idx[i - 1] == n - size + i - 1 {
+                        i -= 1;
+                    }
+                    if i == 0 {
+                        break;
+                    }
+                    idx[i - 1] += 1;
+                    for j in i..size {
+                        idx[j] = idx[j - 1] + 1;
+                    }
+                }
+            }
+            Ok(Some(Expr::list(out)))
         }
         "Permutations" => {
             if !argc(k, e, 1) || a[0].is_atom() {

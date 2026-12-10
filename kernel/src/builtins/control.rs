@@ -163,6 +163,35 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
             tri!(k.assign(&a[0], new.clone(), false));
             Ok(Some(new))
         }
+        // Names[] lists every symbol with a definition or attributes (the
+        // built-ins included); Names["pat"] keeps the names matching a pattern
+        // where * is any characters and @ any lowercase ones
+        "Names" if a.len() <= 1 => {
+            let pat = match a.first() {
+                None => None,
+                Some(x) => match x.as_str() {
+                    Some(p) => Some(p.chars().collect::<Vec<char>>()),
+                    None => return Some(none()),
+                },
+            };
+            fn matches(p: &[char], s: &[char]) -> bool {
+                match p.first() {
+                    None => s.is_empty(),
+                    Some('*') => (0..=s.len()).any(|i| matches(&p[1..], &s[i..])),
+                    Some('@') => (0..=s.len()).take_while(|i| *i == 0 || !s[i - 1].is_uppercase()).any(|i| matches(&p[1..], &s[i..])),
+                    Some(c) => s.first() == Some(c) && matches(&p[1..], &s[1..]),
+                }
+            }
+            let mut names: Vec<String> = k
+                .defs
+                .iter()
+                .filter(|(_, d)| d.attrs != 0 || d.own.is_some() || !d.down.is_empty() || !d.sub.is_empty())
+                .map(|(n, _)| n.to_string())
+                .filter(|n| pat.as_ref().is_none_or(|p| matches(p, &n.chars().collect::<Vec<char>>())))
+                .collect();
+            names.sort();
+            Ok(Some(Expr::list(names.iter().map(|n| Expr::string(n)).collect())))
+        }
         "Attributes" => {
             if !argc(k, e, 1) {
                 return Some(none());
@@ -372,6 +401,41 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
             }
             k.matches(&a[1], &a[0]).map(|b| Some(Expr::boolean(b)))
         }
+        "Replace" if a.len() == 3 => {
+            // Replace[expr, rules, levelspec]: n, {n}, {m, n}, Infinity or All
+            let lv = |x: &Expr| -> Option<usize> { if x.is_sym("Infinity") { Some(usize::MAX) } else { x.as_i64().filter(|&v| v >= 0).map(|v| v as usize) } };
+            let (lo, hi) = if a[2].is_sym("All") {
+                (0, usize::MAX)
+            } else if let Some(n) = lv(&a[2]) {
+                (1, n)
+            } else if a[2].is_list() && a[2].args().len() == 1 {
+                match lv(&a[2].args()[0]) { Some(n) => (n, n), None => return Some(none()) }
+            } else if a[2].is_list() && a[2].args().len() == 2 {
+                match (lv(&a[2].args()[0]), lv(&a[2].args()[1])) { (Some(m), Some(n)) => (m, n), _ => return Some(none()) }
+            } else {
+                return Some(none());
+            };
+            let rules = match rule_list(k, name, &a[1]) {
+                Some(r) => r,
+                None => return Some(none()),
+            };
+            fn rep(k: &mut Kernel, e: &Expr, depth: usize, lo: usize, hi: usize, rules: &[Expr]) -> R<Expr> {
+                let inner = if depth < hi && !e.is_atom() {
+                    let mut v = Vec::with_capacity(e.args().len());
+                    for x in e.args() {
+                        v.push(rep(k, x, depth + 1, lo, hi, rules)?);
+                    }
+                    e.with_args(v)
+                } else {
+                    e.clone()
+                };
+                if depth >= lo && depth <= hi {
+                    return replace_top(k, &inner, rules);
+                }
+                Ok(inner)
+            }
+            rep(k, &a[0], 0, lo, hi, &rules).map(Some)
+        }
         "ReplaceAll" | "Replace" => {
             if !argc(k, e, 2) {
                 return Some(none());
@@ -432,16 +496,50 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
         "RandomSample" | "RandomChoice" => {
             // RandomSample[list]: a shuffle; RandomSample[list, n]: n distinct
             // elements; RandomChoice[list] or [list, n]: drawn with replacement
-            if !argr(k, e, 1, 2) || !a[0].is_list() {
+            if !argr(k, e, 1, 2) {
+                return Some(none());
+            }
+            if name == "RandomChoice" && a[0].has_head("Rule") {
+                // RandomChoice[weights -> list, n]: drawn in proportion to the weights
+                let (w, v) = (&a[0].args()[0], &a[0].args()[1]);
+                let ws: Option<Vec<f64>> = w.args().iter().map(crate::num::num_f64).collect();
+                let ws = match ws {
+                    Some(ws) if w.is_list() && v.is_list() && ws.len() == v.args().len() && !ws.is_empty()
+                        && ws.iter().all(|&x| x >= 0.0 && x.is_finite()) && ws.iter().sum::<f64>() > 0.0 => ws,
+                    _ => return Some(none()),
+                };
+                let total: f64 = ws.iter().sum();
+                let v = v.args().to_vec();
+                let mut pick = |k: &mut Kernel| {
+                    let u = (k.random_u64() >> 11) as f64 / (1u64 << 53) as f64 * total;
+                    let mut acc = 0.0;
+                    for (i, wi) in ws.iter().enumerate() {
+                        acc += wi;
+                        if u < acc {
+                            return v[i].clone();
+                        }
+                    }
+                    v[ws.iter().rposition(|&x| x > 0.0).unwrap()].clone()
+                };
+                return Some(Ok(match a.get(1) {
+                    None => Some(pick(k)),
+                    Some(spec) => random_array(k, name, spec, &mut pick),
+                }));
+            }
+            if !a[0].is_list() {
                 return Some(none());
             }
             let v = a[0].args();
+            let below = |k: &mut Kernel, m: usize| ((k.random_u64() >> 11) as f64 / (1u64 << 53) as f64 * m as f64) as usize % m.max(1);
+            if name == "RandomChoice" && a.get(1).is_some_and(|d| d.is_list()) && !v.is_empty() {
+                let v = v.to_vec();
+                return Some(Ok(random_array(k, name, &a[1], &mut |k| v[below(k, v.len())].clone())));
+            }
             let n = match a.get(1).map(|n| n.as_i64()) {
                 None => None,
                 Some(Some(n)) if n >= 0 => Some(n as usize),
                 _ => return Some(none()),
             };
-            let below = |k: &mut Kernel, m: usize| ((k.random_u64() >> 11) as f64 / (1u64 << 53) as f64 * m as f64) as usize % m.max(1);
             if name == "RandomChoice" {
                 if v.is_empty() {
                     return Some(none());
@@ -835,17 +933,26 @@ fn random_integer(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
     };
     match a.get(1) {
         None => Ok(Some(Expr::Int(random_range(k, &lo, &hi)))),
-        Some(n) => {
-            let n = match n.as_i64() {
-                Some(n) => n,
-                None => return Ok(None),
-            };
-            if super::too_many(k, "RandomInteger", &[n]) {
-                return Ok(None);
-            }
-            Ok(Some(Expr::list((0..n).map(|_| Expr::Int(random_range(k, &lo, &hi))).collect())))
-        }
+        Some(spec) => Ok(random_array(k, "RandomInteger", spec, &mut |k| Expr::Int(random_range(k, &lo, &hi)))),
     }
+}
+
+/// n values, or a nested array of the given dimensions, each from `one`.
+pub(crate) fn random_array(k: &mut Kernel, who: &str, spec: &Expr, one: &mut dyn FnMut(&mut Kernel) -> Expr) -> Option<Expr> {
+    let dims: Vec<i64> = if let Some(n) = spec.as_i64() {
+        vec![n]
+    } else if spec.is_list() && !spec.args().is_empty() {
+        spec.args().iter().map(|d| d.as_i64()).collect::<Option<Vec<_>>>()?
+    } else {
+        return None;
+    };
+    if dims.iter().any(|&d| d < 0) || super::too_many(k, who, &dims) {
+        return None;
+    }
+    fn build(k: &mut Kernel, dims: &[i64], one: &mut dyn FnMut(&mut Kernel) -> Expr) -> Expr {
+        Expr::list((0..dims[0]).map(|_| if dims.len() == 1 { one(k) } else { build(k, &dims[1..], one) }).collect())
+    }
+    Some(build(k, &dims, one))
 }
 
 fn random_real(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
@@ -862,15 +969,6 @@ fn random_real(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
     let one = |k: &mut Kernel| Expr::Real(lo + (hi - lo) * ((k.random_u64() >> 11) as f64 / (1u64 << 53) as f64));
     match a.get(1) {
         None => Ok(Some(one(k))),
-        Some(n) => {
-            let n = match n.as_i64() {
-                Some(n) => n,
-                None => return Ok(None),
-            };
-            if super::too_many(k, "RandomReal", &[n]) {
-                return Ok(None);
-            }
-            Ok(Some(Expr::list((0..n).map(|_| one(k)).collect())))
-        }
+        Some(spec) => Ok(random_array(k, "RandomReal", spec, &mut |k| one(k))),
     }
 }

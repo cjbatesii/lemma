@@ -248,7 +248,7 @@ pub const ATTRIBUTES: &[(&str, u32)] = &[
 /// Every built-in symbol, so they can be Protected and shown as known in the notebook.
 pub const NAMES: &[&str] = &[
     "Abs", "AbsoluteTiming", "Accumulate", "AddTo", "All", "Alternatives", "And", "Append", "AppendTo", "Apply",
-    "ArcCos", "ArcSin", "ArcTan", "Array", "AtomQ", "Attributes", "Binomial", "Blank", "BlankNullSequence",
+    "ArcCos", "ArcSin", "ArcTan", "Array", "AtomQ", "Attributes", "Names", "Binomial", "Blank", "BlankNullSequence",
     "BlankSequence", "Block", "Boole", "Break", "Cases", "Catalan", "Catch", "Ceiling", "Characters", "Chop",
     "ChineseRemainder", "Clear", "ClearAll", "ClearAttributes", "Complement", "ComplexInfinity",
     "CompoundExpression", "Condition", "ConstantArray", "Continue", "Cos", "Cosh", "Cot", "Count", "Csc",

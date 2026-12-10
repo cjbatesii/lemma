@@ -503,3 +503,81 @@ pub fn normal(k: &mut Kernel, e: &Expr) -> R<Expr> {
     let terms: Vec<Expr> = cs.iter().enumerate().map(|(i, ci)| c("Times", vec![ci.clone(), c("Power", vec![base.clone(), Expr::int(nmin + i as i64)])])).collect();
     k.eval(&c("Plus", terms))
 }
+
+/// Plus, Times or Power with a SeriesData among the arguments: the result is
+/// the series of the combined terms, to the order the operands justify.
+pub fn arith(k: &mut Kernel, name: &str, a: &[Expr]) -> R<Option<Expr>> {
+    let first = match a.iter().find(|x| x.has_head("SeriesData")) {
+        Some(s) => s.clone(),
+        None => return Ok(None),
+    };
+    let (x, x0) = (first.args()[0].clone(), first.args()[1].clone());
+    let at = point(k, &x0)?;
+    // (leading power, order) of each operand; None for an exact non-series
+    let mut vo: Vec<(i64, Option<i64>)> = Vec::new();
+    let mut plain = Vec::new();
+    for t in a {
+        if t.has_head("SeriesData") {
+            let s = t.args();
+            if s.len() != 6 || s[0] != x || s[1] != x0 || s[5].as_i64() != Some(1) {
+                return Ok(None);
+            }
+            let (nmin, nmax) = match (s[3].as_i64(), s[4].as_i64()) {
+                (Some(p), Some(q)) => (p, q),
+                _ => return Ok(None),
+            };
+            // the leading power is the first nonzero coefficient
+            let lead = s[2].args().iter().position(|c| !num::is_exact_zero(c)).map(|i| nmin + i as i64).unwrap_or(nmax);
+            vo.push((lead, Some(nmax)));
+            plain.push(normal(k, t)?);
+        } else {
+            let v = if t.contains(&x) && name != "Power" {
+                match expand(k, t, &x, at.clone(), 12)? {
+                    Some(s) => s.v + s.c.iter().position(|c| !num::is_exact_zero(c)).unwrap_or(0) as i64,
+                    None => return Ok(None),
+                }
+            } else {
+                0
+            };
+            vo.push((v, None));
+            plain.push(t.clone());
+        }
+    }
+    let order = match name {
+        "Plus" => vo.iter().filter_map(|p| p.1).min(),
+        "Times" => {
+            let total: i64 = vo.iter().map(|p| p.0).sum();
+            vo.iter().filter_map(|p| p.1.map(|o| o + total - p.0)).min()
+        }
+        _ => {
+            // Power[s, n]: o + (n - 1) v
+            if a.len() != 2 || !a[0].has_head("SeriesData") || a[1].contains(&x) {
+                return Ok(None);
+            }
+            let n = match num::to_rat(&a[1]) {
+                Some(n) => n,
+                None => return Ok(None),
+            };
+            let (v, o) = (vo[0].0, vo[0].1.unwrap());
+            let r = num::RBig::from(o) + (n - num::RBig::from(1)) * num::RBig::from(v);
+            if r.denominator() != &dashu::integer::UBig::from(1u8) {
+                return Ok(None);
+            }
+            num::ib_to_i64(r.numerator())
+        }
+    };
+    let order = match order {
+        Some(o) => o,
+        None => return Ok(None),
+    };
+    let combined = c(name, plain);
+    let s = match expand(k, &combined, &x, at.clone(), order - 1)? {
+        Some(s) => s,
+        None => return Ok(None),
+    };
+    let mut cs = Vec::new();
+    for t in s.c {
+        cs.push(crate::algebra::solve::tidy(k, &t)?);
+    }
+    Ok(Some(c("SeriesData", vec![x, x0, Expr::list(cs), Expr::int(s.v), Expr::int(s.o), Expr::int(1)])))
+}

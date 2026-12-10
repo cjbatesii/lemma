@@ -10,6 +10,25 @@ use std::collections::HashMap;
 
 pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
     let a = e.args();
+    // arithmetic on power series: s^2, s + O[x]^3, 1/s
+    if matches!(name, "Plus" | "Times" | "Power") && a.iter().any(|x| x.has_head("SeriesData")) {
+        match crate::algebra::series::arith(k, name, a) {
+            Ok(Some(r)) => return Some(Ok(Some(r))),
+            Ok(None) => {}
+            Err(err) => return Some(Err(err)),
+        }
+    }
+    // O[x] and O[x - a] are series with no terms
+    if name == "O" && a.len() == 1 {
+        let (x, x0) = if let Expr::Sym(_) = &a[0] {
+            (a[0].clone(), Expr::int(0))
+        } else if a[0].has_head("Plus") && a[0].args().len() == 2 && matches!(a[0].args()[1], Expr::Sym(_)) && a[0].args()[0].is_number() {
+            (a[0].args()[1].clone(), num::neg(&a[0].args()[0]))
+        } else {
+            return Some(Ok(None));
+        };
+        return Some(Ok(Some(c("SeriesData", vec![x, x0, Expr::list(vec![]), Expr::int(1), Expr::int(1), Expr::int(1)]))));
+    }
     if (name == "Plus" || name == "Times") && a.len() >= 2 {
         // a machine number makes the exact numeric quantities beside it
         // machine numbers too: 1.5 + Pi is 4.64159
@@ -138,6 +157,20 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
                 1e-10
             };
             Ok(Some(chop(&a[0], d)))
+        }
+        "Floor" | "Ceiling" if a.len() == 2 => {
+            // Floor[x, a]: the multiple of a at or below x (Ceiling: at or above)
+            if num::is_zero(&a[1]) || !(numeric_q(k, &a[0]) && numeric_q(k, &a[1])) {
+                return Some(Ok(None));
+            }
+            let q = match k.eval(&c(name, vec![c("Times", vec![a[0].clone(), c("Power", vec![a[1].clone(), Expr::int(-1)])])])) {
+                Ok(q) => q,
+                Err(err) => return Some(Err(err)),
+            };
+            if !matches!(q, Expr::Int(_)) {
+                return Some(Ok(None));
+            }
+            k.eval(&c("Times", vec![q, a[1].clone()])).map(Some)
         }
         "Floor" => rounding(k, e, num::floor),
         "Ceiling" => rounding(k, e, num::ceil),
@@ -1220,6 +1253,23 @@ fn trig(k: &mut Kernel, name: &str, e: &Expr) -> R<Option<Expr>> {
                 "Sec" => div(k, Expr::int(1), co),
                 _ => div(k, Expr::int(1), s),
             };
+        }
+    }
+    // Sin[30 Degree]: exact when the angle is a multiple of Pi/12 (Sin[7 Degree] stays)
+    let deg = if x.is_sym("Degree") {
+        Some(RBig::from(1))
+    } else if x.has_head("Times") && x.args().len() == 2 && x.args()[1].is_sym("Degree") {
+        num::to_rat(&x.args()[0])
+    } else {
+        None
+    };
+    if let Some(d) = deg {
+        let r = d / RBig::from(180);
+        let y = k.eval(&c("Times", vec![num::mk_rat(r), Expr::sym("Pi")]))?;
+        if let Some(v) = trig(k, name, &c(name, vec![y]))? {
+            if !v.has_head(name) && !(v.has_head("Times") && v.args().iter().any(|f| f.has_head(name))) {
+                return Ok(Some(v));
+            }
         }
     }
     if is_negated(x) {

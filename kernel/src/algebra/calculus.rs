@@ -72,6 +72,15 @@ pub fn d(e: &Expr, x: &Expr) -> Expr {
     let a = &n.args;
     match n.head.sym_name() {
         Some("Plus") => return c("Plus", a.iter().map(|t| d(t, x)).collect()),
+        // Piecewise: differentiate each piece, keeping its condition
+        Some("Piecewise") if !a.is_empty() && a[0].is_list() && a[0].args().iter().all(|p| p.is_list() && p.args().len() == 2) => {
+            let pieces = a[0].args().iter().map(|p| Expr::list(vec![d(&p.args()[0], x), p.args()[1].clone()])).collect();
+            let mut args = vec![Expr::list(pieces)];
+            if let Some(dflt) = a.get(1) {
+                args.push(d(dflt, x));
+            }
+            return c("Piecewise", args);
+        }
         Some("Times") => {
             let mut terms = Vec::new();
             for i in 0..a.len() {

@@ -779,6 +779,18 @@ pub fn quantile(k: &mut Kernel, dist: &Expr, q: &Expr) -> R<Option<Expr>> {
             return Ok(Some(k.eval(&v)?));
         }
     }
+    // exact quantiles where there is a formula
+    if !contains_real(q) && !contains_real(dist) && crate::builtins::arith::nvalue(k, q)?.is_some_and(|v| (0.0..=1.0).contains(&v)) {
+        let exact = match &d {
+            D::Exponential(l) => Some(times(vec![neg(c("Log", vec![plus(vec![Expr::int(1), neg(q.clone())])])), c("Power", vec![l.clone(), Expr::int(-1)])])),
+            D::Uniform(a, b) => Some(plus(vec![a.clone(), times(vec![q.clone(), plus(vec![b.clone(), neg(a.clone())])])])),
+            D::StudentT(_) if *q == half() => Some(Expr::int(0)),
+            _ => None,
+        };
+        if let Some(v) = exact {
+            return Ok(Some(k.eval(&v)?));
+        }
+    }
     let p = match params(k, &d)? {
         Some(p) => p,
         None => return Ok(None),

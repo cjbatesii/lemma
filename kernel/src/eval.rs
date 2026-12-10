@@ -527,6 +527,7 @@ impl Kernel {
             _ => (0, None),
         };
         let mut args = Vec::with_capacity(n.args.len());
+        let mut unevaluated = false;
         let complete = attrs & attr::HOLD_ALL_COMPLETE != 0;
         for (i, a) in n.args.iter().enumerate() {
             let hold = complete || if i == 0 { attrs & attr::HOLD_FIRST != 0 } else { attrs & attr::HOLD_REST != 0 };
@@ -536,10 +537,19 @@ impl Kernel {
                 } else {
                     args.push(a.clone());
                 }
+            } else if a.has_head("Unevaluated") && a.args().len() == 1 {
+                // passed as it is; the wrapper comes back if nothing applies
+                args.push(a.args()[0].clone());
+                unevaluated = true;
             } else {
                 args.push(self.eval(a)?);
             }
         }
+        let restore = if unevaluated {
+            Some(Expr::new(head.clone(), args.iter().zip(&n.args).map(|(x, orig)| if orig.has_head("Unevaluated") { orig.clone() } else { x.clone() }).collect()))
+        } else {
+            None
+        };
         if !complete && attrs & attr::SEQUENCE_HOLD == 0 && args.iter().any(|a| a.has_head("Sequence")) {
             let mut v = Vec::with_capacity(args.len());
             for a in args {
@@ -616,7 +626,7 @@ impl Kernel {
                 return Ok(Step::Done(v));
             }
         }
-        Ok(Step::Done(new))
+        Ok(Step::Done(restore.unwrap_or(new)))
     }
 
     fn thread_listable(&mut self, head: &Expr, args: &[Expr]) -> Option<Expr> {
@@ -786,6 +796,23 @@ impl Kernel {
                 if lhs.has_head("Part") && !n.args.is_empty() {
                     return self.assign_part(lhs, rhs);
                 }
+                // assoc[key] = value changes or adds the key of an association variable
+                if let (Expr::Sym(s), 1, false) = (&n.head, n.args.len(), delayed) {
+                    if let Some((cur, false)) = self.defs.get(s).and_then(|d| d.own.clone()) {
+                        if cur.has_head("Association") && !self.protected(s, who) {
+                            let key = self.eval(&n.args[0])?;
+                            let key = if key.has_head("Key") && key.args().len() == 1 { key.args()[0].clone() } else { key };
+                            let mut rules = cur.args().to_vec();
+                            let new = Expr::call("Rule", vec![key.clone(), rhs]);
+                            match rules.iter().position(|r| r.args().first() == Some(&key)) {
+                                Some(i) => rules[i] = new,
+                                None => rules.push(new),
+                            }
+                            self.defs.entry(s.clone()).or_default().own = Some((Expr::call("Association", rules), false));
+                            return Ok(true);
+                        }
+                    }
+                }
                 let (lhs, hp) = if lhs.has_head("HoldPattern") && n.args.len() == 1 {
                     (n.args[0].clone(), true)
                 } else {
@@ -825,10 +852,13 @@ impl Kernel {
                     }
                     Expr::new(ln.head.clone(), args)
                 };
+                // f[x_] := a /; x > 0 and f[x_] := b /; x < 0 are different rules
+                let cond = |r: &Expr, d: bool| if d && r.has_head("Condition") && r.args().len() == 2 { Some(r.args()[1].clone()) } else { None };
+                let new_cond = cond(&rhs, delayed);
                 let rule = Rc::new(Rule { lhs: lhs.clone(), rhs, delayed });
                 let d = self.defs.entry(sym).or_default();
                 let list = if sub { &mut d.sub } else { &mut d.down };
-                if let Some(pos) = list.iter().position(|r| r.lhs == lhs) {
+                if let Some(pos) = list.iter().position(|r| r.lhs == lhs && cond(&r.rhs, r.delayed) == new_cond) {
                     list[pos] = rule;
                 } else {
                     let score = rule_score(&lhs);

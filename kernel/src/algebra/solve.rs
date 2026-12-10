@@ -555,6 +555,17 @@ pub fn nsolve(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
 /// FindRoot[f, {x, x0}] by Newton's method.
 pub fn find_root(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
     let a = e.args();
+    // systems: FindRoot[{eqns}, {{x, x0}, {y, y0}}] or FindRoot[{eqns}, {x, x0}, {y, y0}]
+    let starts: Vec<Expr> = if a.len() == 2 && a[1].is_list() && !a[1].args().is_empty() && a[1].args().iter().all(|s| s.is_list()) {
+        a[1].args().to_vec()
+    } else if a.len() > 2 && a[1..].iter().all(|s| s.is_list()) {
+        a[1..].to_vec()
+    } else {
+        Vec::new()
+    };
+    if !starts.is_empty() && (starts.len() > 1 || a[0].is_list()) {
+        return find_root_system(k, &a[0], &starts);
+    }
     if a.len() != 2 || !a[1].is_list() || a[1].args().len() != 2 {
         return Ok(None);
     }
@@ -601,6 +612,140 @@ pub fn find_root(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
         }
     }
     Ok(Some(Expr::list(vec![c("Rule", vec![x, Expr::Real(xv)])])))
+}
+
+/// Value of `g` with each variable set to its number.
+fn numeric_with(k: &mut Kernel, g: &Expr, names: &[std::rc::Rc<str>], vals: &[f64]) -> R<Option<f64>> {
+    if names.is_empty() {
+        let v = arith::to_numeric(k, g)?;
+        return Ok(num::num_f64(&v).filter(|x| x.is_finite()));
+    }
+    let (n0, rest) = (names[0].clone(), &names[1..]);
+    k.with_var(&n0, Expr::Real(vals[0]), &mut |k| numeric_with(k, g, rest, &vals[1..]))
+}
+
+/// Newton's method for n equations in n unknowns, with the exact Jacobian and
+/// step halving when a full step does not reduce the residual.
+fn find_root_system(k: &mut Kernel, eqns: &Expr, starts: &[Expr]) -> R<Option<Expr>> {
+    let eqs: Vec<Expr> = if eqns.is_list() { eqns.args().to_vec() } else { vec![eqns.clone()] };
+    let mut vars = Vec::new();
+    let mut names = Vec::new();
+    let mut x = Vec::new();
+    for s in starts {
+        if s.args().len() != 2 {
+            return Ok(None);
+        }
+        let v = s.args()[0].clone();
+        match &v {
+            Expr::Sym(n) => names.push(n.clone()),
+            _ => return Ok(None),
+        }
+        let x0 = arith::to_numeric(k, &s.args()[1])?;
+        match num::num_f64(&x0) {
+            Some(x0) => x.push(x0),
+            None => return Ok(None),
+        }
+        vars.push(v);
+    }
+    let n = vars.len();
+    if eqs.len() != n {
+        k.message("FindRoot", "nveq", "The number of equations does not match the number of variables.");
+        return Ok(None);
+    }
+    let fs: Vec<Expr> = eqs
+        .iter()
+        .map(|q| if q.has_head("Equal") && q.args().len() == 2 { c("Plus", vec![q.args()[0].clone(), c("Times", vec![Expr::int(-1), q.args()[1].clone()])]) } else { q.clone() })
+        .collect();
+    let mut jac = Vec::new();
+    for f in &fs {
+        let mut row = Vec::new();
+        for v in &vars {
+            row.push(k.eval(&super::calculus::d(f, v))?);
+        }
+        jac.push(row);
+    }
+    let resid = |k: &mut Kernel, x: &[f64]| -> R<Option<Vec<f64>>> {
+        let mut out = Vec::new();
+        for f in &fs {
+            match numeric_with(k, f, &names, x)? {
+                Some(v) => out.push(v),
+                None => return Ok(None),
+            }
+        }
+        Ok(Some(out))
+    };
+    let norm = |v: &[f64]| v.iter().map(|t| t * t).sum::<f64>().sqrt();
+    let mut fx = match resid(k, &x)? {
+        Some(v) => v,
+        None => {
+            k.message("FindRoot", "nlnum", "The function value is not a number at the starting point.");
+            return Ok(None);
+        }
+    };
+    for _ in 0..200 {
+        k.check_abort()?;
+        if norm(&fx) == 0.0 {
+            break;
+        }
+        // the Jacobian at x, then solve J dx = -f by elimination with pivoting
+        let mut m = vec![vec![0.0; n + 1]; n];
+        for i in 0..n {
+            for j in 0..n {
+                m[i][j] = match numeric_with(k, &jac[i][j], &names, &x)? {
+                    Some(v) => v,
+                    None => {
+                        k.message("FindRoot", "nlnum", "The Jacobian is not a matrix of numbers at the current point.");
+                        return Ok(None);
+                    }
+                };
+            }
+            m[i][n] = -fx[i];
+        }
+        let mut singular = false;
+        for col in 0..n {
+            let p = (col..n).max_by(|&r, &s| m[r][col].abs().total_cmp(&m[s][col].abs())).unwrap();
+            if m[p][col].abs() < 1e-300 {
+                singular = true;
+                break;
+            }
+            m.swap(col, p);
+            for r in 0..n {
+                if r != col {
+                    let f = m[r][col] / m[col][col];
+                    for c2 in col..=n {
+                        m[r][c2] -= f * m[col][c2];
+                    }
+                }
+            }
+        }
+        if singular {
+            k.message("FindRoot", "jsing", "Encountered a singular Jacobian; Newton's method cannot continue.");
+            break;
+        }
+        let dx: Vec<f64> = (0..n).map(|i| m[i][n] / m[i][i]).collect();
+        let mut t = 1.0;
+        let mut moved = false;
+        while t > 1e-10 {
+            let xn: Vec<f64> = x.iter().zip(&dx).map(|(a, b)| a + t * b).collect();
+            if let Some(fnew) = resid(k, &xn)? {
+                if norm(&fnew) < norm(&fx) || t == 1.0 && norm(&fnew) == 0.0 {
+                    x = xn;
+                    fx = fnew;
+                    moved = true;
+                    break;
+                }
+            }
+            t /= 2.0;
+        }
+        let small = dx.iter().zip(&x).all(|(d, xi)| (t * d).abs() <= 1e-15 * xi.abs().max(1.0));
+        if !moved || small {
+            break;
+        }
+    }
+    if norm(&fx) > 1e-8 * (1.0 + x.iter().map(|v| v.abs()).fold(0.0, f64::max)) {
+        k.message("FindRoot", "cvmit", "Failed to converge to the requested accuracy; the result may not be a root.");
+    }
+    Ok(Some(Expr::list(vars.into_iter().zip(x).map(|(v, xv)| c("Rule", vec![v, Expr::Real(xv)])).collect())))
 }
 
 /// Numerical value of Root[f, j].

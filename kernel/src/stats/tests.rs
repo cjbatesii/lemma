@@ -461,14 +461,21 @@ fn autocorrelation_test(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
 /// chi-square on the contingency table for categories.
 fn independence_test(k: &mut Kernel, e: &Expr) -> R<Option<Expr>> {
     let (pos, opts) = split(e.args());
-    let (xs, ys) = match pos.first().and_then(pair_args) {
-        Some(p) => p,
-        None => return Ok(None),
+    // IndependenceTest[v1, v2] (Mathematica's form) or IndependenceTest[{v1, v2}]
+    let vector = |x: &Expr| x.is_list() && x.args().len() >= 3 && x.args().iter().all(|t| !t.is_list());
+    let two = pos.len() >= 2 && vector(&pos[0]) && vector(&pos[1]) && pos[0].args().len() == pos[1].args().len();
+    let (xs, ys) = if two {
+        (pos[0].clone(), pos[1].clone())
+    } else {
+        match pos.first().and_then(pair_args) {
+            Some(p) => p,
+            None => return Ok(None),
+        }
     };
     if xs.args().len() != ys.args().len() || xs.args().len() < 3 {
         return Ok(None);
     }
-    let prop = pos.iter().skip(1).find(|p| p.as_str().is_some() || p.is_sym("All") || p.is_list()).cloned();
+    let prop = pos.iter().skip(if two { 2 } else { 1 }).find(|p| p.as_str().is_some() || p.is_sym("All") || p.is_list()).cloned();
     if let (Some(x), Some(y)) = (nums(k, &xs)?, nums(k, &ys)?) {
         let categorical = |v: &[f64]| v.iter().all(|t| t.fract() == 0.0) && {
             let mut u = v.to_vec();

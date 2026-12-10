@@ -1936,6 +1936,8 @@ fn correlation(k: &mut Kernel, e: &Expr, partial: bool) -> R<Option<Expr>> {
     } else {
         (lo..=hi).map(|h| rho[h]).collect()
     };
+    // a process's values are exact in principle: rounding noise is zero
+    let vals: Vec<f64> = if spec_of(&a[0]).is_some() { vals.into_iter().map(|v| if v.abs() < 1e-12 { 0.0 } else { v }).collect() } else { vals };
     if single {
         return Ok(Some(Expr::Real(vals[0])));
     }

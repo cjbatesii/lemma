@@ -260,6 +260,15 @@ fn expand_all(k: &mut Kernel, e: &Expr) -> R<Expr> {
                 args.push(expand_all(k, a)?);
             }
             let inner = k.eval(&Expr::new(n.head.clone(), args))?;
+            // a denominator: (x - 1)^-2 becomes 1/(1 - 2 x + x^2)
+            if inner.has_head("Power") && inner.args().len() == 2 {
+                if let Some(m) = inner.args()[1].as_i64() {
+                    if m < 0 && inner.args()[0].has_head("Plus") {
+                        let up = expand(k, &c("Power", vec![inner.args()[0].clone(), Expr::int(-m)]))?;
+                        return k.eval(&c("Power", vec![up, Expr::int(-1)]));
+                    }
+                }
+            }
             thread(k, &inner, &mut expand)
         }
         _ => Ok(e.clone()),

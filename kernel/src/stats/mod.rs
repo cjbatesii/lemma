@@ -106,7 +106,7 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
 }
 
 /// Functions with an operator form: f[x][data] = f[data, x].
-pub const OPERATOR_FORMS: &[&str] = &["Select", "SortBy", "GroupBy", "GatherBy", "CountsBy", "Map", "Apply", "KeySortBy", "MaximalBy", "MinimalBy", "DeleteDuplicatesBy", "Lookup", "KeyTake", "KeyDrop", "Cases", "DeleteCases", "Count", "MemberQ", "StringStartsQ", "StringEndsQ", "StringContainsQ", "TakeLargest", "TakeSmallest"];
+pub const OPERATOR_FORMS: &[&str] = &["Select", "SortBy", "GroupBy", "GatherBy", "CountsBy", "Map", "Apply", "KeySortBy", "MaximalBy", "MinimalBy", "DeleteDuplicatesBy", "Lookup", "KeyTake", "KeyDrop", "Cases", "DeleteCases", "Count", "MemberQ", "StringStartsQ", "StringEndsQ", "StringContainsQ", "TakeLargest", "TakeSmallest", "MatchQ", "FreeQ", "StringMatchQ"];
 
 pub const NAMES: &[&str] = &[
     "Association", "AssociationQ", "AssociationThread", "Keys", "Values", "Lookup", "KeyExistsQ", "KeySort", "KeyTake",
