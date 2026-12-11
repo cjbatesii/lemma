@@ -50,3 +50,17 @@ jobs:
       - run: cargo build -p lemma-console --locked
       - name: Compare thousands of results with the reference libraries
         run: python validation/run_all.py
+
+  manual:
+    name: Manual examples and function coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release -p lemma-console --locked
+      # runs every example in docs/manual, fails if an output differs from the
+      # lock file, if an example sends an unexpected message, or if a built-in
+      # function has no reference entry
+      - name: Check the manual
+        run: python3 docs/manual/build.py check

@@ -1,0 +1,8428 @@
+{
+ "01-getting-started": [
+  {
+   "code": "2^100\n1/3 + 1/6\nSqrt[72]",
+   "output": [
+    [
+     "out",
+     "1267650600228229401496703205376"
+    ],
+    [
+     "out",
+     "1/2"
+    ],
+    [
+     "out",
+     "6 Sqrt[2]"
+    ]
+   ]
+  },
+  {
+   "code": "N[Pi]\nN[10^20/3]\nInputForm[N[Pi]]",
+   "output": [
+    [
+     "out",
+     "3.14159"
+    ],
+    [
+     "out",
+     "3.33333*10^19"
+    ],
+    [
+     "out",
+     "3.141592653589793"
+    ]
+   ]
+  },
+  {
+   "code": "Table[Sin[k Pi/6], {k, 0, 6}]\nSqrt[{1, 4, 9, 16}]",
+   "output": [
+    [
+     "out",
+     "{0, 1/2, Sqrt[3]/2, 1, Sqrt[3]/2, 1/2, 0}"
+    ],
+    [
+     "out",
+     "{1, 2, 3, 4}"
+    ]
+   ]
+  },
+  {
+   "code": "Expand[(x + 1)^5]\nFactor[x^4 - 1]\nD[x^3 Sin[x], x]\nIntegrate[x Exp[-x], {x, 0, Infinity}]",
+   "output": [
+    [
+     "out",
+     "1 + 5 x + 10 x^2 + 10 x^3 + 5 x^4 + x^5"
+    ],
+    [
+     "out",
+     "(-1 + x) (1 + x) (1 + x^2)"
+    ],
+    [
+     "out",
+     "x^3 Cos[x] + 3 x^2 Sin[x]"
+    ],
+    [
+     "out",
+     "1"
+    ]
+   ]
+  },
+  {
+   "code": "f[x_] := x^2 + 1\nf[3]\nf /@ {1, 2, a}",
+   "output": [
+    [
+     "out",
+     "10"
+    ],
+    [
+     "out",
+     "{2, 5, 1 + a^2}"
+    ]
+   ]
+  },
+  {
+   "code": "Plot[{Sin[x], Cos[x]}, {x, 0, 2 Pi}, PlotLegends -> {\"sin\", \"cos\"}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "ds = Import[\"data/diabetes.csv\", \"Dataset\"];\nLength[ds]\nds[GroupBy[\"sex\"], Mean, \"progression\"]",
+   "output": [
+    [
+     "out",
+     "442"
+    ],
+    [
+     "out",
+     "<|2 -> 467/3, 1 -> 7004/47|>"
+    ]
+   ]
+  },
+  {
+   "code": "1/0\nTake[{1, 2, 3}, 5]",
+   "output": [
+    [
+     "message",
+     "Power::infy: Infinite expression 1/0 encountered."
+    ],
+    [
+     "out",
+     "ComplexInfinity"
+    ],
+    [
+     "message",
+     "Take::take: Cannot take positions 1 through 5 in {1, 2, 3}."
+    ],
+    [
+     "out",
+     "Take[{1, 2, 3}, 5]"
+    ]
+   ]
+  }
+ ],
+ "02-the-language": [
+  {
+   "code": "FullForm[x^2 + 3 x + 1]\nFullForm[{1, 2, 3}]\nFullForm[a -> b]",
+   "output": [
+    [
+     "out",
+     "Plus[1, Times[3, x], Power[x, 2]]"
+    ],
+    [
+     "out",
+     "List[1, 2, 3]"
+    ],
+    [
+     "out",
+     "Rule[a, b]"
+    ]
+   ]
+  },
+  {
+   "code": "e = x^2 + 3 x + 1;\nHead[e]\ne[[2]]\nLength[e]",
+   "output": [
+    [
+     "out",
+     "Plus"
+    ],
+    [
+     "out",
+     "3 x"
+    ],
+    [
+     "out",
+     "3"
+    ]
+   ]
+  },
+  {
+   "code": "Map[f, x^2 + 3 x + 1]\n{1, 2, 3} /. List -> Plus",
+   "output": [
+    [
+     "out",
+     "f[1] + f[3 x] + f[x^2]"
+    ],
+    [
+     "out",
+     "6"
+    ]
+   ]
+  },
+  {
+   "code": "2 + 3 x + x + 1\nSin[Pi/6] + y",
+   "output": [
+    [
+     "out",
+     "3 + 4 x"
+    ],
+    [
+     "out",
+     "1/2 + y"
+    ]
+   ]
+  },
+  {
+   "code": "p = x^2 - 1;\np /. x -> 3\nx = 3;\np\nClear[x];\np",
+   "output": [
+    [
+     "out",
+     "8"
+    ],
+    [
+     "out",
+     "8"
+    ],
+    [
+     "out",
+     "-1 + x^2"
+    ]
+   ]
+  },
+  {
+   "code": "SeedRandom[1];\nr1 = RandomInteger[100]; r2 := RandomInteger[100];\n{r1, r1, r2, r2}",
+   "output": [
+    [
+     "out",
+     "{42, 42, 46, 12}"
+    ]
+   ]
+  },
+  {
+   "code": "square[x_] := x^2\nsquare[7]\nsquare[a + b]",
+   "output": [
+    [
+     "out",
+     "49"
+    ],
+    [
+     "out",
+     "(a + b)^2"
+    ]
+   ]
+  },
+  {
+   "code": "collatz[n_Integer?EvenQ] := n/2\ncollatz[n_Integer?OddQ] := 3 n + 1\nc27 = NestWhileList[collatz, 27, # != 1 &];\nLength[c27]\nMax[c27]",
+   "output": [
+    [
+     "out",
+     "112"
+    ],
+    [
+     "out",
+     "9232"
+    ]
+   ]
+  },
+  {
+   "code": "fib[0] = 0; fib[1] = 1;\nfib[n_] := fib[n] = fib[n - 1] + fib[n - 2]\nfib[100]",
+   "output": [
+    [
+     "out",
+     "354224848179261915075"
+    ]
+   ]
+  },
+  {
+   "code": "Map[#^2 + 1 &, {1, 2, 3}]\nSelect[Range[30], PrimeQ[#] && Mod[#, 4] == 1 &]\nSortBy[{\"pear\", \"fig\", \"banana\"}, StringLength]",
+   "output": [
+    [
+     "out",
+     "{2, 5, 10}"
+    ],
+    [
+     "out",
+     "{5, 13, 17, 29}"
+    ],
+    [
+     "out",
+     "{fig, pear, banana}"
+    ]
+   ]
+  },
+  {
+   "code": "Sqrt /@ {4, 9, 16}\nPlus @@ {1, 2, 3}\n{3, 1, 2} // Sort",
+   "output": [
+    [
+     "out",
+     "{2, 3, 4}"
+    ],
+    [
+     "out",
+     "6"
+    ],
+    [
+     "out",
+     "{1, 2, 3}"
+    ]
+   ]
+  },
+  {
+   "code": "x^2 + y /. x -> 2\nx^2 + y /. {x -> 2, y -> 10}",
+   "output": [
+    [
+     "out",
+     "4 + y"
+    ],
+    [
+     "out",
+     "14"
+    ]
+   ]
+  },
+  {
+   "code": "sols = Solve[x^2 - 3 x + 2 == 0, x]\nx^3 /. sols",
+   "output": [
+    [
+     "out",
+     "{{x -> 1}, {x -> 2}}"
+    ],
+    [
+     "out",
+     "{1, 8}"
+    ]
+   ]
+  },
+  {
+   "code": "{f[1], f[2], g[3]} /. f[n_] :> n^2\nlog[a b c] //. log[p_ q_] :> log[p] + log[q]",
+   "output": [
+    [
+     "out",
+     "{1, 4, g[3]}"
+    ],
+    [
+     "out",
+     "log[a] + log[b] + log[c]"
+    ]
+   ]
+  },
+  {
+   "code": "v = {5, 3, 8, 1};\nv[[2]]\nv[[-1]]\nv[[2 ;; 3]]\nAppend[v, 10]\nSort[v]",
+   "output": [
+    [
+     "out",
+     "3"
+    ],
+    [
+     "out",
+     "1"
+    ],
+    [
+     "out",
+     "{3, 8}"
+    ],
+    [
+     "out",
+     "{5, 3, 8, 1, 10}"
+    ],
+    [
+     "out",
+     "{1, 3, 5, 8}"
+    ]
+   ]
+  },
+  {
+   "code": "v + 1\nv^2\n{1, 2, 3} + {10, 20, 30}\nTotal[v]/Length[v]",
+   "output": [
+    [
+     "out",
+     "{6, 4, 9, 2}"
+    ],
+    [
+     "out",
+     "{25, 9, 64, 1}"
+    ],
+    [
+     "out",
+     "{11, 22, 33}"
+    ],
+    [
+     "out",
+     "17/4"
+    ]
+   ]
+  },
+  {
+   "code": "Table[n^2, {n, 1, 6}]\nTable[i j, {i, 3}, {j, 3}]\nRange[0, 1, 0.25]",
+   "output": [
+    [
+     "out",
+     "{1, 4, 9, 16, 25, 36}"
+    ],
+    [
+     "out",
+     "{{1, 2, 3}, {2, 4, 6}, {3, 6, 9}}"
+    ],
+    [
+     "out",
+     "{0, 0.25, 0.5, 0.75, 1.}"
+    ]
+   ]
+  },
+  {
+   "code": "name = \"Lemma\";\n\"Hello, \" <> name <> \"!\"\nStringLength[name]\nToUpperCase[name]\nStringSplit[\"a,b,c\", \",\"]",
+   "output": [
+    [
+     "out",
+     "Hello, Lemma!"
+    ],
+    [
+     "out",
+     "5"
+    ],
+    [
+     "out",
+     "LEMMA"
+    ],
+    [
+     "out",
+     "{a, b, c}"
+    ]
+   ]
+  },
+  {
+   "code": "a = 5; b = 7; (* two assignments, no output *)\na b\n% + 1",
+   "output": [
+    [
+     "out",
+     "35"
+    ],
+    [
+     "out",
+     "36"
+    ]
+   ]
+  }
+ ],
+ "03-numbers": [
+  {
+   "code": "50!\n2^200 - 1\n1/3 + 1/4 - 1/12\n(2/3)^10",
+   "output": [
+    [
+     "out",
+     "30414093201713378043612608166064768844377641568960512000000000000"
+    ],
+    [
+     "out",
+     "1606938044258990275541962092341162602522202993782792835301375"
+    ],
+    [
+     "out",
+     "1/2"
+    ],
+    [
+     "out",
+     "1024/59049"
+    ]
+   ]
+  },
+  {
+   "code": "Sqrt[12] + Sqrt[27]\nSqrt[2] Sqrt[6]\nSin[Pi/3]^2 + Cos[Pi/3]^2\nE^(I Pi)",
+   "output": [
+    [
+     "out",
+     "5 Sqrt[3]"
+    ],
+    [
+     "out",
+     "2 Sqrt[3]"
+    ],
+    [
+     "out",
+     "1"
+    ],
+    [
+     "out",
+     "-1"
+    ]
+   ]
+  },
+  {
+   "code": "Sum[1/(k (k + 1)), {k, 1, 100}]",
+   "output": [
+    [
+     "out",
+     "100/101"
+    ]
+   ]
+  },
+  {
+   "code": "1/3 + 0.5\nSqrt[2.]\n2^0.5",
+   "output": [
+    [
+     "out",
+     "0.833333"
+    ],
+    [
+     "out",
+     "1.41421"
+    ],
+    [
+     "out",
+     "1.41421"
+    ]
+   ]
+  },
+  {
+   "code": "N[Sqrt[2]]\nInputForm[N[Sqrt[2]]]\nN[{Pi, E, GoldenRatio}]",
+   "output": [
+    [
+     "out",
+     "1.41421"
+    ],
+    [
+     "out",
+     "1.4142135623730951"
+    ],
+    [
+     "out",
+     "{3.14159, 2.71828, 1.61803}"
+    ]
+   ]
+  },
+  {
+   "code": "0.1 + 0.2 - 0.3\nChop[0.1 + 0.2 - 0.3]",
+   "output": [
+    [
+     "out",
+     "2.77556*10^-17"
+    ],
+    [
+     "out",
+     "0"
+    ]
+   ]
+  },
+  {
+   "code": "{Quotient[100, 7], Mod[100, 7]}\nGCD[84, 120]\nFactorInteger[360]\nFactorInteger[2^67 - 1]",
+   "output": [
+    [
+     "out",
+     "{14, 2}"
+    ],
+    [
+     "out",
+     "12"
+    ],
+    [
+     "out",
+     "{{2, 3}, {3, 2}, {5, 1}}"
+    ],
+    [
+     "out",
+     "{{193707721, 1}, {761838257287, 1}}"
+    ]
+   ]
+  },
+  {
+   "code": "Prime[10^5]\nPrimeQ[2^127 - 1]\nSelect[Range[100, 150], PrimeQ]",
+   "output": [
+    [
+     "out",
+     "1299709"
+    ],
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "{101, 103, 107, 109, 113, 127, 131, 137, 139, 149}"
+    ]
+   ]
+  },
+  {
+   "code": "IntegerDigits[2^100] // Total\nIntegerString[2024, 2]\nFromDigits[\"7e8\", 16]",
+   "output": [
+    [
+     "out",
+     "115"
+    ],
+    [
+     "out",
+     "11111101000"
+    ],
+    [
+     "out",
+     "2024"
+    ]
+   ]
+  },
+  {
+   "code": "p = 1000003; q = 1000033; n = p q; e = 65537;\nd = PowerMod[e, -1, (p - 1) (q - 1)];\nm = 424242;\nc = PowerMod[m, e, n]\nPowerMod[c, d, n]",
+   "output": [
+    [
+     "out",
+     "598195729194"
+    ],
+    [
+     "out",
+     "424242"
+    ]
+   ]
+  },
+  {
+   "code": "Round[{0.5, 1.5, 2.5, 3.5}]\nRound[3.14159, 0.01]\nFloor[-2.5]\nCeiling[17, 5]",
+   "output": [
+    [
+     "out",
+     "{0, 2, 2, 4}"
+    ],
+    [
+     "out",
+     "3.14"
+    ],
+    [
+     "out",
+     "-3"
+    ],
+    [
+     "out",
+     "20"
+    ]
+   ]
+  },
+  {
+   "code": "z = (1 + 2 I)/(3 - I)\n{Re[z], Im[z], Abs[z], Conjugate[z]}\nSqrt[-9]\nExp[I Pi/4] // N\nLog[-1]",
+   "output": [
+    [
+     "out",
+     "1/10 + (7 I)/10"
+    ],
+    [
+     "out",
+     "{1/10, 7/10, 1/Sqrt[2], 1/10 - (7 I)/10}"
+    ],
+    [
+     "out",
+     "3 I"
+    ],
+    [
+     "out",
+     "0.707107 + 0.707107 I"
+    ],
+    [
+     "out",
+     "I Pi"
+    ]
+   ]
+  },
+  {
+   "code": "Solve[x^2 + 2 x + 5 == 0, x]",
+   "output": [
+    [
+     "out",
+     "{{x -> -1 - 2 I}, {x -> -1 + 2 I}}"
+    ]
+   ]
+  },
+  {
+   "code": "1/Infinity\nInfinity - Infinity\n1/0",
+   "output": [
+    [
+     "out",
+     "0"
+    ],
+    [
+     "out",
+     "Indeterminate"
+    ],
+    [
+     "message",
+     "Power::infy: Infinite expression 1/0 encountered."
+    ],
+    [
+     "out",
+     "ComplexInfinity"
+    ]
+   ]
+  },
+  {
+   "code": "SeedRandom[2024];\nRandomInteger[{1, 6}, 10]\nRandomReal[{0, 1}, 3]\nMean[RandomReal[{0, 1}, 10^5]]",
+   "output": [
+    [
+     "out",
+     "{2, 1, 3, 4, 6, 5, 2, 6, 4, 1}"
+    ],
+    [
+     "out",
+     "{0.784479, 0.426649, 0.657195}"
+    ],
+    [
+     "out",
+     "0.4986"
+    ]
+   ]
+  }
+ ],
+ "04-algebra": [
+  {
+   "code": "Expand[(x + 2 y)^4]\nFactor[%]\nFactor[x^5 - x]\nFactor[x^4 - y^4]\nFactor[2 x^3 + 6 x^2 y + 6 x y^2 + 2 y^3]",
+   "output": [
+    [
+     "out",
+     "x^4 + 8 x^3 y + 24 x^2 y^2 + 32 x y^3 + 16 y^4"
+    ],
+    [
+     "out",
+     "(x + 2 y)^4"
+    ],
+    [
+     "out",
+     "x (-1 + x) (1 + x) (1 + x^2)"
+    ],
+    [
+     "out",
+     "(x - y) (x + y) (x^2 + y^2)"
+    ],
+    [
+     "out",
+     "2 (x + y)^3"
+    ]
+   ]
+  },
+  {
+   "code": "Factor[x^2 - 2]\nFactor[x^2 - 4]",
+   "output": [
+    [
+     "out",
+     "-2 + x^2"
+    ],
+    [
+     "out",
+     "(-2 + x) (2 + x)"
+    ]
+   ]
+  },
+  {
+   "code": "q = Expand[(a x + b)^2 + (x + c) x]\nCollect[q, x]\nCoefficient[q, x, 2]\nCoefficientList[q, x]",
+   "output": [
+    [
+     "out",
+     "b^2 + 2 a b x + c x + x^2 + a^2 x^2"
+    ],
+    [
+     "out",
+     "b^2 + (2 a b + c) x + (1 + a^2) x^2"
+    ],
+    [
+     "out",
+     "1 + a^2"
+    ],
+    [
+     "out",
+     "{b^2, 2 a b + c, 1 + a^2}"
+    ]
+   ]
+  },
+  {
+   "code": "Together[1/x + 1/(x + 1)]\nApart[(3 x + 5)/(x^2 + 3 x + 2)]\nCancel[(x^3 - 1)/(x - 1)]",
+   "output": [
+    [
+     "out",
+     "(1 + 2 x)/(x (1 + x))"
+    ],
+    [
+     "out",
+     "2/(1 + x) + 1/(2 + x)"
+    ],
+    [
+     "out",
+     "1 + x + x^2"
+    ]
+   ]
+  },
+  {
+   "code": "r = (x^2 - 1)/(x^2 + x);\n{Numerator[r], Denominator[r]}\nFactor[r]",
+   "output": [
+    [
+     "out",
+     "{-1 + x^2, x + x^2}"
+    ],
+    [
+     "out",
+     "(-1 + x)/x"
+    ]
+   ]
+  },
+  {
+   "code": "Simplify[(x^2 - 1)/(x - 1)]\nSimplify[Sin[x]^2 + Cos[x]^2 + Exp[Log[y]]]\nSimplify[(a^2 - b^2)/(a + b) + b]",
+   "output": [
+    [
+     "out",
+     "1 + x"
+    ],
+    [
+     "out",
+     "1 + y"
+    ],
+    [
+     "out",
+     "a"
+    ]
+   ]
+  },
+  {
+   "code": "TrigReduce[Sin[x]^2 Cos[x]^2]",
+   "output": [
+    [
+     "out",
+     "-(-1 + Cos[4 x])/8"
+    ]
+   ]
+  },
+  {
+   "code": "f = x^3 - 2 x + 1;\nf /. x -> 2\nf /. x -> y + 1 // Expand\nf /. x -> {0, 1, 2, 3}",
+   "output": [
+    [
+     "out",
+     "5"
+    ],
+    [
+     "out",
+     "y + 3 y^2 + y^3"
+    ],
+    [
+     "out",
+     "{1, 0, 5, 22}"
+    ]
+   ]
+  },
+  {
+   "code": "Solve[x^2 - 5 x + 6 == 0, x]\nSolve[x^3 == 8, x]\nSolve[a x + b == c, x]",
+   "output": [
+    [
+     "out",
+     "{{x -> 2}, {x -> 3}}"
+    ],
+    [
+     "out",
+     "{{x -> 2}, {x -> -1 - I Sqrt[3]}, {x -> -1 + I Sqrt[3]}}"
+    ],
+    [
+     "out",
+     "{{x -> -(b - c)/a}}"
+    ]
+   ]
+  },
+  {
+   "code": "Solve[a x^2 + b x + c == 0, x]",
+   "output": [
+    [
+     "out",
+     "{{x -> -(b + Sqrt[b^2 - 4 a c])/(2 a)}, {x -> (-b + Sqrt[b^2 - 4 a c])/(2 a)}}"
+    ]
+   ]
+  },
+  {
+   "code": "Solve[{2 x + 3 y == 7, x - y == 1}, {x, y}]\nSolve[{x^2 + y^2 == 25, x + y == 7}, {x, y}]",
+   "output": [
+    [
+     "out",
+     "{{x -> 2, y -> 1}}"
+    ],
+    [
+     "out",
+     "{{x -> 4, y -> 3}, {x -> 3, y -> 4}}"
+    ]
+   ]
+  },
+  {
+   "code": "sol = Solve[{x^2 + y^2 == 25, x + y == 7}, {x, y}];\n{x^2 + y^2, x + y} /. sol",
+   "output": [
+    [
+     "out",
+     "{{25, 7}, {25, 7}}"
+    ]
+   ]
+  },
+  {
+   "code": "sols = Solve[(x - 2) (x^5 - 3 x + 1) == 0, x];\nLength[sols]\nCases[sols, {x -> v_?NumberQ} :> v]\nsols[[1]]\nN[Root[#^5 - 3 # + 1 &, 1]]",
+   "output": [
+    [
+     "out",
+     "6"
+    ],
+    [
+     "out",
+     "{2}"
+    ],
+    [
+     "out",
+     "{x -> Root[1 - 3 #1 + #1^5 &, 1]}"
+    ],
+    [
+     "out",
+     "-1.38879"
+    ]
+   ]
+  },
+  {
+   "code": "NSolve[x^5 - 3 x + 1 == 0, x]\nFindRoot[x == Cos[x], {x, 1}]\nFindRoot[Exp[-x] == x^2, {x, 1}]",
+   "output": [
+    [
+     "out",
+     "{{x -> -1.38879}, {x -> 0.334734}, {x -> 1.21465}, {x -> -0.0802951 - 1.32836 I}, {x -> -0.0802951 + 1.32836 I}}"
+    ],
+    [
+     "out",
+     "{x -> 0.739085}"
+    ],
+    [
+     "out",
+     "{x -> 0.703467}"
+    ]
+   ]
+  },
+  {
+   "code": "FindRoot[{y == x^2, x^2 + y^2 == 1}, {{x, 1}, {y, 1}}]",
+   "output": [
+    [
+     "out",
+     "{x -> 0.786151, y -> 0.618034}"
+    ]
+   ]
+  },
+  {
+   "code": "PolynomialQuotient[x^4 + 1, x^2 + 1, x]\nPolynomialRemainder[x^4 + 1, x^2 + 1, x]\nPolynomialGCD[x^4 - 1, x^6 - 1]",
+   "output": [
+    [
+     "out",
+     "-1 + x^2"
+    ],
+    [
+     "out",
+     "2"
+    ],
+    [
+     "out",
+     "-1 + x^2"
+    ]
+   ]
+  }
+ ],
+ "05-calculus": [
+  {
+   "code": "D[x^3 + 2 x, x]\nD[Sin[x]^2, x]\nD[Exp[-x^2/2], x]\nD[ArcTan[x/a], x]\nD[x^x, x]",
+   "output": [
+    [
+     "out",
+     "2 + 3 x^2"
+    ],
+    [
+     "out",
+     "2 Cos[x] Sin[x]"
+    ],
+    [
+     "out",
+     "-E^(-x^2/2) x"
+    ],
+    [
+     "out",
+     "1/(a (1 + x^2/a^2))"
+    ],
+    [
+     "out",
+     "x^x (1 + Log[x])"
+    ]
+   ]
+  },
+  {
+   "code": "D[x^5, {x, 3}]\nD[x^2 y^3, x, y]\nD[Exp[x y], {y, 2}]",
+   "output": [
+    [
+     "out",
+     "60 x^2"
+    ],
+    [
+     "out",
+     "6 x y^2"
+    ],
+    [
+     "out",
+     "E^(x y) x^2"
+    ]
+   ]
+  },
+  {
+   "code": "f[x_] := x^3 - 3 x\nf'[x]\nf'[2]\nSolve[f'[x] == 0, x]",
+   "output": [
+    [
+     "out",
+     "-3 + 3 x^2"
+    ],
+    [
+     "out",
+     "9"
+    ],
+    [
+     "out",
+     "{{x -> -1}, {x -> 1}}"
+    ]
+   ]
+  },
+  {
+   "code": "f''[x] /. Solve[f'[x] == 0, x]",
+   "output": [
+    [
+     "out",
+     "{-6, 6}"
+    ]
+   ]
+  },
+  {
+   "code": "g = x^2 y + Sin[y];\n{D[g, x], D[g, y]}",
+   "output": [
+    [
+     "out",
+     "{2 x y, x^2 + Cos[y]}"
+    ]
+   ]
+  },
+  {
+   "code": "Integrate[x^2 Sin[x], x]\nIntegrate[1/(x^2 - 1), x]\nIntegrate[Log[x], {x, 1, E}]\nIntegrate[Exp[-x], {x, 0, Infinity}]\nIntegrate[1/(1 + x^2), {x, -Infinity, Infinity}]",
+   "output": [
+    [
+     "out",
+     "2 Cos[x] - x^2 Cos[x] + 2 x Sin[x]"
+    ],
+    [
+     "out",
+     "(Log[-1 + x] - Log[1 + x])/2"
+    ],
+    [
+     "out",
+     "1"
+    ],
+    [
+     "out",
+     "1"
+    ],
+    [
+     "out",
+     "Pi"
+    ]
+   ]
+  },
+  {
+   "code": "F = Integrate[x/(x^2 + 2 x + 5), x]\nSimplify[D[F, x]]",
+   "output": [
+    [
+     "out",
+     "-(ArcTan[(2 + 2 x)/4] - Log[5 + 2 x + x^2])/2"
+    ],
+    [
+     "out",
+     "x/(5 + 2 x + x^2)"
+    ]
+   ]
+  },
+  {
+   "code": "Integrate[1, {x, 0, 1}, {y, 0, x}]\nIntegrate[x^2 + y^2, {x, 0, 1}, {y, 0, 1}]",
+   "output": [
+    [
+     "out",
+     "1/2"
+    ],
+    [
+     "out",
+     "2/3"
+    ]
+   ]
+  },
+  {
+   "code": "NIntegrate[Exp[-x^2], {x, 0, 1}]\nNIntegrate[Sin[x^2], {x, 0, Sqrt[2 Pi]}]\nNIntegrate[1/Sqrt[x], {x, 0, 1}]",
+   "output": [
+    [
+     "out",
+     "0.746824"
+    ],
+    [
+     "out",
+     "0.430408"
+    ],
+    [
+     "out",
+     "2."
+    ]
+   ]
+  },
+  {
+   "code": "Limit[Sin[x]/x, x -> 0]\nLimit[(1 + 1/n)^n, n -> Infinity]\nLimit[(x^2 - 4)/(x - 2), x -> 2]\nLimit[x Log[x], x -> 0]",
+   "output": [
+    [
+     "out",
+     "1"
+    ],
+    [
+     "out",
+     "E"
+    ],
+    [
+     "out",
+     "4"
+    ],
+    [
+     "out",
+     "0"
+    ]
+   ]
+  },
+  {
+   "code": "Limit[1/x, x -> 0, Direction -> \"FromAbove\"]\nLimit[1/x, x -> 0, Direction -> \"FromBelow\"]\nLimit[1/x, x -> 0]",
+   "output": [
+    [
+     "out",
+     "Infinity"
+    ],
+    [
+     "out",
+     "-Infinity"
+    ],
+    [
+     "out",
+     "Indeterminate"
+    ]
+   ]
+  },
+  {
+   "code": "Series[Exp[x], {x, 0, 5}]\nSeries[Log[1 + x], {x, 0, 4}]\nSeries[1/(1 - x)^2, {x, 0, 4}]\napprox = Normal[Series[Cos[x], {x, 0, 6}]]\n{approx /. x -> 0.5, Cos[0.5]}",
+   "output": [
+    [
+     "out",
+     "1 + x + x^2/2 + x^3/6 + x^4/24 + x^5/120 + O[x]^6"
+    ],
+    [
+     "out",
+     "x - x^2/2 + x^3/3 - x^4/4 + O[x]^5"
+    ],
+    [
+     "out",
+     "1 + 2 x + 3 x^2 + 4 x^3 + 5 x^4 + O[x]^5"
+    ],
+    [
+     "out",
+     "1 - x^2/2 + x^4/24 - x^6/720"
+    ],
+    [
+     "out",
+     "{0.877582, 0.877583}"
+    ]
+   ]
+  },
+  {
+   "code": "s = Series[Sin[x], {x, 0, 7}];\ns^2 + Series[Cos[x], {x, 0, 7}]^2\n1/s",
+   "output": [
+    [
+     "out",
+     "1 + O[x]^8"
+    ],
+    [
+     "out",
+     "1/x + x/6 + (7 x^3)/360 + (31 x^5)/15120 + O[x]^6"
+    ]
+   ]
+  },
+  {
+   "code": "Plot[Evaluate[{Sin[x], Normal[Series[Sin[x], {x, 0, 3}]], Normal[Series[Sin[x], {x, 0, 7}]]}], {x, -2 Pi, 2 Pi}, PlotRange -> {-2, 2}, PlotLegends -> {\"sin x\", \"order 3\", \"order 7\"}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Sum[k, {k, 1, n}]\nSum[k^3, {k, 1, n}] // Factor\nSum[1/2^k, {k, 0, Infinity}]\nSum[1/k^2, {k, 1, Infinity}]\nSum[x^k/k!, {k, 0, Infinity}]",
+   "output": [
+    [
+     "out",
+     "(n (1 + n))/2"
+    ],
+    [
+     "out",
+     "(n^2 (1 + n)^2)/4"
+    ],
+    [
+     "out",
+     "2"
+    ],
+    [
+     "out",
+     "Pi^2/6"
+    ],
+    [
+     "out",
+     "E^x"
+    ]
+   ]
+  },
+  {
+   "code": "Sum[1/k^3, {k, 1, 1000}] // N\nZeta[3] // N",
+   "output": [
+    [
+     "out",
+     "1.20206"
+    ],
+    [
+     "out",
+     "1.20206"
+    ]
+   ]
+  },
+  {
+   "code": "Product[k, {k, 1, 10}]\nProduct[(1 - 1/k^2), {k, 2, 100}]",
+   "output": [
+    [
+     "out",
+     "3628800"
+    ],
+    [
+     "out",
+     "101/200"
+    ]
+   ]
+  },
+  {
+   "code": "y = x^2;\nintegrand = Sqrt[1 + D[y, x]^2]\nL = Integrate[integrand, {x, 0, 1}]\nN[L]\nNIntegrate[integrand, {x, 0, 1}]",
+   "output": [
+    [
+     "out",
+     "Sqrt[1 + 4 x^2]"
+    ],
+    [
+     "out",
+     "(2 Sqrt[5] + ArcSinh[2])/4"
+    ],
+    [
+     "out",
+     "1.47894"
+    ],
+    [
+     "out",
+     "1.47894"
+    ]
+   ]
+  }
+ ],
+ "06-graphics": [
+  {
+   "code": "Plot[x^3 - 3 x, {x, -2.5, 2.5}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Plot[{Sin[x], Sin[2 x], Sin[3 x]}, {x, 0, 2 Pi}, PlotLegends -> Automatic]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Plot[{Floor[x], 1/(x - 1)}, {x, -1, 3}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Plot[Sqrt[4 - x^2], {x, -3, 3}, AspectRatio -> Automatic]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "erfLike[t_?NumericQ] := NIntegrate[Exp[-u^2], {u, 0, t}]\nPlot[erfLike[t], {t, 0, 3}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Plot[Exp[-x/3] Cos[2 x], {x, 0, 10},\n  PlotRange -> {-1, 1}, Frame -> True, FrameLabel -> {\"time (s)\", \"amplitude\"},\n  PlotLabel -> \"A damped oscillation\", GridLines -> Automatic,\n  PlotStyle -> Directive[Thick, Darker[Green]]]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Plot[{Sin[x], Cos[x]}, {x, 0, 2 Pi}, Filling -> {1 -> {2}}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "GraphicsRow[{ParametricPlot[{Cos[3 t], Sin[2 t]}, {t, 0, 2 Pi}], PolarPlot[1 + Cos[t], {t, 0, 2 Pi}]}]",
+   "output": [
+    [
+     "out",
+     "-GraphicsRow-"
+    ]
+   ]
+  },
+  {
+   "code": "ListPlot[Table[{n, Prime[n]}, {n, 1, 50}], AxesLabel -> {\"n\", \"nth prime\"}]\nListLinePlot[Table[Sin[n/5.] + Cos[n/3.], {n, 0, 100}]]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "ContourPlot[x^2 - y^2, {x, -2, 2}, {y, -2, 2}, ColorFunction -> \"TemperatureMap\"]\nContourPlot[{x^2 + y^2 == 4, y == x^2 - 1}, {x, -3, 3}, {y, -3, 3}]\nPlot3D[Exp[-(x^2 + y^2)] Cos[2 x], {x, -2, 2}, {y, -2, 2}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ],
+    [
+     "out",
+     "-Graphics3D-"
+    ]
+   ]
+  },
+  {
+   "code": "data = Table[{x, Sin[x] + 0.2 Cos[7 x]}, {x, 0, 6, 0.25}];\nShow[ListPlot[data], Plot[Sin[x], {x, 0, 6}]]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Table[Plot[Sin[k x], {x, 0, Pi}, ImageSize -> Small, PlotLabel -> k], {k, 1, 3}]",
+   "output": [
+    [
+     "out",
+     "{-Graphics-, -Graphics-, -Graphics-}"
+    ]
+   ]
+  },
+  {
+   "code": "Graphics[{\n  LightBlue, Disk[{0, 0}, 1],\n  Black, Circle[{0, 0}, 1],\n  Red, Thick, Line[{{0, 0}, {Cos[Pi/3], Sin[Pi/3]}}],\n  Blue, Arrow[{{0, 0}, {1.2, 0}}],\n  Black, Text[\"θ\", {0.25, 0.12}]},\n  Axes -> True]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Graphics[Table[{Hue[k/12], Disk[{Cos[2 Pi k/12], Sin[2 Pi k/12]}, 0.2]}, {k, 0, 11}]]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Graphics3D[{Opacity[0.6], Orange, Sphere[{0, 0, 0}, 1], Blue, Cylinder[{{0, 0, -1.5}, {0, 0, 1.5}}, 0.2]}]",
+   "output": [
+    [
+     "out",
+     "-Graphics3D-"
+    ]
+   ]
+  }
+ ],
+ "07-linear-algebra": [
+  {
+   "code": "m = {{2, 1, 0}, {1, 3, 1}, {0, 1, 4}};\nMatrixForm[m]\nDimensions[m]\nm[[2]]\nm[[All, 2]]",
+   "output": [
+    [
+     "out",
+     "┌ 2   1   0 ┐\n│ 1   3   1 │\n└ 0   1   4 ┘"
+    ],
+    [
+     "out",
+     "{3, 3}"
+    ],
+    [
+     "out",
+     "{1, 3, 1}"
+    ],
+    [
+     "out",
+     "{1, 3, 1}"
+    ]
+   ]
+  },
+  {
+   "code": "v = {1, 2, 3};\n2 v + 1\nm . v\nm . m // MatrixForm\nv . v\nTranspose[m] == m",
+   "output": [
+    [
+     "out",
+     "{3, 5, 7}"
+    ],
+    [
+     "out",
+     "{4, 10, 14}"
+    ],
+    [
+     "out",
+     "┌ 5    5    1 ┐\n│ 5   11    7 │\n└ 1    7   17 ┘"
+    ],
+    [
+     "out",
+     "14"
+    ],
+    [
+     "out",
+     "True"
+    ]
+   ]
+  },
+  {
+   "code": "{{1, 2}, {3, 4}} {{1, 2}, {3, 4}}\n{{1, 2}, {3, 4}} . {{1, 2}, {3, 4}}",
+   "output": [
+    [
+     "out",
+     "{{1, 4}, {9, 16}}"
+    ],
+    [
+     "out",
+     "{{7, 10}, {15, 22}}"
+    ]
+   ]
+  },
+  {
+   "code": "rhs = {3, 5, 6};\nLinearSolve[m, rhs]\nm . % == rhs",
+   "output": [
+    [
+     "out",
+     "{19/18, 8/9, 23/18}"
+    ],
+    [
+     "out",
+     "True"
+    ]
+   ]
+  },
+  {
+   "code": "Det[m]\nInverse[m] // MatrixForm",
+   "output": [
+    [
+     "out",
+     "18"
+    ],
+    [
+     "out",
+     "┌ 11/18   -2/9   1/18 ┐\n│  -2/9    4/9   -1/9 │\n└  1/18   -1/9   5/18 ┘"
+    ]
+   ]
+  },
+  {
+   "code": "s = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};\n{Det[s], MatrixRank[s]}\nRowReduce[s]\nNullSpace[s]\nLinearSolve[s, {6, 15, 24}]",
+   "output": [
+    [
+     "out",
+     "{0, 2}"
+    ],
+    [
+     "out",
+     "{{1, 0, -1}, {0, 1, 2}, {0, 0, 0}}"
+    ],
+    [
+     "out",
+     "{{1, -2, 1}}"
+    ],
+    [
+     "out",
+     "{0, 3, 0}"
+    ]
+   ]
+  },
+  {
+   "code": "Inverse[{{a, b}, {c, d}}]\nDet[{{1, t}, {t, 1}}]",
+   "output": [
+    [
+     "out",
+     "{{d/(-b c + a d), -b/(-b c + a d)}, {-c/(-b c + a d), a/(-b c + a d)}}"
+    ],
+    [
+     "out",
+     "1 - t^2"
+    ]
+   ]
+  },
+  {
+   "code": "Eigenvalues[m]\nEigenvalues[{{2, 1}, {1, 2}}]\nEigensystem[{{2, 1}, {1, 2}}]",
+   "output": [
+    [
+     "out",
+     "{3 + Sqrt[3], 3, 3 - Sqrt[3]}"
+    ],
+    [
+     "out",
+     "{3, 1}"
+    ],
+    [
+     "out",
+     "{{3, 1}, {{1, 1}, {-1, 1}}}"
+    ]
+   ]
+  },
+  {
+   "code": "Eigenvalues[m] // N\nEigenvalues[N[m]]",
+   "output": [
+    [
+     "out",
+     "{4.73205, 3., 1.26795}"
+    ],
+    [
+     "out",
+     "{4.73205, 3., 1.26795}"
+    ]
+   ]
+  },
+  {
+   "code": "p = {{0.7, 0.2, 0.1}, {0.3, 0.4, 0.3}, {0.2, 0.3, 0.5}};\nTotal /@ p",
+   "output": [
+    [
+     "out",
+     "{1., 1., 1.}"
+    ]
+   ]
+  },
+  {
+   "code": "{1, 0, 0} . MatrixPower[p, 7]",
+   "output": [
+    [
+     "out",
+     "{0.459199, 0.281891, 0.25891}"
+    ]
+   ]
+  },
+  {
+   "code": "{vals, vecs} = Eigensystem[Transpose[p]];\nvals\nstationary = vecs[[1]]/Total[vecs[[1]]]\nstationary . p - stationary // Chop",
+   "output": [
+    [
+     "out",
+     "{1., 0.473205, 0.126795}"
+    ],
+    [
+     "out",
+     "{0.456522, 0.282609, 0.26087}"
+    ],
+    [
+     "out",
+     "{0, 0, 0}"
+    ]
+   ]
+  },
+  {
+   "code": "t = {0, 1, 2, 3}; y = {1.1, 1.9, 3.2, 3.9};\ndesign = Transpose[{ConstantArray[1, 4], t}]\nLeastSquares[design, y]",
+   "output": [
+    [
+     "out",
+     "{{1, 0}, {1, 1}, {1, 2}, {1, 3}}"
+    ],
+    [
+     "out",
+     "{1.07, 0.97}"
+    ]
+   ]
+  },
+  {
+   "code": "Fit[Transpose[{t, y}], {1, x}, x]",
+   "output": [
+    [
+     "out",
+     "1.07 + 0.97 x"
+    ]
+   ]
+  },
+  {
+   "code": "a = N[{{3, 2, 2}, {2, 3, -2}}];\nSingularValueList[a]\n{u, w, v} = SingularValueDecomposition[a];\nChop[u . w . Transpose[v] - a]\nCholeskyDecomposition[{{4, 2}, {2, 3}}]",
+   "output": [
+    [
+     "out",
+     "{5., 3.}"
+    ],
+    [
+     "out",
+     "{{0, 0, 0}, {0, 0, 0}}"
+    ],
+    [
+     "out",
+     "{{2, 1}, {0, Sqrt[2]}}"
+    ]
+   ]
+  }
+ ],
+ "08-differential-equations": [
+  {
+   "code": "DSolve[y'[x] == -2 x y[x], y[x], x]",
+   "output": [
+    [
+     "out",
+     "{{y[x] -> E^(-x^2) C[1]}}"
+    ]
+   ]
+  },
+  {
+   "code": "DSolve[{y'[x] == -2 x y[x], y[0] == 3}, y[x], x]",
+   "output": [
+    [
+     "out",
+     "{{y[x] -> 3 E^(-x^2)}}"
+    ]
+   ]
+  },
+  {
+   "code": "sol = DSolve[{y'[x] == -2 x y[x], y[0] == 3}, y, x]\ny[1] /. sol\ny'[x] + 2 x y[x] /. sol // Simplify",
+   "output": [
+    [
+     "out",
+     "{{y -> Function[{x}, 3 E^(-x^2)]}}"
+    ],
+    [
+     "out",
+     "{3/E}"
+    ],
+    [
+     "out",
+     "{0}"
+    ]
+   ]
+  },
+  {
+   "code": "DSolveValue[{y''[x] + y[x] == 0, y[0] == 1, y'[0] == 0}, y[x], x]",
+   "output": [
+    [
+     "out",
+     "Cos[x]"
+    ]
+   ]
+  },
+  {
+   "code": "DSolve[x''[t] + 2 x'[t] + 5 x[t] == Cos[t], x[t], t]",
+   "output": [
+    [
+     "out",
+     "{{x[t] -> E^(-t) C[1] Cos[2 t] + (2 Cos[t] + Sin[t])/10 + E^(-t) C[2] Sin[2 t]}}"
+    ]
+   ]
+  },
+  {
+   "code": "xs = DSolveValue[{x''[t] + 2 x'[t] + 5 x[t] == Cos[t], x[0] == 0, x'[0] == 0}, x[t], t];\nPlot[xs, {t, 0, 15}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "DSolve[{u'[t] == v[t], v'[t] == -4 u[t]}, {u[t], v[t]}, t]",
+   "output": [
+    [
+     "out",
+     "{{u[t] -> C[1] Cos[2 t] + (C[2] Sin[2 t])/2, v[t] -> C[2] Cos[2 t] - 2 C[1] Sin[2 t]}}"
+    ]
+   ]
+  },
+  {
+   "code": "th = NDSolveValue[{q''[t] == -Sin[q[t]], q[0] == 2, q'[0] == 0}, q, {t, 0, 20}]\nth[5.]\nPlot[{th[t], th'[t]}, {t, 0, 20}, PlotLegends -> {\"angle\", \"angular velocity\"}]",
+   "output": [
+    [
+     "out",
+     "InterpolatingFunction[{{0., 20.}}, <>]"
+    ],
+    [
+     "out",
+     "-1.68412"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "half = t /. FindRoot[th'[t] == 0, {t, 4}]\n2 half\n2 Pi // N",
+   "output": [
+    [
+     "out",
+     "4.17488"
+    ],
+    [
+     "out",
+     "8.34975"
+    ],
+    [
+     "out",
+     "6.28319"
+    ]
+   ]
+  },
+  {
+   "code": "ParametricPlot[{th[t], th'[t]}, {t, 0, 20}, AxesLabel -> {\"θ\", \"θ'\"}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "lor = NDSolve[{x'[t] == 10 (y[t] - x[t]), y'[t] == x[t] (28 - z[t]) - y[t], z'[t] == x[t] y[t] - 8/3 z[t],\n    x[0] == 1, y[0] == 1, z[0] == 1}, {x, y, z}, {t, 0, 30}];\nParametricPlot3D[Evaluate[{x[t], y[t], z[t]} /. lor[[1]]], {t, 0, 30}]",
+   "output": [
+    [
+     "out",
+     "-Graphics3D-"
+    ]
+   ]
+  },
+  {
+   "code": "yn = NDSolveValue[{y'[x] == y[x], y[0] == 1}, y, {x, 0, 5}];\nyn[5.] - Exp[5.]\nyn = NDSolveValue[{y'[x] == y[x], y[0] == 1}, y, {x, 0, 5}, PrecisionGoal -> 13, AccuracyGoal -> 13];\nyn[5.] - Exp[5.]",
+   "output": [
+    [
+     "out",
+     "1.43546*10^-6"
+    ],
+    [
+     "out",
+     "1.9071*10^-11"
+    ]
+   ]
+  },
+  {
+   "code": "NDSolve[{y'[x] == 1 + y[x]^2, y[0] == 0}, y, {x, 0, 2}]",
+   "output": [
+    [
+     "message",
+     "NDSolve::ndsz: At x == 1.5708, step size is effectively zero; singularity or stiff system suspected."
+    ],
+    [
+     "out",
+     "{{y -> InterpolatingFunction[{{0., 1.5708}}, <>]}}"
+    ]
+   ]
+  },
+  {
+   "code": "cable = NDSolveValue[{h''[s] == 0.5 Sqrt[1 + h'[s]^2], h[0] == 2, h[4] == 2}, h, {s, 0, 4}];\ncable[2.]\nPlot[cable[s], {s, 0, 4}, PlotRange -> {0, 2.5}]",
+   "output": [
+    [
+     "out",
+     "0.913839"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  }
+ ],
+ "09-output": [
+  {
+   "code": "InputForm[{\"Ann\", 2/3, 1/3.}]",
+   "output": [
+    [
+     "out",
+     "{\"Ann\", 2/3, 0.3333333333333333}"
+    ]
+   ]
+  },
+  {
+   "code": "FullForm[x - y]\nFullForm[1/x]\nFullForm[Sqrt[x]]",
+   "output": [
+    [
+     "out",
+     "Plus[x, Times[-1, y]]"
+    ],
+    [
+     "out",
+     "Power[x, -1]"
+    ],
+    [
+     "out",
+     "Power[x, Rational[1, 2]]"
+    ]
+   ]
+  },
+  {
+   "code": "TeXForm[Integrate[Exp[-x^2/2], x] // HoldForm]\nTeXForm[(a + b)^n/Sqrt[x^2 + 1]]\nTeXForm[Series[Exp[x], {x, 0, 3}]]",
+   "output": [
+    [
+     "out",
+     "\\int e^{-x^{2}/2}\\,dx"
+    ],
+    [
+     "out",
+     "\\frac{{\\left(a+b\\right)}^{n}}{\\sqrt{1+x^{2}}}"
+    ],
+    [
+     "out",
+     "1+x+\\frac{x^{2}}{2}+\\frac{x^{3}}{6}+{O\\left(x\\right)}^{4}"
+    ]
+   ]
+  },
+  {
+   "code": "MatrixForm[{{1, 2, 3}, {4, 5, 6}}]\nTableForm[Table[{n, n^2, n!}, {n, 1, 6}]]",
+   "output": [
+    [
+     "out",
+     "┌ 1   2   3 ┐\n└ 4   5   6 ┘"
+    ],
+    [
+     "out",
+     "1   1    1\n2   4    2\n3   9    6\n4   16   24\n5   25   120\n6   36   720"
+    ]
+   ]
+  },
+  {
+   "code": "HoldForm[Integrate[x^2, {x, 0, 1}]] == Integrate[x^2, {x, 0, 1}]",
+   "output": [
+    [
+     "out",
+     "Integrate[x^2, {x, 0, 1}] == 1/3"
+    ]
+   ]
+  },
+  {
+   "code": "{N[Pi], N[10^-8 Pi], N[10^12 Pi]}\nRound[N[Pi], 0.01]\nN[1/7]\nInputForm[N[1/7]]",
+   "output": [
+    [
+     "out",
+     "{3.14159, 3.14159*10^-8, 3.14159*10^12}"
+    ],
+    [
+     "out",
+     "3.14"
+    ],
+    [
+     "out",
+     "0.142857"
+    ],
+    [
+     "out",
+     "0.14285714285714285"
+    ]
+   ]
+  },
+  {
+   "code": "Print[\"The answer is \", 6 7, \".\"]\nTotal[Echo[Range[5]]]",
+   "output": [
+    [
+     "print",
+     "The answer is 42."
+    ],
+    [
+     "print",
+     ">> {1, 2, 3, 4, 5}"
+    ],
+    [
+     "out",
+     "15"
+    ]
+   ]
+  },
+  {
+   "code": "Sqrt[4, 2]\nPart[{1, 2, 3}, 5]",
+   "output": [
+    [
+     "message",
+     "Sqrt::argx: Sqrt called with 2 arguments; 1 argument is expected."
+    ],
+    [
+     "out",
+     "Sqrt[4, 2]"
+    ],
+    [
+     "message",
+     "Part::partw: Part {5} of {1, 2, 3} does not exist."
+    ],
+    [
+     "out",
+     "{1, 2, 3}[[5]]"
+    ]
+   ]
+  }
+ ],
+ "10-data": [
+  {
+   "code": "ds = Import[\"data/diabetes.csv\", \"Dataset\"];\nLength[ds]\nds[1 ;; 5]",
+   "output": [
+    [
+     "out",
+     "442"
+    ],
+    [
+     "out",
+     "age  sex  bmi   bp   tc   ldl    hdl  tch  ltg     glu  progression\n───  ───  ────  ───  ───  ─────  ───  ───  ──────  ───  ───────────\n59   2    32.1  101  157  93.2   38   4    4.8598  87   151\n48   1    21.6  87   183  103.2  70   3    3.8918  69   75\n72   2    30.5  93   156  93.6   41   4    4.6728  85   141\n24   1    25.3  84   198  131.4  40   5    4.8903  89   206\n50   1    23    101  192  125.4  52   4    4.2905  80   135"
+    ]
+   ]
+  },
+  {
+   "code": "ds[1 ;; 8, \"bmi\"]\nds[Mean, \"bmi\"] // N\nds[Max, \"progression\"]\nds[{1, 2, 3}, {\"age\", \"bmi\"}]",
+   "output": [
+    [
+     "out",
+     "{32.1, 21.6, 30.5, 25.3, 23, 22.6, 22, 26.2}"
+    ],
+    [
+     "out",
+     "26.3758"
+    ],
+    [
+     "out",
+     "346"
+    ],
+    [
+     "out",
+     "age  bmi\n───  ────\n59   32.1\n48   21.6\n72   30.5"
+    ]
+   ]
+  },
+  {
+   "code": "ds[TakeLargestBy[#age &, 3], {\"age\", \"sex\", \"bmi\"}]\nds[TakeLargestBy[#progression &, 3], {\"age\", \"bmi\", \"progression\"}]\nds[Select[#bmi > 40 &], {\"age\", \"bmi\", \"progression\"}]",
+   "output": [
+    [
+     "out",
+     "age  sex  bmi\n───  ───  ────\n79   2    27\n79   2    23.3\n75   1    30.1"
+    ],
+    [
+     "out",
+     "age  bmi   progression\n───  ────  ───────────\n35   41.3  346\n58   38    341\n58   36.7  336"
+    ],
+    [
+     "out",
+     "age  bmi   progression\n───  ────  ───────────\n35   41.3  346\n46   42.2  242"
+    ]
+   ]
+  },
+  {
+   "code": "ds[GroupBy[\"sex\"], Length]\nds[GroupBy[\"sex\"], Mean, \"progression\"] // N\nds[GroupBy[#age >= 50 &], Mean, {\"bmi\", \"progression\"}] // N",
+   "output": [
+    [
+     "out",
+     "<|2 -> 207, 1 -> 235|>"
+    ],
+    [
+     "out",
+     "<|2 -> 155.667, 1 -> 149.021|>"
+    ],
+    [
+     "out",
+     "       bmi      progression\n─────  ───────  ───────────\nTrue   26.9658  166.61\nFalse  25.7472  136.71"
+    ]
+   ]
+  },
+  {
+   "code": "ds[GroupBy[#bmi >= 30 &], GroupBy[\"sex\"], Length]",
+   "output": [
+    [
+     "out",
+     "       2    1\n─────  ───  ───\nTrue   45   54\nFalse  162  181"
+    ]
+   ]
+  },
+  {
+   "code": "bmi = Normal[ds[All, \"bmi\"]];\nBinCounts[bmi, {15, 45, 5}]\nHistogram[bmi, {15, 45, 2.5}, AxesLabel -> {\"BMI\", \"patients\"}]",
+   "output": [
+    [
+     "out",
+     "{20, 168, 155, 80, 17, 2}"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "band[b_] := Which[b < 18.5, \"under\", b < 25, \"normal\", b < 30, \"over\", True, \"obese\"]\nds2 = ds[All, Append[#, \"band\" -> band[#bmi]] &];\nds2[GroupBy[\"band\"], Mean, \"progression\"] // N",
+   "output": [
+    [
+     "out",
+     "<|obese -> 213.343, normal -> 109.376, over -> 165.032, under -> 99.|>"
+    ]
+   ]
+  },
+  {
+   "code": "co2 = Import[\"data/co2.csv\", \"Dataset\"];\nLength[co2]\nCount[Normal[co2[All, \"co2\"]], _Missing]",
+   "output": [
+    [
+     "out",
+     "2284"
+    ],
+    [
+     "out",
+     "59"
+    ]
+   ]
+  },
+  {
+   "code": "co2 = co2[Select[!MissingQ[#co2] &]];\nLength[co2]\nco2[Mean, \"co2\"]",
+   "output": [
+    [
+     "out",
+     "2225"
+    ],
+    [
+     "out",
+     "340.142"
+    ]
+   ]
+  },
+  {
+   "code": "raw = {\"  Alice Smith \", \"BOB JONES\", \"carol  white\"};\nclean = StringReplace[ToLowerCase[StringTrim[raw]], WhitespaceCharacter .. -> \" \"]\nStringCases[\"Order #1043 shipped 2024-03-05; order #1077 pending\", \"#\" ~~ d : DigitCharacter .. :> ToExpression[d]]",
+   "output": [
+    [
+     "out",
+     "{alice smith, bob jones, carol white}"
+    ],
+    [
+     "out",
+     "{1043, 1077}"
+    ]
+   ]
+  },
+  {
+   "code": "yearly = co2[GroupBy[DateValue[#date, \"Year\"] &], Mean, \"co2\"];\nTake[yearly, 3]\nTake[yearly, -3]",
+   "output": [
+    [
+     "out",
+     "<|1958 -> 315.42, 1959 -> 315.906, 1960 -> 316.86|>"
+    ],
+    [
+     "out",
+     "<|1999 -> 368.229, 2000 -> 369.355, 2001 -> 370.865|>"
+    ]
+   ]
+  },
+  {
+   "code": "(Last[yearly] - First[yearly])/First[yearly]",
+   "output": [
+    [
+     "out",
+     "0.175783"
+    ]
+   ]
+  },
+  {
+   "code": "pairs = Values /@ Normal[co2];\nDateListPlot[pairs, AxesLabel -> {None, \"ppm\"}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "recent = Select[pairs, DateValue[#[[1]], \"Year\"] >= 1992 &];\nseasonal = GroupBy[recent, DateValue[#[[1]], \"Month\"] & -> Last, Mean];\nKeySort[seasonal]\nBarChart[Values[KeySort[seasonal]] - Mean[Values[seasonal]], ChartLabels -> Range[12]]",
+   "output": [
+    [
+     "out",
+     "<|1 -> 362.938, 2 -> 363.478, 3 -> 364.749, 4 -> 365.753, 5 -> 366.142, 6 -> 365.838, 7 -> 364.069, 8 -> 361.964, 9 -> 360.595, 10 -> 360.373, 11 -> 361.924, 12 -> 363.532|>"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "patients = {<|\"id\" -> 1, \"name\" -> \"Ann\"|>, <|\"id\" -> 2, \"name\" -> \"Bo\"|>, <|\"id\" -> 3, \"name\" -> \"Cy\"|>};\nvisits = {<|\"id\" -> 1, \"date\" -> DateObject[{2024, 3, 1}]|>, <|\"id\" -> 3, \"date\" -> DateObject[{2024, 3, 4}]|>, <|\"id\" -> 1, \"date\" -> DateObject[{2024, 4, 2}]|>};\nDataset[JoinAcross[visits, patients, \"id\"]]\nDataset[JoinAcross[patients, visits, \"id\", \"Left\"]]",
+   "output": [
+    [
+     "out",
+     "id  date            name\n──  ──────────────  ────\n1   Fri 1 Mar 2024  Ann\n3   Mon 4 Mar 2024  Cy\n1   Tue 2 Apr 2024  Ann"
+    ],
+    [
+     "out",
+     "id  name  date\n──  ────  ──────────────\n1   Ann   Fri 1 Mar 2024\n1   Ann   Tue 2 Apr 2024\n2   Bo    —\n3   Cy    Mon 4 Mar 2024"
+    ]
+   ]
+  },
+  {
+   "code": "db = OpenSQLConnection[JDBC[\"SQLite(Memory)\"]];\nSQLExecute[db, \"CREATE TABLE patients (age INTEGER, sex INTEGER, bmi REAL, progression INTEGER)\"];\nSQLInsert[db, \"patients\", ds[All, {\"age\", \"sex\", \"bmi\", \"progression\"}]]\nSQLExecute[db, \"SELECT sex, COUNT(*), AVG(progression) FROM patients GROUP BY sex\"]\nSQLExecute[db, \"SELECT age, bmi FROM patients WHERE bmi > `1` ORDER BY bmi DESC\", {40}]\nCloseSQLConnection[db];",
+   "output": [
+    [
+     "out",
+     "442"
+    ],
+    [
+     "out",
+     "{{1, 235, 149.021}, {2, 207, 155.667}}"
+    ],
+    [
+     "out",
+     "{{46, 42.2}, {35, 41.3}}"
+    ]
+   ]
+  }
+ ],
+ "11-statistics": [
+  {
+   "code": "ds = Import[\"data/diabetes.csv\", \"Dataset\"];\nprog = N[Normal[ds[All, \"progression\"]]];\nbmi = N[Normal[ds[All, \"bmi\"]]];",
+   "output": []
+  },
+  {
+   "code": "{Mean[prog], Median[prog], StandardDeviation[prog]}\nQuartiles[prog]\nMinMax[prog]",
+   "output": [
+    [
+     "out",
+     "{152.133, 140.5, 77.093}"
+    ],
+    [
+     "out",
+     "{87., 140.5, 212.}"
+    ],
+    [
+     "out",
+     "{25., 346.}"
+    ]
+   ]
+  },
+  {
+   "code": "Skewness[prog]\nHistogram[prog, {0, 360, 20}, AxesLabel -> {\"progression\", \"patients\"}]\nBoxWhiskerChart[prog, \"Outliers\"]",
+   "output": [
+    [
+     "out",
+     "0.439066"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Correlation[bmi, prog]\ncols = {\"age\", \"bmi\", \"bp\", \"ltg\", \"progression\"};\nm = N[Normal[ds[All, cols]] /. a_Association :> Values[a]];\nCorrelation[m] // MatrixForm\nMatrixPlot[Correlation[m]]",
+   "output": [
+    [
+     "out",
+     "0.58645"
+    ],
+    [
+     "out",
+     "┌       1.   0.185085   0.335428   0.270774   0.187889 ┐\n│ 0.185085         1.   0.395411   0.446157    0.58645 │\n│ 0.335428   0.395411         1.    0.39348   0.441482 │\n│ 0.270774   0.446157    0.39348         1.   0.565883 │\n└ 0.187889    0.58645   0.441482   0.565883         1. ┘"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "d = NormalDistribution[Mean[prog], StandardDeviation[prog]];\nCDF[d, 100]\nCount[prog, x_ /; x <= 100]/Length[prog] // N",
+   "output": [
+    [
+     "out",
+     "0.249444"
+    ],
+    [
+     "out",
+     "0.334842"
+    ]
+   ]
+  },
+  {
+   "code": "Show[Histogram[prog, {0, 360, 20}, \"PDF\"], Plot[PDF[d, x], {x, 0, 360}]]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "InverseCDF[NormalDistribution[0, 1], 0.975]\nInverseCDF[StudentTDistribution[20], 0.975]",
+   "output": [
+    [
+     "out",
+     "1.95996"
+    ],
+    [
+     "out",
+     "2.08596"
+    ]
+   ]
+  },
+  {
+   "code": "MeanCI[prog]\nMeanCI[prog, ConfidenceLevel -> 0.99]",
+   "output": [
+    [
+     "out",
+     "{144.927, 159.34}"
+    ],
+    [
+     "out",
+     "{142.647, 161.62}"
+    ]
+   ]
+  },
+  {
+   "code": "men = N[Normal[ds[Select[#sex == 1 &], \"progression\"]]];\nwomen = N[Normal[ds[Select[#sex == 2 &], \"progression\"]]];\n{Mean[men], Mean[women]}\nTTest[{men, women}, 0, \"TestDataTable\"]\nTTest[{men, women}, 0, \"TestConclusion\"]",
+   "output": [
+    [
+     "out",
+     "{149.021, 155.667}"
+    ],
+    [
+     "out",
+     "         Statistic   P-Value\nT test   -0.902222   0.367445"
+    ],
+    [
+     "out",
+     "The null hypothesis that the mean difference of the populations is equal to 0 is not rejected at the 5 percent level based on the T test."
+    ]
+   ]
+  },
+  {
+   "code": "MeanDifferenceCI[men, women]",
+   "output": [
+    [
+     "out",
+     "{-21.1225, 7.83172}"
+    ]
+   ]
+  },
+  {
+   "code": "band[b_] := Which[b < 25, \"normal\", b < 30, \"overweight\", True, \"obese\"];\ngroups = Normal[ds[All, {band[#bmi], N[#progression]} &]];\nanova = ANOVA[groups];\nanova[\"FRatio\"]\nanova[\"PValue\"]\nanova[\"CellMeans\"]",
+   "output": [
+    [
+     "out",
+     "86.7077"
+    ],
+    [
+     "out",
+     "1.83803*10^-32"
+    ],
+    [
+     "out",
+     "<|All -> 152.133, obese -> 213.343, normal -> 109.266, overweight -> 165.032|>"
+    ]
+   ]
+  },
+  {
+   "code": "high = Map[If[# > Median[prog], \"high\", \"low\"] &, prog];\nbands = band /@ bmi;\nIndependenceTest[bands, high, \"ContingencyTable\"]\nIndependenceTest[bands, high]",
+   "output": [
+    [
+     "out",
+     "             high   low\nobese        79     20\nnormal       49     139\noverweight   93     62"
+    ],
+    [
+     "out",
+     "4.59862*10^-19"
+    ]
+   ]
+  },
+  {
+   "code": "TTest[prog, 140, AlternativeHypothesis -> \"Greater\"]\nTTest[prog, 140, \"TestConclusion\", AlternativeHypothesis -> \"Greater\", SignificanceLevel -> 0.01]",
+   "output": [
+    [
+     "out",
+     "0.000506737"
+    ],
+    [
+     "out",
+     "The null hypothesis that the mean of the population is equal to 140 is rejected at the 1 percent level based on the T test."
+    ]
+   ]
+  },
+  {
+   "code": "SeedRandom[11];\npvals = Table[TTest[{RandomVariate[d, 235], RandomVariate[d, 207]}], {500}];\nCount[pvals, p_ /; p < 0.05]/500. ",
+   "output": [
+    [
+     "out",
+     "0.064"
+    ]
+   ]
+  }
+ ],
+ "12-programming": [
+  {
+   "code": "hypot[a_, b_] := Sqrt[a^2 + b^2]\nhypot[3, 4]\nhypot[1, x]",
+   "output": [
+    [
+     "out",
+     "5"
+    ],
+    [
+     "out",
+     "Sqrt[1 + x^2]"
+    ]
+   ]
+  },
+  {
+   "code": "clamp[x_, lo_ : 0, hi_ : 1] := Min[Max[x, lo], hi]\n{clamp[1.7], clamp[-3], clamp[5, 0, 10]}\ndescribe[n_Integer] := \"an integer\"\ndescribe[x_Real] := \"a real number\"\ndescribe[s_String] := \"text of length \" <> ToString[StringLength[s]]\ndescribe[_] := \"something else\"\ndescribe /@ {3, 2.5, \"hello\", x + 1}",
+   "output": [
+    [
+     "out",
+     "{1, 0, 5}"
+    ],
+    [
+     "out",
+     "{an integer, a real number, text of length 5, something else}"
+    ]
+   ]
+  },
+  {
+   "code": "grade[s_] := \"A\" /; s >= 90\ngrade[s_] := \"B\" /; 80 <= s < 90\ngrade[s_] := \"C or below\" /; s < 80\ngrade /@ {95, 85, 60}",
+   "output": [
+    [
+     "out",
+     "{A, B, C or below}"
+    ]
+   ]
+  },
+  {
+   "code": "Do[If[Mod[n, 15] == 0, Print[n, \" fizzbuzz\"]], {n, 1, 50}]\nk = 0; While[2^k < 10^6, k++]; k\nTable[Which[Mod[n, 15] == 0, \"FizzBuzz\", Mod[n, 3] == 0, \"Fizz\", Mod[n, 5] == 0, \"Buzz\", True, n], {n, 1, 15}]",
+   "output": [
+    [
+     "print",
+     "15 fizzbuzz"
+    ],
+    [
+     "print",
+     "30 fizzbuzz"
+    ],
+    [
+     "print",
+     "45 fizzbuzz"
+    ],
+    [
+     "out",
+     "20"
+    ],
+    [
+     "out",
+     "{1, 2, Fizz, 4, Buzz, Fizz, 7, 8, Fizz, Buzz, 11, Fizz, 13, 14, FizzBuzz}"
+    ]
+   ]
+  },
+  {
+   "code": "firstSquare[l_] := Catch[Do[If[IntegerQ[Sqrt[x]], Throw[x]], {x, l}]; None]\nfirstSquare[{7, 12, 16, 20, 25}]\nfirstSquare[{2, 3}]",
+   "output": [
+    [
+     "out",
+     "16"
+    ],
+    [
+     "out",
+     "None"
+    ]
+   ]
+  },
+  {
+   "code": "mean[l_] := Module[{total = 0}, Do[total += x, {x, l}]; total/Length[l]]\ntotal = \"unchanged\";\nmean[{1, 2, 3, 4}]\ntotal",
+   "output": [
+    [
+     "out",
+     "5/2"
+    ],
+    [
+     "out",
+     "unchanged"
+    ]
+   ]
+  },
+  {
+   "code": "words = StringSplit[\"the quick brown fox jumps over the lazy dog\"];\nMap[StringLength, words]\nSelect[words, StringLength[#] > 4 &]\nSortBy[DeleteDuplicates[words], {-StringLength[#], #} &] // Take[#, 3] &\nFold[#1 <> \"-\" <> #2 &, words]\nNestList[2 # &, 1, 10]",
+   "output": [
+    [
+     "out",
+     "{3, 5, 5, 3, 5, 4, 3, 4, 3}"
+    ],
+    [
+     "out",
+     "{quick, brown, jumps}"
+    ],
+    [
+     "out",
+     "{brown, jumps, quick}"
+    ],
+    [
+     "out",
+     "the-quick-brown-fox-jumps-over-the-lazy-dog"
+    ],
+    [
+     "out",
+     "{1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024}"
+    ]
+   ]
+  },
+  {
+   "code": "s = 0; Do[If[OddQ[n], s += n^2], {n, 1, 99}]; s\nTotal[Select[Range[99], OddQ]^2]",
+   "output": [
+    [
+     "out",
+     "166650"
+    ],
+    [
+     "out",
+     "166650"
+    ]
+   ]
+  },
+  {
+   "code": "deriv[c_?NumericQ, x_] := 0\nderiv[x_^n_., x_] := n x^(n - 1)\nderiv[a_ + b_, x_] := deriv[a, x] + deriv[b, x]\nderiv[c_?NumericQ f_, x_] := c deriv[f, x]\nderiv[3 x^4 + 2 x + 7, x]",
+   "output": [
+    [
+     "out",
+     "2 + 12 x^3"
+    ]
+   ]
+  },
+  {
+   "code": "Reap[Do[If[PrimeQ[2^n - 1], Sow[n]], {n, 1, 100}]][[2, 1]]",
+   "output": [
+    [
+     "out",
+     "{2, 3, 5, 7, 13, 17, 19, 31, 61, 89}"
+    ]
+   ]
+  },
+  {
+   "code": "Options[report] = {Digits -> 2, Label -> \"value\"};\nreport[x_, OptionsPattern[]] := OptionValue[Label] <> \": \" <> ToString[Round[x, 10.^-OptionValue[Digits]]]\nreport[Pi]\nreport[Pi, Digits -> 4, Label -> \"pi\"]",
+   "output": [
+    [
+     "out",
+     "value: 3.14"
+    ],
+    [
+     "out",
+     "pi: 3.1416"
+    ]
+   ]
+  },
+  {
+   "code": "safeDivide::usage = \"safeDivide[a, b] divides a by b, or gives Missing[] when b is 0.\";\nsafeDivide::zero = \"Division of `1` by zero; Missing[] returned.\";\nsafeDivide[a_, 0] := (Message[safeDivide::zero, a]; Missing[])\nsafeDivide[a_, b_] := a/b\n?safeDivide\nsafeDivide[3, 0]",
+   "output": [
+    [
+     "print",
+     "safeDivide[a, b] divides a by b, or gives Missing[] when b is 0."
+    ],
+    [
+     "print",
+     "safeDivide[a_, 0] := (Message[safeDivide::zero, a]; Missing[])"
+    ],
+    [
+     "print",
+     "safeDivide[a_, b_] := a/b"
+    ],
+    [
+     "message",
+     "safeDivide::zero: Division of 3 by zero; Missing[] returned."
+    ],
+    [
+     "out",
+     "Missing[]"
+    ]
+   ]
+  },
+  {
+   "code": "SetDirectory[\"scripts\"];\nNeeds[\"Stats`Tools`\"]\nsummary[{3.1, 4.7, 5.0, 2.2, 9.8}]\nzscores[{1, 2, 3}]\nSetDirectory[\"..\"];",
+   "output": [
+    [
+     "out",
+     "<|n -> 5, mean -> 4.96, sd -> 2.94, min -> 2.2, max -> 9.8|>"
+    ],
+    [
+     "out",
+     "{-1, 0, 1}"
+    ]
+   ]
+  },
+  {
+   "code": "Total[Echo[Select[Range[20], PrimeQ]]]",
+   "output": [
+    [
+     "print",
+     ">> {2, 3, 5, 7, 11, 13, 17, 19}"
+    ],
+    [
+     "out",
+     "77"
+    ]
+   ]
+  },
+  {
+   "code": "fact[0] = 1; fact[n_] := n fact[n - 1];\nTrace[fact[3], fact[_]]",
+   "output": [
+    [
+     "out",
+     "{fact[3], {fact[2], {fact[1], {fact[0]}}}}"
+    ]
+   ]
+  },
+  {
+   "code": "inf[n_] := inf[n + 1];\ninf[0]",
+   "output": [
+    [
+     "message",
+     "$RecursionLimit::reclim: Recursion depth of 1024 exceeded."
+    ],
+    [
+     "out",
+     "$Aborted"
+    ]
+   ]
+  }
+ ],
+ "13-modeling": [
+  {
+   "code": "ds = Import[\"data/diabetes.csv\", \"Dataset\"];\nrows = Normal[ds[All, {\"bmi\", \"bp\", \"ltg\", \"progression\"}]] /. a_Association :> N[Values[a]];\nrows[[1 ;; 3]]",
+   "output": [
+    [
+     "out",
+     "{{32.1, 101., 4.8598, 151.}, {21.6, 87., 3.8918, 75.}, {30.5, 93., 4.6728, 141.}}"
+    ]
+   ]
+  },
+  {
+   "code": "lm = LinearModelFit[rows, {bmi, bp, ltg}, {bmi, bp, ltg}];\nlm[\"ParameterTable\"]\nlm[\"RSquared\"]",
+   "output": [
+    [
+     "out",
+     "      Estimate   Standard Error   t-Statistic   P-Value\n1     -334.881   25.8785          -12.9405      1.15898*10^-32\nbmi   6.50005    0.697097         9.32445       5.55105*10^-19\nbp    0.902963   0.216769         4.16556       0.0000374262\nltg   49.5771    5.89039          8.41662       5.55716*10^-16"
+    ],
+    [
+     "out",
+     "0.480082"
+    ]
+   ]
+  },
+  {
+   "code": "LinearModelFit[rows[[All, {1, 4}]], bmi, bmi][\"RSquared\"]",
+   "output": [
+    [
+     "out",
+     "0.343924"
+    ]
+   ]
+  },
+  {
+   "code": "lm[30, 95, 5.]\nlm[\"ParameterConfidenceIntervals\"]",
+   "output": [
+    [
+     "out",
+     "193.788"
+    ],
+    [
+     "out",
+     "{{-385.743, -284.02}, {5.12998, 7.87012}, {0.476927, 1.329}, {38.0002, 61.1541}}"
+    ]
+   ]
+  },
+  {
+   "code": "ListPlot[Transpose[{lm[\"PredictedResponse\"], lm[\"FitResiduals\"]}], AxesLabel -> {\"fitted\", \"residual\"}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Fit[rows[[All, {1, 4}]], {1, bmi, bmi^2}, bmi]",
+   "output": [
+    [
+     "out",
+     "-92.4563 + 8.35259 bmi + 0.0339555 bmi^2"
+    ]
+   ]
+  },
+  {
+   "code": "high = Map[Append[Most[#], If[Last[#] > 200, 1, 0]] &, rows];\nlg = LogitModelFit[high, {bmi, bp, ltg}, {bmi, bp, ltg}];\nlg[\"ParameterTable\"]\nlg[30, 100, 5.]",
+   "output": [
+    [
+     "out",
+     "      Estimate    Standard Error   z-Statistic   P-Value\n1     -21.0922    2.09568          -10.0646      7.91729*10^-24\nbmi   0.23279     0.0383553        6.0693        1.28467*10^-9\nbp    0.0430506   0.0109335        3.9375        0.000082336\nltg   1.98629     0.324581         6.11955       9.38388*10^-10"
+    ],
+    [
+     "out",
+     "0.53195"
+    ]
+   ]
+  },
+  {
+   "code": "{lg[\"Deviance\"], lg[\"NullDeviance\"], lg[\"LikelihoodRatioIndex\"]}",
+   "output": [
+    [
+     "out",
+     "{324.008, 518.871, 0.375552}"
+    ]
+   ]
+  },
+  {
+   "code": "SeedRandom[5];\n{train, test} = TakeDrop[RandomSample[high], 330];\nc = Classify[Map[Most[#] -> Last[#] &, train]]\ncm = ClassifierMeasurements[c, Map[Most[#] -> Last[#] &, test]];\ncm[\"Accuracy\"]\ncm[\"ConfusionMatrix\"]\ncm[\"AreaUnderROCCurve\"]",
+   "output": [
+    [
+     "out",
+     "ClassifierFunction[LogisticRegression, 2 classes, 3 features, 330 examples]"
+    ],
+    [
+     "out",
+     "0.821429"
+    ],
+    [
+     "out",
+     "{{71, 11}, {9, 21}}"
+    ],
+    [
+     "out",
+     "<|0 -> 0.86748, 1 -> 0.86748|>"
+    ]
+   ]
+  },
+  {
+   "code": "1 - Mean[test[[All, -1]]] // N\ncm[\"ROCCurve\"]",
+   "output": [
+    [
+     "out",
+     "0.732143"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "X = Standardize[N[Normal[ds[All, {\"age\", \"bmi\", \"bp\", \"tc\", \"ldl\", \"hdl\", \"ltg\", \"glu\"}]] /. a_Association :> Values[a]]];\nSeedRandom[1];\ngroups = ClusteringComponents[X, 3];\nTally[groups]\nGroupBy[Transpose[{groups, rows[[All, 4]]}], First -> Last, Mean]",
+   "output": [
+    [
+     "out",
+     "{{1, 144}, {2, 195}, {3, 103}}"
+    ],
+    [
+     "out",
+     "<|1 -> 202.819, 2 -> 107.6, 3 -> 165.583|>"
+    ]
+   ]
+  },
+  {
+   "code": "pc = PrincipalComponents[X];\nVariance[pc][[1 ;; 3]]/Total[Variance[pc]]\nListPlot[Table[Pick[pc[[All, {1, 2}]], groups, k], {k, 3}], PlotLegends -> {\"group 1\", \"group 2\", \"group 3\"}]",
+   "output": [
+    [
+     "out",
+     "{0.408259, 0.173792, 0.124287}"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "co2 = Import[\"data/co2.csv\", \"Dataset\"];\nco2 = co2[Select[!MissingQ[#co2] && DateValue[#date, \"Year\"] >= 1965 &]];\nmonthly = KeySort[co2[GroupBy[{DateValue[#date, \"Year\"], DateValue[#date, \"Month\"]} &], Mean, \"co2\"]];\nseries = KeyValueMap[{DateObject[Append[#1, 1]], #2} &, monthly];\nLength[series]",
+   "output": [
+    [
+     "out",
+     "444"
+    ]
+   ]
+  },
+  {
+   "code": "train = Select[series, DateValue[#[[1]], \"Year\"] < 1999 &];\ntest = Select[series, DateValue[#[[1]], \"Year\"] >= 1999 &];\nm = TimeSeriesModelFit[train, {\"SARIMA\", 12}]\nm[\"Process\"]\nm[\"ParameterTable\"]",
+   "output": [
+    [
+     "out",
+     "TimeSeriesModel[SARIMA, {{0, 1, 1}, {0, 1, 1}, 12}]"
+    ],
+    [
+     "out",
+     "SARIMAProcess[{}, 1, {-0.361277}, {12, {}, 1, {-0.840245}}, 0.0896965]"
+    ],
+    [
+     "out",
+     "     Estimate    Standard Error   z-Statistic   P-Value\nb1   -0.361277   0.0437754        -8.25297      1.54505*10^-16\nβ1   -0.840245   0.0340942        -24.6448      4.18409*10^-134"
+    ]
+   ]
+  },
+  {
+   "code": "AutocorrelationTest[m[\"FitResiduals\"], 24]",
+   "output": [
+    [
+     "out",
+     "0.858081"
+    ]
+   ]
+  },
+  {
+   "code": "fc = TimeSeriesForecast[m, {36}];\nfc[[1 ;; 3]]\nSqrt[Mean[(fc[[All, 2]] - test[[All, 2]])^2]]\nm[\"PredictionLimits\"][test[[-1, 1]]]\ntest[[-1]]",
+   "output": [
+    [
+     "out",
+     "{{Fri 1 Jan 1999, 368.027}, {Mon 1 Feb 1999, 368.849}, {Mon 1 Mar 1999, 369.812}}"
+    ],
+    [
+     "out",
+     "1.13245"
+    ],
+    [
+     "out",
+     "{369.554, 374.907}"
+    ],
+    [
+     "out",
+     "{Sat 1 Dec 2001, 371.02}"
+    ]
+   ]
+  },
+  {
+   "code": "lims = Table[{d, m[\"PredictionLimits\"][d]}, {d, fc[[All, 1]]}];\nDateListPlot[{Take[train, -60], test, fc, Map[{#[[1]], #[[2, 1]]} &, lims], Map[{#[[1]], #[[2, 2]]} &, lims]},\n  PlotLegends -> {\"history\", \"actual\", \"forecast\", \"lower 95%\", \"upper 95%\"}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  }
+ ],
+ "14-differences": [],
+ "15-worked-analyses": [
+  {
+   "code": "ds = Import[\"data/diabetes.csv\", \"Dataset\"];\nprog = N[Normal[ds[All, \"progression\"]]];\npredictors = {\"age\", \"sex\", \"bmi\", \"bp\", \"tc\", \"ldl\", \"hdl\", \"tch\", \"ltg\", \"glu\"};\ncorr = ReverseSort[AssociationThread[predictors, Table[Round[Correlation[N[Normal[ds[All, p]]], prog], 0.01], {p, predictors}]]]\nBarChart[corr, PlotLabel -> \"Correlation with progression\"]",
+   "output": [
+    [
+     "out",
+     "<|bmi -> 0.59, ltg -> 0.57, bp -> 0.44, tch -> 0.43, glu -> 0.38, tc -> 0.21, age -> 0.19, ldl -> 0.17, sex -> 0.04, hdl -> -0.39|>"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "rows = N[Values[Normal[ds[All, Append[predictors, \"progression\"]]]]];\nvars = Symbol /@ predictors;\nm1 = LinearModelFit[rows[[All, {3, 11}]], bmi, bmi];\nm2 = LinearModelFit[rows, vars, vars];\n{m1[\"AdjustedRSquared\"], m2[\"AdjustedRSquared\"]}\nm2[\"ParameterTable\"]",
+   "output": [
+    [
+     "out",
+     "{0.342433, 0.506559}"
+    ],
+    [
+     "out",
+     "      Estimate     Standard Error   t-Statistic   P-Value\n1     -334.567     67.4546          -4.95988      1.01662*10^-6\nage   -0.0363612   0.217041         -0.167531     0.867031\nsex   -22.8596     5.83582          -3.91713      0.000104167\nbmi   5.60296      0.717106         7.8133        4.29639*10^-14\nbp    1.11681      0.225238         4.95834       1.02428*10^-6\ntc    -1.09        0.573332         -1.90116      0.0579476\nldl   0.74645      0.530834         1.40618       0.16039\nhdl   0.372005     0.782464         0.475427      0.634723\ntch   6.53383      5.95864          1.09653       0.273459\nltg   68.4831      15.6697          4.37041       0.000015559\nglu   0.280117     0.273314         1.02489       0.30599"
+    ]
+   ]
+  },
+  {
+   "code": "bySex = ds[GroupBy[\"sex\"], All, \"progression\"];\nTTest[N[Values[bySex]], 0, \"TestDataTable\"]",
+   "output": [
+    [
+     "out",
+     "         Statistic   P-Value\nT test   0.902222    0.367445"
+    ]
+   ]
+  },
+  {
+   "code": "ds[GroupBy[\"sex\"], Mean, {\"bmi\", \"bp\", \"ltg\"}] // N",
+   "output": [
+    [
+     "out",
+     "   bmi      bp       ltg\n─  ───────  ───────  ───────\n2  26.7903  98.1948  4.72476\n1  26.0106  91.522   4.56799"
+    ]
+   ]
+  },
+  {
+   "code": "co2 = Import[\"data/co2.csv\", \"Dataset\"][Select[!MissingQ[#co2] && 1960 <= DateValue[#date, \"Year\"] <= 1999 &]];\ndecades = co2[GroupBy[10 Floor[DateValue[#date, \"Year\"]/10] &], Mean, \"co2\"]\nDifferences[Values[decades]]",
+   "output": [
+    [
+     "out",
+     "<|1960 -> 320.215, 1970 -> 330.849, 1980 -> 345.279, 1990 -> 360.384|>"
+    ],
+    [
+     "out",
+     "{10.6332, 14.4307, 15.1048}"
+    ]
+   ]
+  },
+  {
+   "code": "file = \"data/online_retail_II.xlsx\";\nImport[file, \"Sheets\"]\nraw = Dataset[Join @@ Table[Normal[Import[file, {\"Dataset\", s}]], {s, 2}]];\nLength[raw]\nraw[1 ;; 3]",
+   "output": [
+    [
+     "out",
+     "{Year 2009-2010, Year 2010-2011}"
+    ],
+    [
+     "out",
+     "1067371"
+    ],
+    [
+     "out",
+     "Invoice  StockCode  Description                          Quantity  InvoiceDate              Price  Customer ID  Country\n───────  ─────────  ───────────────────────────────────  ────────  ───────────────────────  ─────  ───────────  ──────────────\n489434   85048      15CM CHRISTMAS GLASS BALL 20 LIGHTS  12        Tue 1 Dec 2009 07:45:00  6.95   13085        United Kingdom\n489434   79323P     PINK CHERRY LIGHTS                   12        Tue 1 Dec 2009 07:45:00  6.75   13085        United Kingdom\n489434   79323W      WHITE CHERRY LIGHTS                 12        Tue 1 Dec 2009 07:45:00  6.75   13085        United Kingdom"
+    ]
+   ]
+  },
+  {
+   "code": "cancelled = raw[Select[StringQ[#Invoice] && StringStartsQ[#Invoice, \"C\"] &]];\nunique = DeleteDuplicates[Normal[raw]];\n<|\"lines\" -> Length[raw], \"no customer ID\" -> raw[Count[_Missing], \"Customer ID\"],\n  \"exact duplicates\" -> Length[raw] - Length[unique], \"cancellation lines\" -> Length[cancelled]|>\nisProduct[code_] := IntegerQ[code] || StringMatchQ[code, DigitCharacter.. ~~ ___]\nsales = Dataset[unique][Select[\n    !MissingQ[#[\"Customer ID\"]] && IntegerQ[#Invoice] && #Quantity > 0 && #Price > 0 && isProduct[#StockCode] &]];\nsales = sales[All, Join[#, <|\"Revenue\" -> #Quantity #Price,\n    \"Month\" -> DateObject[DateValue[#InvoiceDate, {\"Year\", \"Month\"}], \"Month\"]|>] &];\nLength[sales]\nTotal[sales[All, \"Revenue\"]]",
+   "output": [
+    [
+     "out",
+     "<|lines -> 1067371, no customer ID -> 243007, exact duplicates -> 34335, cancellation lines -> 19494|>"
+    ],
+    [
+     "out",
+     "776577"
+    ],
+    [
+     "out",
+     "1.70686*10^7"
+    ]
+   ]
+  },
+  {
+   "code": "monthly = KeyDrop[KeySort[sales[GroupBy[\"Month\"], Total, \"Revenue\"]], DateObject[{2011, 12}, \"Month\"]];\nDateListPlot[Normal[monthly] /. Rule -> List, PlotLabel -> \"Revenue by month (£)\"]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "spend = ReverseSort[Values[sales[GroupBy[\"Customer ID\"], Total, \"Revenue\"]]];\nshare = Accumulate[spend]/Total[spend];\nn = Length[spend];\n{n, share[[Ceiling[0.2 n]]], share[[Ceiling[0.01 n]]]}",
+   "output": [
+    [
+     "out",
+     "{5852, 0.771677, 0.320866}"
+    ]
+   ]
+  }
+ ],
+ "21-numbers": [
+  {
+   "code": "1/2 + 1/3\n2 x + 3 x + y\n{1, 2, 3} + 10",
+   "output": [
+    [
+     "out",
+     "5/6"
+    ],
+    [
+     "out",
+     "5 x + y"
+    ],
+    [
+     "out",
+     "{11, 12, 13}"
+    ]
+   ]
+  },
+  {
+   "code": "Subtract[10, 4]\nx - x",
+   "output": [
+    [
+     "out",
+     "6"
+    ],
+    [
+     "out",
+     "0"
+    ]
+   ]
+  },
+  {
+   "code": "Minus[5]\n-(x - y)",
+   "output": [
+    [
+     "out",
+     "-5"
+    ],
+    [
+     "out",
+     "-x + y"
+    ]
+   ]
+  },
+  {
+   "code": "3 x x^2\n2/3 * 9/4\n{1, 2, 3} {4, 5, 6}",
+   "output": [
+    [
+     "out",
+     "3 x^3"
+    ],
+    [
+     "out",
+     "3/2"
+    ],
+    [
+     "out",
+     "{4, 10, 18}"
+    ]
+   ]
+  },
+  {
+   "code": "Divide[12, 18]\nx^5/x^2",
+   "output": [
+    [
+     "out",
+     "2/3"
+    ],
+    [
+     "out",
+     "x^3"
+    ]
+   ]
+  },
+  {
+   "code": "2^100\n8^(1/3)\n4^(-1/2)",
+   "output": [
+    [
+     "out",
+     "1267650600228229401496703205376"
+    ],
+    [
+     "out",
+     "2"
+    ],
+    [
+     "out",
+     "1/2"
+    ]
+   ]
+  },
+  {
+   "code": "Sqrt[72]\nSqrt[-4]\nSqrt[2.0]\nSqrt[x^2]",
+   "output": [
+    [
+     "out",
+     "6 Sqrt[2]"
+    ],
+    [
+     "out",
+     "2 I"
+    ],
+    [
+     "out",
+     "1.41421"
+    ],
+    [
+     "out",
+     "Sqrt[x^2]"
+    ]
+   ]
+  },
+  {
+   "code": "Abs[-7/2]\nAbs[3 + 4 I]\nSign[{-2.5, 0, 3}]",
+   "output": [
+    [
+     "out",
+     "7/2"
+    ],
+    [
+     "out",
+     "5"
+    ],
+    [
+     "out",
+     "{-1, 0, 1}"
+    ]
+   ]
+  },
+  {
+   "code": "Head /@ {3, 3/4, 0.75, 1 + 2 I}\nf[n_Integer] := \"an integer\"; f[x_Real] := \"a real\"\n{f[2], f[2.0], f[x]}",
+   "output": [
+    [
+     "out",
+     "{Integer, Rational, Real, Complex}"
+    ],
+    [
+     "out",
+     "{an integer, a real, f[x]}"
+    ]
+   ]
+  },
+  {
+   "code": "Numerator[6/8]\nDenominator[(x + 1)/(x - 1)^2]",
+   "output": [
+    [
+     "out",
+     "3"
+    ],
+    [
+     "out",
+     "(-1 + x)^2"
+    ]
+   ]
+  },
+  {
+   "code": "N[Pi]\nN[Sqrt[2] + 1/3]\nN[{1/7, E, Zeta[3]}]\nInputForm[N[1/7]]",
+   "output": [
+    [
+     "out",
+     "3.14159"
+    ],
+    [
+     "out",
+     "1.74755"
+    ],
+    [
+     "out",
+     "{0.142857, 2.71828, 1.20206}"
+    ],
+    [
+     "out",
+     "0.14285714285714285"
+    ]
+   ]
+  },
+  {
+   "code": "Chop[{1.0, 2.0*^-15, 3.5}]\nChop[Exp[I Pi + 0.0]]",
+   "output": [
+    [
+     "out",
+     "{1., 0, 3.5}"
+    ],
+    [
+     "out",
+     "-1."
+    ]
+   ]
+  },
+  {
+   "code": "Sin[30 Degree]\nN[{Pi, E, GoldenRatio, EulerGamma, Catalan}]\nI^2\nInfinity - 5",
+   "output": [
+    [
+     "out",
+     "1/2"
+    ],
+    [
+     "out",
+     "{3.14159, 2.71828, 1.61803, 0.577216, 0.915966}"
+    ],
+    [
+     "out",
+     "-1"
+    ],
+    [
+     "out",
+     "Infinity"
+    ]
+   ]
+  },
+  {
+   "code": "1/0\n0/0",
+   "output": [
+    [
+     "message",
+     "Power::infy: Infinite expression 1/0 encountered."
+    ],
+    [
+     "out",
+     "ComplexInfinity"
+    ],
+    [
+     "message",
+     "Power::infy: Infinite expression 1/0 encountered."
+    ],
+    [
+     "message",
+     "Infinity::indet: Indeterminate expression 0 Infinity encountered."
+    ],
+    [
+     "out",
+     "Indeterminate"
+    ]
+   ]
+  },
+  {
+   "code": "Round[{2.5, 3.5, -2.5, 2.6}]\nFloor[-7/2]\nCeiling[7/2]\nRound[123.456, 0.1]\nFloor[17, 5]",
+   "output": [
+    [
+     "out",
+     "{2, 4, -2, 3}"
+    ],
+    [
+     "out",
+     "-4"
+    ],
+    [
+     "out",
+     "4"
+    ],
+    [
+     "out",
+     "123.5"
+    ],
+    [
+     "out",
+     "15"
+    ]
+   ]
+  },
+  {
+   "code": "IntegerPart[{-7/2, 2.75}]\nFractionalPart[{-7/2, 2.75}]",
+   "output": [
+    [
+     "out",
+     "{-3, 2}"
+    ],
+    [
+     "out",
+     "{-1/2, 0.75}"
+    ]
+   ]
+  },
+  {
+   "code": "Mod[17, 5]\nMod[-17, 5]\nQuotient[-17, 5]\nMod[10, 3, 1]\nMod[7.5, 2]",
+   "output": [
+    [
+     "out",
+     "2"
+    ],
+    [
+     "out",
+     "3"
+    ],
+    [
+     "out",
+     "-4"
+    ],
+    [
+     "out",
+     "1"
+    ],
+    [
+     "out",
+     "1.5"
+    ]
+   ]
+  },
+  {
+   "code": "Max[3, 7, 2]\nMin[{4, 1}, {9, 0.5}]\nMax[x, 3, 5]",
+   "output": [
+    [
+     "out",
+     "7"
+    ],
+    [
+     "out",
+     "0.5"
+    ],
+    [
+     "out",
+     "Max[5, x]"
+    ]
+   ]
+  },
+  {
+   "code": "z = 3 + 4 I;\n{Re[z], Im[z], Abs[z], Arg[z], Conjugate[z]}\nArg[-1]\n(1 + I)^8\nSqrt[-2.0]",
+   "output": [
+    [
+     "out",
+     "{3, 4, 5, ArcTan[4/3], 3 - 4 I}"
+    ],
+    [
+     "out",
+     "Pi"
+    ],
+    [
+     "out",
+     "16"
+    ],
+    [
+     "out",
+     "0. + 1.41421 I"
+    ]
+   ]
+  },
+  {
+   "code": "IntegerQ /@ {4, 4.0, 4/2, n}\nSelect[Range[10], EvenQ]\nOddQ[7]",
+   "output": [
+    [
+     "out",
+     "{True, False, True, False}"
+    ],
+    [
+     "out",
+     "{2, 4, 6, 8, 10}"
+    ],
+    [
+     "out",
+     "True"
+    ]
+   ]
+  },
+  {
+   "code": "{NumberQ[Pi], NumericQ[Pi], NumericQ[Sin[1] + E], NumericQ[x + 1]}",
+   "output": [
+    [
+     "out",
+     "{False, True, True, False}"
+    ]
+   ]
+  },
+  {
+   "code": "{Positive[Pi - 3], Negative[-1/2], NonNegative[0], NonPositive[2]}",
+   "output": [
+    [
+     "out",
+     "{True, True, True, False}"
+    ]
+   ]
+  },
+  {
+   "code": "Boole[{True, False, True}]\nTotal[Boole[PrimeQ[Range[100]]]]",
+   "output": [
+    [
+     "out",
+     "{1, 0, 1}"
+    ],
+    [
+     "out",
+     "25"
+    ]
+   ]
+  },
+  {
+   "code": "SeedRandom[42]; a = RandomInteger[100, 5];\nSeedRandom[42]; b = RandomInteger[100, 5];\na == b",
+   "output": [
+    [
+     "out",
+     "True"
+    ]
+   ]
+  }
+ ],
+ "22-functions": [
+  {
+   "code": "Exp[2.]\nExp[I Pi/2]\nExp[Log[x]]",
+   "output": [
+    [
+     "out",
+     "7.38906"
+    ],
+    [
+     "out",
+     "I"
+    ],
+    [
+     "out",
+     "x"
+    ]
+   ]
+  },
+  {
+   "code": "Log[E^3]\nLog[2, 8]\nLog[-1]\nLog[10.]",
+   "output": [
+    [
+     "out",
+     "3"
+    ],
+    [
+     "out",
+     "3"
+    ],
+    [
+     "out",
+     "I Pi"
+    ],
+    [
+     "out",
+     "2.30259"
+    ]
+   ]
+  },
+  {
+   "code": "Log10[1000]\nLog2[1024]\nLog10[2.]",
+   "output": [
+    [
+     "out",
+     "3"
+    ],
+    [
+     "out",
+     "10"
+    ],
+    [
+     "out",
+     "0.30103"
+    ]
+   ]
+  },
+  {
+   "code": "{Sin[Pi/6], Cos[Pi/4], Tan[Pi/3]}\n{Cot[Pi/4], Sec[Pi/3], Csc[Pi/6]}\nSin[30 Degree]\nSin[-x]\nCos[1.2]",
+   "output": [
+    [
+     "out",
+     "{1/2, 1/Sqrt[2], Sqrt[3]}"
+    ],
+    [
+     "out",
+     "{1, 2, 2}"
+    ],
+    [
+     "out",
+     "1/2"
+    ],
+    [
+     "out",
+     "-Sin[x]"
+    ],
+    [
+     "out",
+     "0.362358"
+    ]
+   ]
+  },
+  {
+   "code": "ArcSin[1/2]\nArcCos[0.5]\nArcTan[1]\nArcTan[-1, -1]",
+   "output": [
+    [
+     "out",
+     "Pi/6"
+    ],
+    [
+     "out",
+     "1.0472"
+    ],
+    [
+     "out",
+     "Pi/4"
+    ],
+    [
+     "out",
+     "-(3 Pi)/4"
+    ]
+   ]
+  },
+  {
+   "code": "{Sinh[0], Cosh[0], Sech[0]}\nTanh[1.]\n{Coth[1.], Csch[1.]}",
+   "output": [
+    [
+     "out",
+     "{0, 1, 1}"
+    ],
+    [
+     "out",
+     "0.761594"
+    ],
+    [
+     "out",
+     "{1.31304, 0.850918}"
+    ]
+   ]
+  },
+  {
+   "code": "ArcSinh[1.]\nArcCosh[2.]\nArcTanh[0.5]",
+   "output": [
+    [
+     "out",
+     "0.881374"
+    ],
+    [
+     "out",
+     "1.31696"
+    ],
+    [
+     "out",
+     "0.549306"
+    ]
+   ]
+  },
+  {
+   "code": "20!\n(1/2)!\n2.5!",
+   "output": [
+    [
+     "out",
+     "2432902008176640000"
+    ],
+    [
+     "out",
+     "Sqrt[Pi]/2"
+    ],
+    [
+     "out",
+     "3.32335"
+    ]
+   ]
+  },
+  {
+   "code": "Binomial[10, 3]\nTable[Binomial[5, k], {k, 0, 5}]",
+   "output": [
+    [
+     "out",
+     "120"
+    ],
+    [
+     "out",
+     "{1, 5, 10, 10, 5, 1}"
+    ]
+   ]
+  },
+  {
+   "code": "Gamma[5]\nGamma[1/2]\nGamma[-1/2]\nLogGamma[100.]",
+   "output": [
+    [
+     "out",
+     "24"
+    ],
+    [
+     "out",
+     "Sqrt[Pi]"
+    ],
+    [
+     "out",
+     "-2 Sqrt[Pi]"
+    ],
+    [
+     "out",
+     "359.134"
+    ]
+   ]
+  },
+  {
+   "code": "Beta[2, 3]\nBeta[0.5, 0.5]",
+   "output": [
+    [
+     "out",
+     "1/12"
+    ],
+    [
+     "out",
+     "3.14159"
+    ]
+   ]
+  },
+  {
+   "code": "GammaRegularized[2, 1.]\nBetaRegularized[0.5, 2, 3]",
+   "output": [
+    [
+     "out",
+     "0.735759"
+    ],
+    [
+     "out",
+     "0.6875"
+    ]
+   ]
+  },
+  {
+   "code": "Erf[1.]\nErfc[0]\nErfc[5.]",
+   "output": [
+    [
+     "out",
+     "0.842701"
+    ],
+    [
+     "out",
+     "1"
+    ],
+    [
+     "out",
+     "1.53746*10^-12"
+    ]
+   ]
+  },
+  {
+   "code": "InverseErf[0.5]\nInverseErfc[1.]\nSqrt[2] InverseErf[0.95] // N",
+   "output": [
+    [
+     "out",
+     "0.476936"
+    ],
+    [
+     "out",
+     "0."
+    ],
+    [
+     "out",
+     "1.95996"
+    ]
+   ]
+  },
+  {
+   "code": "Zeta[2]\nZeta[4]\nZeta[-1]\nZeta[3.]",
+   "output": [
+    [
+     "out",
+     "Pi^2/6"
+    ],
+    [
+     "out",
+     "Pi^4/90"
+    ],
+    [
+     "out",
+     "-1/12"
+    ],
+    [
+     "out",
+     "1.20206"
+    ]
+   ]
+  },
+  {
+   "code": "BernoulliB[10]\nTable[BernoulliB[n], {n, 0, 8}]",
+   "output": [
+    [
+     "out",
+     "5/66"
+    ],
+    [
+     "out",
+     "{1, -1/2, 1/6, 0, -1/30, 0, 1/42, 0, -1/30}"
+    ]
+   ]
+  },
+  {
+   "code": "HarmonicNumber[10]\nHarmonicNumber[10, 2]\nHarmonicNumber[1000.]",
+   "output": [
+    [
+     "out",
+     "7381/2520"
+    ],
+    [
+     "out",
+     "1968329/1270080"
+    ],
+    [
+     "out",
+     "7.48547"
+    ]
+   ]
+  },
+  {
+   "code": "Fibonacci[50]\nFibonacci /@ Range[10]",
+   "output": [
+    [
+     "out",
+     "12586269025"
+    ],
+    [
+     "out",
+     "{1, 1, 2, 3, 5, 8, 13, 21, 34, 55}"
+    ]
+   ]
+  }
+ ],
+ "23-number-theory": [
+  {
+   "code": "GCD[12, 18, 30]\nLCM[4, 6, 10]\nGCD[1/2, 1/3]",
+   "output": [
+    [
+     "out",
+     "6"
+    ],
+    [
+     "out",
+     "60"
+    ],
+    [
+     "out",
+     "1/6"
+    ]
+   ]
+  },
+  {
+   "code": "ExtendedGCD[240, 46]\n240 (-9) + 46 47",
+   "output": [
+    [
+     "out",
+     "{2, {-9, 47}}"
+    ],
+    [
+     "out",
+     "2"
+    ]
+   ]
+  },
+  {
+   "code": "FactorInteger[2^64 - 1]\nFactorInteger[-60]\nFactorInteger[10/9]",
+   "output": [
+    [
+     "out",
+     "{{3, 1}, {5, 1}, {17, 1}, {257, 1}, {641, 1}, {65537, 1}, {6700417, 1}}"
+    ],
+    [
+     "out",
+     "{{-1, 1}, {2, 2}, {3, 1}, {5, 1}}"
+    ],
+    [
+     "out",
+     "{{2, 1}, {3, -2}, {5, 1}}"
+    ]
+   ]
+  },
+  {
+   "code": "PrimeQ[2^61 - 1]\nSelect[Range[30], PrimeQ]",
+   "output": [
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "{2, 3, 5, 7, 11, 13, 17, 19, 23, 29}"
+    ]
+   ]
+  },
+  {
+   "code": "Prime[1000]\nPrimePi[1000]\nNextPrime[100]\nNextPrime[100, 3]",
+   "output": [
+    [
+     "out",
+     "7919"
+    ],
+    [
+     "out",
+     "168"
+    ],
+    [
+     "out",
+     "101"
+    ],
+    [
+     "out",
+     "107"
+    ]
+   ]
+  },
+  {
+   "code": "Divisors[60]\nDivisorSigma[1, 28]\nSelect[Range[2, 10000], DivisorSigma[1, #] == 2 # &]",
+   "output": [
+    [
+     "out",
+     "{1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60}"
+    ],
+    [
+     "out",
+     "56"
+    ],
+    [
+     "out",
+     "{6, 28, 496, 8128}"
+    ]
+   ]
+  },
+  {
+   "code": "EulerPhi[36]\nMoebiusMu[{1, 2, 4, 6, 30}]",
+   "output": [
+    [
+     "out",
+     "12"
+    ],
+    [
+     "out",
+     "{1, -1, 0, 1, -1}"
+    ]
+   ]
+  },
+  {
+   "code": "JacobiSymbol[2, 7]\nTable[JacobiSymbol[a, 11], {a, 1, 10}]",
+   "output": [
+    [
+     "out",
+     "1"
+    ],
+    [
+     "out",
+     "{1, -1, 1, 1, 1, -1, -1, -1, 1, -1}"
+    ]
+   ]
+  },
+  {
+   "code": "PowerMod[3, 200, 7]\nPowerMod[3, -1, 7]\nPowerMod[2, 10^18, 10^9 + 7]",
+   "output": [
+    [
+     "out",
+     "2"
+    ],
+    [
+     "out",
+     "5"
+    ],
+    [
+     "out",
+     "719476260"
+    ]
+   ]
+  },
+  {
+   "code": "ChineseRemainder[{2, 3}, {3, 5}]\nMod[8, {3, 5}]",
+   "output": [
+    [
+     "out",
+     "8"
+    ],
+    [
+     "out",
+     "{2, 3}"
+    ]
+   ]
+  },
+  {
+   "code": "IntegerDigits[2024]\nIntegerDigits[10, 2]\nIntegerDigits[5, 2, 8]\nFromDigits[{1, 0, 1}, 2]\nFromDigits[\"ff\", 16]",
+   "output": [
+    [
+     "out",
+     "{2, 0, 2, 4}"
+    ],
+    [
+     "out",
+     "{1, 0, 1, 0}"
+    ],
+    [
+     "out",
+     "{0, 0, 0, 0, 0, 1, 0, 1}"
+    ],
+    [
+     "out",
+     "5"
+    ],
+    [
+     "out",
+     "255"
+    ]
+   ]
+  },
+  {
+   "code": "IntegerString[255, 16]\nIntegerString[5, 2, 8]\nIntegerString[7, 10, 3]",
+   "output": [
+    [
+     "out",
+     "ff"
+    ],
+    [
+     "out",
+     "00000101"
+    ],
+    [
+     "out",
+     "007"
+    ]
+   ]
+  }
+ ],
+ "24-algebra": [
+  {
+   "code": "Expand[(x + y)^3]\nExpand[(x + 1)/(x - 1)^2]\nExpand[{(a + b)^2, (x - 1) (x + 1) == 0}]",
+   "output": [
+    [
+     "out",
+     "x^3 + 3 x^2 y + 3 x y^2 + y^3"
+    ],
+    [
+     "out",
+     "1/(-1 + x)^2 + x/(-1 + x)^2"
+    ],
+    [
+     "out",
+     "{a^2 + 2 a b + b^2, -1 + x^2 == 0}"
+    ]
+   ]
+  },
+  {
+   "code": "ExpandAll[(x + 1)/(x - 1)^2]\nExpandAll[Sin[(x + 1)^2]]",
+   "output": [
+    [
+     "out",
+     "1/(1 - 2 x + x^2) + x/(1 - 2 x + x^2)"
+    ],
+    [
+     "out",
+     "Sin[1 + 2 x + x^2]"
+    ]
+   ]
+  },
+  {
+   "code": "Factor[x^6 - 1]\nFactor[x^2 y - y^3]\nFactor[(x^2 - 1)/(x^2 + 2 x + 1)]\nFactor[Sin[x]^2 - 1]\nFactor[x^4 + 1]",
+   "output": [
+    [
+     "out",
+     "(-1 + x) (1 + x) (1 - x + x^2) (1 + x + x^2)"
+    ],
+    [
+     "out",
+     "(x - y) y (x + y)"
+    ],
+    [
+     "out",
+     "(-1 + x)/(1 + x)"
+    ],
+    [
+     "out",
+     "(-1 + Sin[x]) (1 + Sin[x])"
+    ],
+    [
+     "out",
+     "1 + x^4"
+    ]
+   ]
+  },
+  {
+   "code": "FactorList[2 x^3 - 2 x]\nFactorList[(x + 1)^3 (x - 2)]",
+   "output": [
+    [
+     "out",
+     "{{2, 1}, {x, 1}, {-1 + x, 1}, {1 + x, 1}}"
+    ],
+    [
+     "out",
+     "{{1, 1}, {-2 + x, 1}, {1 + x, 3}}"
+    ]
+   ]
+  },
+  {
+   "code": "Collect[a x + b x + c x^2 + d x^2 + e, x]\nCollect[Expand[(x + y + 1)^2], {x, y}]",
+   "output": [
+    [
+     "out",
+     "e + (a + b) x + (c + d) x^2"
+    ],
+    [
+     "out",
+     "1 + x^2 + 2 y + y^2 + x (2 + 2 y)"
+    ]
+   ]
+  },
+  {
+   "code": "Together[1/(x + 1) + 1/(x - 1)]\nTogether[a/b + c/d]",
+   "output": [
+    [
+     "out",
+     "(2 x)/((-1 + x) (1 + x))"
+    ],
+    [
+     "out",
+     "(b c + a d)/(b d)"
+    ]
+   ]
+  },
+  {
+   "code": "Cancel[(x^2 - 1)/(x - 1)]\nCancel[(x^2 - y^2)/(x - y) + 1/x]",
+   "output": [
+    [
+     "out",
+     "1 + x"
+    ],
+    [
+     "out",
+     "1/x + x + y"
+    ]
+   ]
+  },
+  {
+   "code": "Apart[1/(x^2 - 1)]\nApart[(x^3 + 1)/(x^2 - 4)]",
+   "output": [
+    [
+     "out",
+     "1/(2 (-1 + x)) - 1/(2 (1 + x))"
+    ],
+    [
+     "out",
+     "x + 9/(4 (-2 + x)) + 7/(4 (2 + x))"
+    ]
+   ]
+  },
+  {
+   "code": "Coefficient[(x + 2)^3, x, 2]\nCoefficient[a x + b y + c x y, x]\nCoefficientList[1 + 3 x + 5 x^3, x]",
+   "output": [
+    [
+     "out",
+     "6"
+    ],
+    [
+     "out",
+     "a + c y"
+    ],
+    [
+     "out",
+     "{1, 3, 0, 5}"
+    ]
+   ]
+  },
+  {
+   "code": "Exponent[x^5 + x, x]\nExponent[(x^2 + 1)^3 y, x]",
+   "output": [
+    [
+     "out",
+     "5"
+    ],
+    [
+     "out",
+     "6"
+    ]
+   ]
+  },
+  {
+   "code": "Variables[x^2 + y Sin[z]]",
+   "output": [
+    [
+     "out",
+     "{x, y, Sin[z]}"
+    ]
+   ]
+  },
+  {
+   "code": "PolynomialQ[x^2 + a x + 1, x]\nPolynomialQ[1/x, x]\nPolynomialQ[Sin[y] x^3, x]",
+   "output": [
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "False"
+    ],
+    [
+     "out",
+     "True"
+    ]
+   ]
+  },
+  {
+   "code": "PolynomialGCD[x^2 - 1, x^2 + 2 x + 1]\nPolynomialLCM[x^2 - 1, x + 1]",
+   "output": [
+    [
+     "out",
+     "1 + x"
+    ],
+    [
+     "out",
+     "-1 + x^2"
+    ]
+   ]
+  },
+  {
+   "code": "PolynomialQuotient[x^3 + 1, x - 1, x]\nPolynomialRemainder[x^3 + 1, x - 1, x]",
+   "output": [
+    [
+     "out",
+     "1 + x + x^2"
+    ],
+    [
+     "out",
+     "2"
+    ]
+   ]
+  },
+  {
+   "code": "Simplify[Sin[x]^2 + Cos[x]^2]\nSimplify[(x^2 - 1)/(x + 1)]\nSimplify[Exp[2 Log[x]]]\nSimplify[1/(x - 1) - 1/(x + 1)]",
+   "output": [
+    [
+     "out",
+     "1"
+    ],
+    [
+     "out",
+     "-1 + x"
+    ],
+    [
+     "out",
+     "x^2"
+    ],
+    [
+     "out",
+     "2/((-1 + x) (1 + x))"
+    ]
+   ]
+  },
+  {
+   "code": "TrigReduce[Sin[x]^2]\nTrigReduce[Sin[x] Cos[x]]\nTrigReduce[Cos[x]^3]",
+   "output": [
+    [
+     "out",
+     "-(-1 + Cos[2 x])/2"
+    ],
+    [
+     "out",
+     "Sin[2 x]/2"
+    ],
+    [
+     "out",
+     "(3 Cos[x] + Cos[3 x])/4"
+    ]
+   ]
+  },
+  {
+   "code": "Solve[x^2 - 5 x + 6 == 0, x]\nSolve[a x^2 + b x + c == 0, x]\nSolve[{x + y == 3, x y == 2}, {x, y}]\nSolve[x^2 == -1, x]\nx^2 - 5 x /. Solve[x^2 - 5 x + 6 == 0, x]",
+   "output": [
+    [
+     "out",
+     "{{x -> 2}, {x -> 3}}"
+    ],
+    [
+     "out",
+     "{{x -> -(b + Sqrt[b^2 - 4 a c])/(2 a)}, {x -> (-b + Sqrt[b^2 - 4 a c])/(2 a)}}"
+    ],
+    [
+     "out",
+     "{{x -> 2, y -> 1}, {x -> 1, y -> 2}}"
+    ],
+    [
+     "out",
+     "{{x -> -I}, {x -> I}}"
+    ],
+    [
+     "out",
+     "{-6, -6}"
+    ]
+   ]
+  },
+  {
+   "code": "Solve[Exp[x] == 5, x]\nSolve[Sin[x] == 1/2, x]",
+   "output": [
+    [
+     "message",
+     "Solve::ifun: Inverse functions are being used by Solve, so some solutions may not be found; use Reduce for complete solution information."
+    ],
+    [
+     "out",
+     "{{x -> Log[5]}}"
+    ],
+    [
+     "message",
+     "Solve::ifun: Inverse functions are being used by Solve, so some solutions may not be found; use Reduce for complete solution information."
+    ],
+    [
+     "out",
+     "{{x -> Pi/6}}"
+    ]
+   ]
+  },
+  {
+   "code": "Solve[x^5 - x + 1 == 0, x][[1]]\nN[Root[#^5 - # + 1 &, 1]]",
+   "output": [
+    [
+     "out",
+     "{x -> Root[1 - #1 + #1^5 &, 1]}"
+    ],
+    [
+     "out",
+     "-1.1673"
+    ]
+   ]
+  },
+  {
+   "code": "NSolve[x^5 - x + 1 == 0, x]\nNSolve[x^3 == 2, x]",
+   "output": [
+    [
+     "out",
+     "{{x -> -1.1673}, {x -> -0.181232 - 1.08395 I}, {x -> -0.181232 + 1.08395 I}, {x -> 0.764884 - 0.352472 I}, {x -> 0.764884 + 0.352472 I}}"
+    ],
+    [
+     "out",
+     "{{x -> 1.25992}, {x -> -0.629961 - 1.09112 I}, {x -> -0.629961 + 1.09112 I}}"
+    ]
+   ]
+  },
+  {
+   "code": "FindRoot[Cos[x] == x, {x, 1}]\nFindRoot[Exp[x] - 3 x, {x, 2}]\nFindRoot[{x^2 + y^2 == 4, y == Exp[x]}, {{x, 1}, {y, 1}}]",
+   "output": [
+    [
+     "out",
+     "{x -> 0.739085}"
+    ],
+    [
+     "out",
+     "{x -> 1.51213}"
+    ],
+    [
+     "out",
+     "{x -> 0.639263, y -> 1.89508}"
+    ]
+   ]
+  }
+ ],
+ "25-calculus": [
+  {
+   "code": "D[x^x, x]\nD[Sin[x y], x, y]\nD[x^5, {x, 3}]\nD[f[x]^2, x]\nD[{x^2, Log[x]}, x]",
+   "output": [
+    [
+     "out",
+     "x^x (1 + Log[x])"
+    ],
+    [
+     "out",
+     "Cos[x y] - x y Sin[x y]"
+    ],
+    [
+     "out",
+     "60 x^2"
+    ],
+    [
+     "out",
+     "2 f[x] f'[x]"
+    ],
+    [
+     "out",
+     "{2 x, 1/x}"
+    ]
+   ]
+  },
+  {
+   "code": "g[x_] := x^3 - 2 x\ng'[2]\ng''[x]\nSin'\nDerivative[2][h][x]",
+   "output": [
+    [
+     "out",
+     "10"
+    ],
+    [
+     "out",
+     "6 x"
+    ],
+    [
+     "out",
+     "Cos[#1] &"
+    ],
+    [
+     "out",
+     "h''[x]"
+    ]
+   ]
+  },
+  {
+   "code": "Integrate[x E^x, x]\nIntegrate[E^x Sin[x], x]\nIntegrate[1/(x^3 + 1), x]\nIntegrate[1/(1 + x^2), {x, -Infinity, Infinity}]\nIntegrate[x y, {x, 0, 1}, {y, 0, x}]",
+   "output": [
+    [
+     "out",
+     "E^x (-1 + x)"
+    ],
+    [
+     "out",
+     "(E^x (-Cos[x] + Sin[x]))/2"
+    ],
+    [
+     "out",
+     "ArcTan[(-1 + 2 x)/Sqrt[3]]/Sqrt[3] + Log[1 + x]/3 - Log[1 - x + x^2]/6"
+    ],
+    [
+     "out",
+     "Pi"
+    ],
+    [
+     "out",
+     "1/8"
+    ]
+   ]
+  },
+  {
+   "code": "Integrate[E^(-x^2), x]\nIntegrate[1/x, {x, -1, 1}]",
+   "output": [
+    [
+     "out",
+     "Integrate[E^(-x^2), x]"
+    ],
+    [
+     "message",
+     "Integrate::idiv: Integral of 1/x does not converge on {-1, 1}."
+    ],
+    [
+     "out",
+     "Integrate[1/x, {x, -1, 1}]"
+    ]
+   ]
+  },
+  {
+   "code": "NIntegrate[E^(-x^2), {x, -Infinity, Infinity}]\nNIntegrate[Sin[x]/x, {x, 0, 10}]\nNIntegrate[Exp[-x^2 - y^2], {x, -Infinity, Infinity}, {y, -Infinity, Infinity}]",
+   "output": [
+    [
+     "out",
+     "1.77245"
+    ],
+    [
+     "out",
+     "1.65835"
+    ],
+    [
+     "out",
+     "3.14159"
+    ]
+   ]
+  },
+  {
+   "code": "Sum[i, {i, 1, 100}]\nSum[i^2, {i, 1, n}]\nSum[1/i^2, {i, 1, Infinity}]\nSum[x^i/i!, {i, 0, Infinity}]\nSum[1/(i (i + 1)), {i, 1, n}]\nSum[i j, {i, 3}, {j, i}]",
+   "output": [
+    [
+     "out",
+     "5050"
+    ],
+    [
+     "out",
+     "(n (1 + n) (1 + 2 n))/6"
+    ],
+    [
+     "out",
+     "Pi^2/6"
+    ],
+    [
+     "out",
+     "E^x"
+    ],
+    [
+     "out",
+     "n/(1 + n)"
+    ],
+    [
+     "out",
+     "25"
+    ]
+   ]
+  },
+  {
+   "code": "Product[i, {i, 1, 10}]\nProduct[x - i, {i, 1, 3}]\nProduct[1 - 1/i^2, {i, 2, 10}]",
+   "output": [
+    [
+     "out",
+     "3628800"
+    ],
+    [
+     "out",
+     "(-3 + x) (-2 + x) (-1 + x)"
+    ],
+    [
+     "out",
+     "11/20"
+    ]
+   ]
+  },
+  {
+   "code": "Series[Tan[x], {x, 0, 7}]\nSeries[Exp[x], {x, 1, 3}]\nSeries[Exp[x]/x, {x, 0, 2}]\nSeries[Sqrt[1 + x], {x, 0, 3}]",
+   "output": [
+    [
+     "out",
+     "x + x^3/3 + (2 x^5)/15 + (17 x^7)/315 + O[x]^8"
+    ],
+    [
+     "out",
+     "E + (x - 1) E + ((x - 1)^2 E)/2 + ((x - 1)^3 E)/6 + O[x - 1]^4"
+    ],
+    [
+     "out",
+     "1/x + 1 + x/2 + x^2/6 + O[x]^3"
+    ],
+    [
+     "out",
+     "1 + x/2 - x^2/8 + x^3/16 + O[x]^4"
+    ]
+   ]
+  },
+  {
+   "code": "s = Series[Sin[x], {x, 0, 5}];\nFullForm[s]\ns^2\n1/s\ns + O[x]^3",
+   "output": [
+    [
+     "out",
+     "SeriesData[x, 0, List[1, 0, Rational[-1, 6], 0, Rational[1, 120]], 1, 6, 1]"
+    ],
+    [
+     "out",
+     "x^2 - x^4/3 + (2 x^6)/45 + O[x]^7"
+    ],
+    [
+     "out",
+     "1/x + x/6 + (7 x^3)/360 + O[x]^4"
+    ],
+    [
+     "out",
+     "x + O[x]^3"
+    ]
+   ]
+  },
+  {
+   "code": "Normal[Series[Cos[x], {x, 0, 4}]]\nNormal[<|\"a\" -> 1, \"b\" -> 2|>]",
+   "output": [
+    [
+     "out",
+     "1 - x^2/2 + x^4/24"
+    ],
+    [
+     "out",
+     "{a -> 1, b -> 2}"
+    ]
+   ]
+  },
+  {
+   "code": "Limit[Sin[x]/x, x -> 0]\nLimit[(1 + 1/x)^x, x -> Infinity]\nLimit[1/x, x -> 0, Direction -> \"FromBelow\"]\nLimit[1/x, x -> 0]",
+   "output": [
+    [
+     "out",
+     "1"
+    ],
+    [
+     "out",
+     "E"
+    ],
+    [
+     "out",
+     "-Infinity"
+    ],
+    [
+     "out",
+     "Indeterminate"
+    ]
+   ]
+  },
+  {
+   "code": "p = Piecewise[{{x^2, x < 0}, {x, x < 1}}, 1];\np /. x -> -3\np /. x -> 1/2\nD[p, x]",
+   "output": [
+    [
+     "out",
+     "9"
+    ],
+    [
+     "out",
+     "1/2"
+    ],
+    [
+     "out",
+     "Piecewise[{{2 x, x < 0}, {1, x < 1}}, 0]"
+    ]
+   ]
+  },
+  {
+   "code": "DSolve[y''[x] + y[x] == Sin[x], y[x], x]\nDSolveValue[{y''[x] + 4 y'[x] + 13 y[x] == 0, y[0] == 1, y'[0] == 0}, y[x], x]\nDSolve[{x'[t] == y[t], y'[t] == -x[t]}, {x[t], y[t]}, t]\nDSolve[y'[x] == y[x]^2, y, x]",
+   "output": [
+    [
+     "out",
+     "{{y[x] -> -(x Cos[x])/2 + C[1] Cos[x] + C[2] Sin[x]}}"
+    ],
+    [
+     "out",
+     "(E^(-2 x) (3 Cos[3 x] + 2 Sin[3 x]))/3"
+    ],
+    [
+     "out",
+     "{{x[t] -> C[1] Cos[t] + C[2] Sin[t], y[t] -> C[2] Cos[t] - C[1] Sin[t]}}"
+    ],
+    [
+     "out",
+     "{{y -> Function[{x}, -1/(x + C[1])]}}"
+    ]
+   ]
+  },
+  {
+   "code": "sol = DSolveValue[y'[x] == 2 y[x], y[x], x]\nsol /. C[1] -> 5",
+   "output": [
+    [
+     "out",
+     "E^(2 x) C[1]"
+    ],
+    [
+     "out",
+     "5 E^(2 x)"
+    ]
+   ]
+  },
+  {
+   "code": "s = NDSolveValue[{th''[t] == -Sin[th[t]], th[0] == 2.5, th'[0] == 0}, th, {t, 0, 20}]\n{s[1.], s'[1.]}\nsol = NDSolve[{y'[x] == -2 y[x], y[0] == 1}, y, {x, 0, 2}];\ny[1.] /. sol[[1]]\nPlot[s[t], {t, 0, 20}]",
+   "output": [
+    [
+     "out",
+     "InterpolatingFunction[{{0., 20.}}, <>]"
+    ],
+    [
+     "out",
+     "{2.18129, -0.675092}"
+    ],
+    [
+     "out",
+     "0.135335"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "NDSolve[{y'[x] == y[x]^2, y[0] == 1}, y, {x, 0, 2}]",
+   "output": [
+    [
+     "message",
+     "NDSolve::ndsz: At x == 1., step size is effectively zero; singularity or stiff system suspected."
+    ],
+    [
+     "out",
+     "{{y -> InterpolatingFunction[{{0., 1.}}, <>]}}"
+    ]
+   ]
+  },
+  {
+   "code": "f = NDSolveValue[{y'[x] == Cos[x] y[x], y[0] == 1}, y, {x, 0, 10}, PrecisionGoal -> 12, AccuracyGoal -> 12];\nf[10.] - Exp[Sin[10.]]",
+   "output": [
+    [
+     "out",
+     "1.52178*10^-12"
+    ]
+   ]
+  },
+  {
+   "code": "f = Interpolation[{{0, 0}, {1, 1}, {2, 4}, {3, 9}}]\n{f[1.5], f'[1.5]}",
+   "output": [
+    [
+     "out",
+     "InterpolatingFunction[{{0., 3.}}, <>]"
+    ],
+    [
+     "out",
+     "{2.25, 3.}"
+    ]
+   ]
+  }
+ ],
+ "26-lists": [
+  {
+   "code": "{1, x, \"text\", {2, 3}}\nList[1, 2]",
+   "output": [
+    [
+     "out",
+     "{1, x, text, {2, 3}}"
+    ],
+    [
+     "out",
+     "{1, 2}"
+    ]
+   ]
+  },
+  {
+   "code": "Range[5]\nRange[2, 10, 3]\nRange[0, 1, 1/4]",
+   "output": [
+    [
+     "out",
+     "{1, 2, 3, 4, 5}"
+    ],
+    [
+     "out",
+     "{2, 5, 8}"
+    ],
+    [
+     "out",
+     "{0, 1/4, 1/2, 3/4, 1}"
+    ]
+   ]
+  },
+  {
+   "code": "Table[i^2, {i, 5}]\nTable[i + j, {i, 2}, {j, 3}]\nTable[x, {x, {a, b}}]\nTable[RandomInteger[9], 3] // Length",
+   "output": [
+    [
+     "out",
+     "{1, 4, 9, 16, 25}"
+    ],
+    [
+     "out",
+     "{{2, 3, 4}, {3, 4, 5}}"
+    ],
+    [
+     "out",
+     "{a, b}"
+    ],
+    [
+     "out",
+     "3"
+    ]
+   ]
+  },
+  {
+   "code": "Array[f, 3]\nArray[#1 #2 &, {2, 3}]",
+   "output": [
+    [
+     "out",
+     "{f[1], f[2], f[3]}"
+    ],
+    [
+     "out",
+     "{{1, 2, 3}, {2, 4, 6}}"
+    ]
+   ]
+  },
+  {
+   "code": "ConstantArray[0, {2, 3}]",
+   "output": [
+    [
+     "out",
+     "{{0, 0, 0}, {0, 0, 0}}"
+    ]
+   ]
+  },
+  {
+   "code": "v = {a, b, c, d, e};\nv[[2]]\nv[[-1]]\nv[[{1, 3}]]\nm = {{1, 2, 3}, {4, 5, 6}};\nm[[2, 3]]\nm[[All, 2]]\nv[[2]] = x; v",
+   "output": [
+    [
+     "out",
+     "b"
+    ],
+    [
+     "out",
+     "e"
+    ],
+    [
+     "out",
+     "{a, c}"
+    ],
+    [
+     "out",
+     "6"
+    ],
+    [
+     "out",
+     "{2, 5}"
+    ],
+    [
+     "out",
+     "{a, x, c, d, e}"
+    ]
+   ]
+  },
+  {
+   "code": "v = {a, b, c, d, e};\nv[[2 ;; 4]]\nv[[;; ;; 2]]\nv[[-2 ;;]]\nv[[;; ;; -1]]",
+   "output": [
+    [
+     "out",
+     "{b, c, d}"
+    ],
+    [
+     "out",
+     "{a, c, e}"
+    ],
+    [
+     "out",
+     "{d, e}"
+    ],
+    [
+     "out",
+     "{e, d, c, b, a}"
+    ]
+   ]
+  },
+  {
+   "code": "v = {a, b, c, d};\n{First[v], Last[v]}\n{Most[v], Rest[v]}",
+   "output": [
+    [
+     "out",
+     "{a, d}"
+    ],
+    [
+     "out",
+     "{{a, b, c}, {b, c, d}}"
+    ]
+   ]
+  },
+  {
+   "code": "v = {a, b, c, d, e};\nTake[v, 2]\nTake[v, -2]\nDrop[v, {2, 4}]\nTakeDrop[v, 2]",
+   "output": [
+    [
+     "out",
+     "{a, b}"
+    ],
+    [
+     "out",
+     "{d, e}"
+    ],
+    [
+     "out",
+     "{a, e}"
+    ],
+    [
+     "out",
+     "{{a, b}, {c, d, e}}"
+    ]
+   ]
+  },
+  {
+   "code": "Append[{a, b}, c]\nPrepend[{a, b}, z]\nw = {1}; AppendTo[w, 2]; PrependTo[w, 0]; w",
+   "output": [
+    [
+     "out",
+     "{a, b, c}"
+    ],
+    [
+     "out",
+     "{z, a, b}"
+    ],
+    [
+     "out",
+     "{0, 1, 2}"
+    ]
+   ]
+  },
+  {
+   "code": "Join[{1, 2}, {3}, {4, 5}]",
+   "output": [
+    [
+     "out",
+     "{1, 2, 3, 4, 5}"
+    ]
+   ]
+  },
+  {
+   "code": "Flatten[{1, {2, {3, 4}}}]\nFlatten[{1, {2, {3, 4}}}, 1]",
+   "output": [
+    [
+     "out",
+     "{1, 2, 3, 4}"
+    ],
+    [
+     "out",
+     "{1, 2, {3, 4}}"
+    ]
+   ]
+  },
+  {
+   "code": "Partition[Range[7], 3]\nPartition[Range[6], 3, 1]",
+   "output": [
+    [
+     "out",
+     "{{1, 2, 3}, {4, 5, 6}}"
+    ],
+    [
+     "out",
+     "{{1, 2, 3}, {2, 3, 4}, {3, 4, 5}, {4, 5, 6}}"
+    ]
+   ]
+  },
+  {
+   "code": "Reverse[{1, 2, 3}]",
+   "output": [
+    [
+     "out",
+     "{3, 2, 1}"
+    ]
+   ]
+  },
+  {
+   "code": "Riffle[{a, b, c}, x]\nRiffle[{a, b, c}, {1, 2}]",
+   "output": [
+    [
+     "out",
+     "{a, x, b, x, c}"
+    ],
+    [
+     "out",
+     "{a, 1, b, 2, c}"
+    ]
+   ]
+  },
+  {
+   "code": "Sort[{3, 1, 2}]\nSort[{c, 2, \"b\", a, 1.5}]\nSort[{3, 1, 2}, Greater]\nReverseSort[{3, 1, 2}]",
+   "output": [
+    [
+     "out",
+     "{1, 2, 3}"
+    ],
+    [
+     "out",
+     "{1.5, 2, b, a, c}"
+    ],
+    [
+     "out",
+     "{3, 2, 1}"
+    ],
+    [
+     "out",
+     "{3, 2, 1}"
+    ]
+   ]
+  },
+  {
+   "code": "SortBy[{\"apple\", \"fig\", \"banana\"}, StringLength]\nSortBy[{{1, \"b\"}, {2, \"a\"}}, Last]",
+   "output": [
+    [
+     "out",
+     "{fig, apple, banana}"
+    ],
+    [
+     "out",
+     "{{2, a}, {1, b}}"
+    ]
+   ]
+  },
+  {
+   "code": "Ordering[{30, 10, 20}]\nOrdering[{30, 10, 20}, -1]",
+   "output": [
+    [
+     "out",
+     "{2, 3, 1}"
+    ],
+    [
+     "out",
+     "{1}"
+    ]
+   ]
+  },
+  {
+   "code": "OrderedQ[{1, 2, 2, 5}]\nOrderedQ[{b, a}]",
+   "output": [
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "False"
+    ]
+   ]
+  },
+  {
+   "code": "TakeLargest[{5, 1, 9, 3}, 2]\nTakeSmallest[<|\"a\" -> 5, \"b\" -> 1, \"c\" -> 9|>, 2]",
+   "output": [
+    [
+     "out",
+     "{9, 5}"
+    ],
+    [
+     "out",
+     "<|b -> 1, a -> 5|>"
+    ]
+   ]
+  },
+  {
+   "code": "TakeLargestBy[{\"a\", \"bbb\", \"cc\"}, StringLength, 2]\nTakeSmallestBy[{\"a\", \"bbb\", \"cc\"}, StringLength, 1]\nMaximalBy[{\"a\", \"bbb\", \"cc\", \"ddd\"}, StringLength]\nMinimalBy[{-3, 1, 3, -1}, Abs]",
+   "output": [
+    [
+     "out",
+     "{bbb, cc}"
+    ],
+    [
+     "out",
+     "{a}"
+    ],
+    [
+     "out",
+     "{bbb, ddd}"
+    ],
+    [
+     "out",
+     "{1, -1}"
+    ]
+   ]
+  },
+  {
+   "code": "Union[{3, 1, 2}, {2, 4}]\nIntersection[{1, 2, 3}, {2, 3, 4}]\nComplement[{1, 2, 3, 4}, {2, 4}]",
+   "output": [
+    [
+     "out",
+     "{1, 2, 3, 4}"
+    ],
+    [
+     "out",
+     "{2, 3}"
+    ],
+    [
+     "out",
+     "{1, 3}"
+    ]
+   ]
+  },
+  {
+   "code": "DeleteDuplicates[{1, 2, 1, 3, 2}]",
+   "output": [
+    [
+     "out",
+     "{1, 2, 3}"
+    ]
+   ]
+  },
+  {
+   "code": "CountDistinct[{a, b, a, c}]",
+   "output": [
+    [
+     "out",
+     "3"
+    ]
+   ]
+  },
+  {
+   "code": "Select[Range[10], EvenQ]\nSelect[Range[100], PrimeQ, 5]\nRange[10] // Select[# > 7 &]",
+   "output": [
+    [
+     "out",
+     "{2, 4, 6, 8, 10}"
+    ],
+    [
+     "out",
+     "{2, 3, 5, 7, 11}"
+    ],
+    [
+     "out",
+     "{8, 9, 10}"
+    ]
+   ]
+  },
+  {
+   "code": "Cases[{1, a, 2.5, \"s\", 3}, _Integer]\nCases[{f[1], g[2], f[3]}, f[x_] :> x^2]\nDeleteCases[{1, a, 2, b}, _Symbol]\nCases[{1, {2, {3}}}, _Integer, Infinity]",
+   "output": [
+    [
+     "out",
+     "{1, 3}"
+    ],
+    [
+     "out",
+     "{1, 9}"
+    ],
+    [
+     "out",
+     "{1, 2}"
+    ],
+    [
+     "out",
+     "{1, 2, 3}"
+    ]
+   ]
+  },
+  {
+   "code": "Pick[{a, b, c, d}, {True, False, True, False}]\nPick[{a, b, c}, {1, 0, 1}, 1]",
+   "output": [
+    [
+     "out",
+     "{a, c}"
+    ],
+    [
+     "out",
+     "{a, c}"
+    ]
+   ]
+  },
+  {
+   "code": "Position[{a, b, a, c}, a]\nPosition[{{1, 2}, {3, 1}}, 1]",
+   "output": [
+    [
+     "out",
+     "{{1}, {3}}"
+    ],
+    [
+     "out",
+     "{{1, 1}, {2, 2}}"
+    ]
+   ]
+  },
+  {
+   "code": "Count[{a, b, a, c}, a]\nCount[{1, x, 2.5, 3}, _Integer]",
+   "output": [
+    [
+     "out",
+     "2"
+    ],
+    [
+     "out",
+     "2"
+    ]
+   ]
+  },
+  {
+   "code": "MemberQ[{1, 2, 3}, 2]\nFreeQ[x^2 + y, z]",
+   "output": [
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "True"
+    ]
+   ]
+  },
+  {
+   "code": "Length[{1, 2, 3}]\nLength[f[a, b]]",
+   "output": [
+    [
+     "out",
+     "3"
+    ],
+    [
+     "out",
+     "2"
+    ]
+   ]
+  },
+  {
+   "code": "Depth[{1, {2, {3}}}]",
+   "output": [
+    [
+     "out",
+     "4"
+    ]
+   ]
+  },
+  {
+   "code": "Total[{1, 2, 3, 4}]\nTotal[{{1, 2}, {3, 4}}]\nTotal[{{1, 2}, {3, 4}}, 2]",
+   "output": [
+    [
+     "out",
+     "10"
+    ],
+    [
+     "out",
+     "{4, 6}"
+    ],
+    [
+     "out",
+     "10"
+    ]
+   ]
+  },
+  {
+   "code": "Accumulate[{1, 2, 3, 4}]",
+   "output": [
+    [
+     "out",
+     "{1, 3, 6, 10}"
+    ]
+   ]
+  },
+  {
+   "code": "Differences[{1, 4, 9, 16}]\nDifferences[{1, 4, 9, 16}, 2]\nRatios[{1, 2, 6, 24}]",
+   "output": [
+    [
+     "out",
+     "{3, 5, 7}"
+    ],
+    [
+     "out",
+     "{2, 2}"
+    ],
+    [
+     "out",
+     "{2, 3, 4}"
+    ]
+   ]
+  },
+  {
+   "code": "Rescale[{0, 5, 10}]\nRescale[5, {0, 20}]",
+   "output": [
+    [
+     "out",
+     "{0, 1/2, 1}"
+    ],
+    [
+     "out",
+     "1/4"
+    ]
+   ]
+  },
+  {
+   "code": "Tuples[{0, 1}, 3]",
+   "output": [
+    [
+     "out",
+     "{{0, 0, 0}, {0, 0, 1}, {0, 1, 0}, {0, 1, 1}, {1, 0, 0}, {1, 0, 1}, {1, 1, 0}, {1, 1, 1}}"
+    ]
+   ]
+  },
+  {
+   "code": "Subsets[{a, b, c}]\nSubsets[{a, b, c, d}, {2}]",
+   "output": [
+    [
+     "out",
+     "{{}, {a}, {b}, {c}, {a, b}, {a, c}, {b, c}, {a, b, c}}"
+    ],
+    [
+     "out",
+     "{{a, b}, {a, c}, {a, d}, {b, c}, {b, d}, {c, d}}"
+    ]
+   ]
+  },
+  {
+   "code": "Permutations[{1, 2, 3}]",
+   "output": [
+    [
+     "out",
+     "{{1, 2, 3}, {1, 3, 2}, {2, 1, 3}, {2, 3, 1}, {3, 1, 2}, {3, 2, 1}}"
+    ]
+   ]
+  },
+  {
+   "code": "Split[{1, 1, 2, 2, 2, 3, 1}]\nSplitBy[Range[10], # < 4 &]",
+   "output": [
+    [
+     "out",
+     "{{1, 1}, {2, 2, 2}, {3}, {1}}"
+    ],
+    [
+     "out",
+     "{{1, 2, 3}, {4, 5, 6, 7, 8, 9, 10}}"
+    ]
+   ]
+  },
+  {
+   "code": "Gather[{1, 2, 1, 3, 2}]\nGatherBy[Range[10], Mod[#, 3] &]",
+   "output": [
+    [
+     "out",
+     "{{1, 1}, {2, 2}, {3}}"
+    ],
+    [
+     "out",
+     "{{1, 4, 7, 10}, {2, 5, 8}, {3, 6, 9}}"
+    ]
+   ]
+  },
+  {
+   "code": "Tally[{a, b, a, c, a}]",
+   "output": [
+    [
+     "out",
+     "{{a, 3}, {b, 1}, {c, 1}}"
+    ]
+   ]
+  },
+  {
+   "code": "Thread[f[{a, b}, {x, y}]]\nThread[{a, b} -> {1, 2}]",
+   "output": [
+    [
+     "out",
+     "{f[a, x], f[b, y]}"
+    ],
+    [
+     "out",
+     "{a -> 1, b -> 2}"
+    ]
+   ]
+  },
+  {
+   "code": "MapThread[f, {{a, b}, {x, y}}]\nMapThread[#1^#2 &, {{2, 3}, {10, 2}}]",
+   "output": [
+    [
+     "out",
+     "{f[a, x], f[b, y]}"
+    ],
+    [
+     "out",
+     "{1024, 9}"
+    ]
+   ]
+  },
+  {
+   "code": "Outer[Times, {1, 2}, {a, b, c}]",
+   "output": [
+    [
+     "out",
+     "{{a, b, c}, {2 a, 2 b, 2 c}}"
+    ]
+   ]
+  },
+  {
+   "code": "Inner[f, {a, b}, {x, y}, g]\nInner[Times, {1, 2, 3}, {4, 5, 6}, Plus]",
+   "output": [
+    [
+     "out",
+     "g[f[a, x], f[b, y]]"
+    ],
+    [
+     "out",
+     "32"
+    ]
+   ]
+  }
+ ],
+ "27-associations": [
+  {
+   "code": "a = <|\"x\" -> 1, \"y\" -> 2, \"z\" -> 3|>\nAssociation[{\"p\" -> 1, \"q\" -> 2, \"p\" -> 5}]",
+   "output": [
+    [
+     "out",
+     "<|x -> 1, y -> 2, z -> 3|>"
+    ],
+    [
+     "out",
+     "<|p -> 5, q -> 2|>"
+    ]
+   ]
+  },
+  {
+   "code": "a = <|\"x\" -> 1, \"y\" -> 2, \"z\" -> 3|>;\na[\"y\"]\na[\"w\"]\na[[3]]\na[\"w\"] = 4; a",
+   "output": [
+    [
+     "out",
+     "2"
+    ],
+    [
+     "out",
+     "Missing[KeyAbsent, w]"
+    ],
+    [
+     "out",
+     "3"
+    ],
+    [
+     "out",
+     "<|x -> 1, y -> 2, z -> 3, w -> 4|>"
+    ]
+   ]
+  },
+  {
+   "code": "a = <|\"x\" -> 1, \"y\" -> 2, \"z\" -> 3|>;\nMap[#^2 &, a]\nSelect[a, # > 2 &]\na + a\nTotal[a]",
+   "output": [
+    [
+     "out",
+     "<|x -> 1, y -> 4, z -> 9|>"
+    ],
+    [
+     "out",
+     "<|z -> 3|>"
+    ],
+    [
+     "out",
+     "<|x -> 2, y -> 4, z -> 6|>"
+    ],
+    [
+     "out",
+     "6"
+    ]
+   ]
+  },
+  {
+   "code": "Keys[<|\"x\" -> 1, \"y\" -> 2|>]\nValues[<|\"x\" -> 1, \"y\" -> 2|>]",
+   "output": [
+    [
+     "out",
+     "{x, y}"
+    ],
+    [
+     "out",
+     "{1, 2}"
+    ]
+   ]
+  },
+  {
+   "code": "a = <|\"x\" -> 1, \"y\" -> 2|>;\nLookup[a, \"w\", 0]\nLookup[a, {\"x\", \"y\"}]",
+   "output": [
+    [
+     "out",
+     "0"
+    ],
+    [
+     "out",
+     "{1, 2}"
+    ]
+   ]
+  },
+  {
+   "code": "Lookup[<|{1, 2} -> \"pair\"|>, Key[{1, 2}]]",
+   "output": [
+    [
+     "out",
+     "pair"
+    ]
+   ]
+  },
+  {
+   "code": "a = <|\"x\" -> 1, \"y\" -> 2, \"z\" -> 3|>;\nKeyTake[a, {\"x\", \"z\"}]\nKeyDrop[a, \"x\"]",
+   "output": [
+    [
+     "out",
+     "<|x -> 1, z -> 3|>"
+    ],
+    [
+     "out",
+     "<|y -> 2, z -> 3|>"
+    ]
+   ]
+  },
+  {
+   "code": "KeySort[<|\"b\" -> 1, \"a\" -> 2|>]",
+   "output": [
+    [
+     "out",
+     "<|a -> 2, b -> 1|>"
+    ]
+   ]
+  },
+  {
+   "code": "KeyExistsQ[<|\"x\" -> 1|>, \"x\"]",
+   "output": [
+    [
+     "out",
+     "True"
+    ]
+   ]
+  },
+  {
+   "code": "KeyValueMap[f, <|\"x\" -> 1, \"y\" -> 2|>]\nKeyValueMap[#1 <> \"=\" <> ToString[#2] &, <|\"x\" -> 1, \"y\" -> 2|>]",
+   "output": [
+    [
+     "out",
+     "{f[x, 1], f[y, 2]}"
+    ],
+    [
+     "out",
+     "{x=1, y=2}"
+    ]
+   ]
+  },
+  {
+   "code": "AssociationThread[{\"a\", \"b\"}, {1, 2}]\nAssociationThread[{\"a\", \"b\"} -> {1, 2}]",
+   "output": [
+    [
+     "out",
+     "<|a -> 1, b -> 2|>"
+    ],
+    [
+     "out",
+     "<|a -> 1, b -> 2|>"
+    ]
+   ]
+  },
+  {
+   "code": "AssociationMap[StringLength, {\"ab\", \"c\"}]",
+   "output": [
+    [
+     "out",
+     "<|ab -> 2, c -> 1|>"
+    ]
+   ]
+  },
+  {
+   "code": "AssociationQ[<|\"x\" -> 1|>]\nAssociationQ[{\"x\" -> 1}]",
+   "output": [
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "False"
+    ]
+   ]
+  },
+  {
+   "code": "Merge[{<|\"a\" -> 1|>, <|\"a\" -> 2, \"b\" -> 3|>}, Total]",
+   "output": [
+    [
+     "out",
+     "<|a -> 3, b -> 3|>"
+    ]
+   ]
+  },
+  {
+   "code": "Counts[{\"b\", \"a\", \"b\", \"c\", \"b\"}]\nCountsBy[Range[10], EvenQ]",
+   "output": [
+    [
+     "out",
+     "<|b -> 3, a -> 1, c -> 1|>"
+    ],
+    [
+     "out",
+     "<|False -> 5, True -> 5|>"
+    ]
+   ]
+  },
+  {
+   "code": "GroupBy[Range[10], EvenQ]\nGroupBy[{{\"a\", 1}, {\"b\", 2}, {\"a\", 3}}, First -> Last, Total]",
+   "output": [
+    [
+     "out",
+     "<|False -> {1, 3, 5, 7, 9}, True -> {2, 4, 6, 8, 10}|>"
+    ],
+    [
+     "out",
+     "<|a -> 4, b -> 2|>"
+    ]
+   ]
+  },
+  {
+   "code": "Missing[]\n<|\"x\" -> 1|>[\"y\"]",
+   "output": [
+    [
+     "out",
+     "Missing[]"
+    ],
+    [
+     "out",
+     "Missing[KeyAbsent, y]"
+    ]
+   ]
+  },
+  {
+   "code": "MissingQ[Missing[\"NotAvailable\"]]\nSelect[{1, Missing[], 3}, MissingQ]",
+   "output": [
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "{Missing[]}"
+    ]
+   ]
+  },
+  {
+   "code": "DeleteMissing[{1, Missing[], 3}]\nMean[DeleteMissing[{1, Missing[], 3}]]",
+   "output": [
+    [
+     "out",
+     "{1, 3}"
+    ],
+    [
+     "out",
+     "2"
+    ]
+   ]
+  },
+  {
+   "code": "rows = {<|\"name\" -> \"Ann\", \"dept\" -> \"Sales\", \"pay\" -> 52|>,\n        <|\"name\" -> \"Bo\", \"dept\" -> \"IT\", \"pay\" -> 61|>,\n        <|\"name\" -> \"Cy\", \"dept\" -> \"Sales\", \"pay\" -> 48|>};\nds = Dataset[rows]\nds[All, \"pay\"]\nds[Mean, \"pay\"]\nds[Select[#pay > 50 &], {\"name\", \"pay\"}]\nds[GroupBy[\"dept\"], Total, \"pay\"]\nds[2]\nLength[ds]",
+   "output": [
+    [
+     "out",
+     "name  dept   pay\n────  ─────  ───\nAnn   Sales  52\nBo    IT     61\nCy    Sales  48"
+    ],
+    [
+     "out",
+     "{52, 61, 48}"
+    ],
+    [
+     "out",
+     "161/3"
+    ],
+    [
+     "out",
+     "name  pay\n────  ───\nAnn   52\nBo    61"
+    ],
+    [
+     "out",
+     "<|Sales -> 100, IT -> 61|>"
+    ],
+    [
+     "out",
+     "<|name -> Bo, dept -> IT, pay -> 61|>"
+    ],
+    [
+     "out",
+     "3"
+    ]
+   ]
+  },
+  {
+   "code": "rows = {<|\"name\" -> \"Ann\", \"pay\" -> 52|>, <|\"name\" -> \"Bo\", \"pay\" -> 61|>};\nNormal[Dataset[rows]][[1]]",
+   "output": [
+    [
+     "out",
+     "<|name -> Ann, pay -> 52|>"
+    ]
+   ]
+  },
+  {
+   "code": "rows = {<|\"name\" -> \"Ann\", \"pay\" -> 52|>, <|\"name\" -> \"Bo\", \"pay\" -> 61|>};\nrows[[All, \"pay\"]]",
+   "output": [
+    [
+     "out",
+     "{52, 61}"
+    ]
+   ]
+  },
+  {
+   "code": "people = {<|\"id\" -> 1, \"name\" -> \"Ann\"|>, <|\"id\" -> 2, \"name\" -> \"Bo\"|>};\norders = {<|\"id\" -> 1, \"total\" -> 30|>, <|\"id\" -> 1, \"total\" -> 12|>};\nJoinAcross[people, orders, \"id\"]\nJoinAcross[people, orders, \"id\", \"Left\"]",
+   "output": [
+    [
+     "out",
+     "{<|id -> 1, name -> Ann, total -> 30|>, <|id -> 1, name -> Ann, total -> 12|>}"
+    ],
+    [
+     "out",
+     "{<|id -> 1, name -> Ann, total -> 30|>, <|id -> 1, name -> Ann, total -> 12|>, <|id -> 2, name -> Bo, total -> Missing[]|>}"
+    ]
+   ]
+  }
+ ],
+ "28-strings": [
+  {
+   "code": "Head[\"text\"]\nCases[{1, \"a\", b, \"c\"}, _String]",
+   "output": [
+    [
+     "out",
+     "String"
+    ],
+    [
+     "out",
+     "{a, c}"
+    ]
+   ]
+  },
+  {
+   "code": "StringQ /@ {\"a\", a, 1}",
+   "output": [
+    [
+     "out",
+     "{True, False, False}"
+    ]
+   ]
+  },
+  {
+   "code": "\"ab\" <> \"cd\"\nStringJoin[{\"a\", \"b\"}, \"c\"]",
+   "output": [
+    [
+     "out",
+     "abcd"
+    ],
+    [
+     "out",
+     "abc"
+    ]
+   ]
+  },
+  {
+   "code": "StringRiffle[{\"a\", \"b\", \"c\"}, \", \"]\nStringRiffle[{\"x\", \"y\"}]",
+   "output": [
+    [
+     "out",
+     "a, b, c"
+    ],
+    [
+     "out",
+     "x y"
+    ]
+   ]
+  },
+  {
+   "code": "StringPadLeft[\"7\", 3, \"0\"]\nStringPadRight[\"ab\", 5, \".\"]\nStringPadLeft[\"abcdef\", 3]",
+   "output": [
+    [
+     "out",
+     "007"
+    ],
+    [
+     "out",
+     "ab..."
+    ],
+    [
+     "out",
+     "def"
+    ]
+   ]
+  },
+  {
+   "code": "ToString[1/3] <> \"!\"\nToString[{1, 2}]\nToString[\"q\", InputForm]",
+   "output": [
+    [
+     "out",
+     "1/3!"
+    ],
+    [
+     "out",
+     "{1, 2}"
+    ],
+    [
+     "out",
+     "\"q\""
+    ]
+   ]
+  },
+  {
+   "code": "ToExpression[\"1 + 2\"]\nToExpression[\"{a, b}\"] // Length",
+   "output": [
+    [
+     "out",
+     "3"
+    ],
+    [
+     "out",
+     "2"
+    ]
+   ]
+  },
+  {
+   "code": "ToCharacterCode[\"AB\"]\nFromCharacterCode[{72, 105}]",
+   "output": [
+    [
+     "out",
+     "{65, 66}"
+    ],
+    [
+     "out",
+     "Hi"
+    ]
+   ]
+  },
+  {
+   "code": "StringLength[\"hello\"]",
+   "output": [
+    [
+     "out",
+     "5"
+    ]
+   ]
+  },
+  {
+   "code": "StringTake[\"hello\", 3]\nStringTake[\"hello\", -2]\nStringTake[\"hello\", {2, 4}]\nStringDrop[\"hello\", 2]",
+   "output": [
+    [
+     "out",
+     "hel"
+    ],
+    [
+     "out",
+     "lo"
+    ],
+    [
+     "out",
+     "ell"
+    ],
+    [
+     "out",
+     "llo"
+    ]
+   ]
+  },
+  {
+   "code": "Characters[\"abc\"]",
+   "output": [
+    [
+     "out",
+     "{a, b, c}"
+    ]
+   ]
+  },
+  {
+   "code": "StringSplit[\"a b  c\"]\nStringSplit[\"a,b,,c\", \",\"]\nStringSplit[\"a1b22c\", DigitCharacter..]",
+   "output": [
+    [
+     "out",
+     "{a, b, c}"
+    ],
+    [
+     "out",
+     "{a, b, , c}"
+    ],
+    [
+     "out",
+     "{a, b, c}"
+    ]
+   ]
+  },
+  {
+   "code": "StringReverse[\"abc\"]",
+   "output": [
+    [
+     "out",
+     "cba"
+    ]
+   ]
+  },
+  {
+   "code": "ToUpperCase[\"Hi there\"]\nToLowerCase[\"Hi there\"]",
+   "output": [
+    [
+     "out",
+     "HI THERE"
+    ],
+    [
+     "out",
+     "hi there"
+    ]
+   ]
+  },
+  {
+   "code": "StringTrim[\"  hi  \"] <> \"|\"\nStringTrim[\"--x--\", \"-\"..]",
+   "output": [
+    [
+     "out",
+     "hi|"
+    ],
+    [
+     "out",
+     "x"
+    ]
+   ]
+  },
+  {
+   "code": "StringMatchQ[\"abc123\", LetterCharacter.. ~~ DigitCharacter..]\nStringMatchQ[\"report.csv\", \"*.csv\"]\nStringMatchQ[\"Hello\", \"h*\", IgnoreCase -> True]",
+   "output": [
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "True"
+    ]
+   ]
+  },
+  {
+   "code": "StringContainsQ[\"hello\", \"ell\"]\nStringStartsQ[\"hello\", \"he\"]\nStringEndsQ[\"data.xlsx\", \".xlsx\"]",
+   "output": [
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "True"
+    ]
+   ]
+  },
+  {
+   "code": "{DigitQ[\"123\"], LetterQ[\"ab1\"], UpperCaseQ[\"ABC\"], LowerCaseQ[\"abc\"]}",
+   "output": [
+    [
+     "out",
+     "{True, False, True, True}"
+    ]
+   ]
+  },
+  {
+   "code": "StringCount[\"Banana\", \"b\", IgnoreCase -> True]",
+   "output": [
+    [
+     "out",
+     "1"
+    ]
+   ]
+  },
+  {
+   "code": "StringCases[\"x=1, y=22\", DigitCharacter..]\nStringCases[\"x=1, y=22\", k : LetterCharacter ~~ \"=\" ~~ v : DigitCharacter.. :> k -> ToExpression[v]]",
+   "output": [
+    [
+     "out",
+     "{1, 22}"
+    ],
+    [
+     "out",
+     "{x -> 1, y -> 22}"
+    ]
+   ]
+  },
+  {
+   "code": "StringCount[\"banana\", \"an\"]",
+   "output": [
+    [
+     "out",
+     "2"
+    ]
+   ]
+  },
+  {
+   "code": "StringReplace[\"hello\", \"l\" -> \"L\"]\nStringReplace[\"abc\", {\"a\" -> \"1\", \"c\" -> \"3\"}]\nStringReplace[\"a1b22\", d : DigitCharacter.. :> \"<\" <> d <> \">\"]\nStringReplace[\"a   b\", WhitespaceCharacter.. -> \" \"]",
+   "output": [
+    [
+     "out",
+     "heLLo"
+    ],
+    [
+     "out",
+     "1b3"
+    ],
+    [
+     "out",
+     "a<1>b<22>"
+    ],
+    [
+     "out",
+     "a b"
+    ]
+   ]
+  },
+  {
+   "code": "StringMatchQ[\"v2.1\", \"v\" ~~ DigitCharacter ~~ \".\" ~~ DigitCharacter]\nStringCases[\"a-b c-d\", x_ ~~ \"-\" ~~ y_ :> y <> x]",
+   "output": [
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "{ba, dc}"
+    ]
+   ]
+  },
+  {
+   "code": "StringCases[\"ab 12_c\", WordCharacter..]\nStringCases[\"a1 b2\", LetterCharacter ~~ DigitCharacter]",
+   "output": [
+    [
+     "out",
+     "{ab, 12, c}"
+    ],
+    [
+     "out",
+     "{a1, b2}"
+    ]
+   ]
+  },
+  {
+   "code": "CharacterRange[\"a\", \"f\"]\nStringCases[\"#ff8800 and #abc\", \"#\" ~~ (CharacterRange[\"a\", \"f\"] | DigitCharacter)..]",
+   "output": [
+    [
+     "out",
+     "{a, b, c, d, e, f}"
+    ],
+    [
+     "out",
+     "{#ff8800, #abc}"
+    ]
+   ]
+  },
+  {
+   "code": "StringCases[\"a1b2\", Except[DigitCharacter]]",
+   "output": [
+    [
+     "out",
+     "{a, b}"
+    ]
+   ]
+  },
+  {
+   "code": "StringCases[\"<a><b>\", \"<\" ~~ __ ~~ \">\"]\nStringCases[\"<a><b>\", Shortest[\"<\" ~~ __ ~~ \">\"]]",
+   "output": [
+    [
+     "out",
+     "{<a><b>}"
+    ],
+    [
+     "out",
+     "{<a>, <b>}"
+    ]
+   ]
+  },
+  {
+   "code": "StringReplace[\"cat cut\", StartOfString ~~ \"c\" -> \"b\"]\nStringCases[\"one\\ntwo\", StartOfLine ~~ LetterCharacter]\nStringReplace[\"the cat\", WordBoundary ~~ \"c\" -> \"C\"]",
+   "output": [
+    [
+     "out",
+     "bat cut"
+    ],
+    [
+     "out",
+     "{o, t}"
+    ],
+    [
+     "out",
+     "the Cat"
+    ]
+   ]
+  },
+  {
+   "code": "StringCases[\"x 3.5 y -2\", NumberString]\nStringMatchQ[\"3.14\", NumberString]",
+   "output": [
+    [
+     "out",
+     "{3.5, -2}"
+    ],
+    [
+     "out",
+     "True"
+    ]
+   ]
+  },
+  {
+   "code": "StringMatchQ[\"2024-03\", RegularExpression[\"\\\\d{4}-\\\\d{2}\"]]\nStringCases[\"The cat sat\", RegularExpression[\"[a-z]at\"]]",
+   "output": [
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "{cat, sat}"
+    ]
+   ]
+  }
+ ],
+ "29-language": [
+  {
+   "code": "Head[f[x]]\nHead[{1}]\nHead[a + b]\nHead[x]",
+   "output": [
+    [
+     "out",
+     "f"
+    ],
+    [
+     "out",
+     "List"
+    ],
+    [
+     "out",
+     "Plus"
+    ],
+    [
+     "out",
+     "Symbol"
+    ]
+   ]
+  },
+  {
+   "code": "FullForm[a + b^2 - c/d]\nFullForm[{x -> 1, f'[x]}]",
+   "output": [
+    [
+     "out",
+     "Plus[a, Power[b, 2], Times[-1, c, Power[d, -1]]]"
+    ],
+    [
+     "out",
+     "List[Rule[x, 1], Derivative[1][f][x]]"
+    ]
+   ]
+  },
+  {
+   "code": "{AtomQ[x], AtomQ[2/3], AtomQ[f[x]]}",
+   "output": [
+    [
+     "out",
+     "{True, True, False}"
+    ]
+   ]
+  },
+  {
+   "code": "{ListQ[{1}], ListQ[f[1]]}",
+   "output": [
+    [
+     "out",
+     "{True, False}"
+    ]
+   ]
+  },
+  {
+   "code": "Symbol[\"abc\"]\nHead[Symbol[\"abc\"]]",
+   "output": [
+    [
+     "out",
+     "abc"
+    ],
+    [
+     "out",
+     "Symbol"
+    ]
+   ]
+  },
+  {
+   "code": "LeafCount[1 + a + b^2]",
+   "output": [
+    [
+     "out",
+     "6"
+    ]
+   ]
+  },
+  {
+   "code": "x = 2 + 3\nx^2\n{a, b} = {1, 2}; a + b",
+   "output": [
+    [
+     "out",
+     "5"
+    ],
+    [
+     "out",
+     "25"
+    ],
+    [
+     "out",
+     "3"
+    ]
+   ]
+  },
+  {
+   "code": "f[x_] := x^2 + 1\nf[3]\nf[0] := \"zero\"\n{f[0], f[2]}\nfib[n_] := fib[n] = fib[n - 1] + fib[n - 2]; fib[0] = 0; fib[1] = 1;\nfib[80]",
+   "output": [
+    [
+     "out",
+     "10"
+    ],
+    [
+     "out",
+     "{zero, 5}"
+    ],
+    [
+     "out",
+     "23416728348467685"
+    ]
+   ]
+  },
+  {
+   "code": "y = 5; y =.; y",
+   "output": [
+    [
+     "out",
+     "y"
+    ]
+   ]
+  },
+  {
+   "code": "g[x_] := x^3; Clear[g]; g[2]",
+   "output": [
+    [
+     "out",
+     "g[2]"
+    ]
+   ]
+  },
+  {
+   "code": "x -> 1 + 1\nx :> 1 + 1\n{x -> RandomReal[], x :> RandomReal[]} // Length",
+   "output": [
+    [
+     "out",
+     "x -> 2"
+    ],
+    [
+     "out",
+     "x :> 1 + 1"
+    ],
+    [
+     "out",
+     "2"
+    ]
+   ]
+  },
+  {
+   "code": "x^2 + 2 x /. x -> 3\n{1, 2, 3} /. 2 -> b\nf[a] + f[b] /. f[t_] :> t^2\nx + y /. {{x -> 1, y -> 2}, {x -> 3, y -> 4}}",
+   "output": [
+    [
+     "out",
+     "15"
+    ],
+    [
+     "out",
+     "{1, b, 3}"
+    ],
+    [
+     "out",
+     "a^2 + b^2"
+    ],
+    [
+     "out",
+     "{3, 7}"
+    ]
+   ]
+  },
+  {
+   "code": "log[a b c] //. log[x_ y_] :> log[x] + log[y]",
+   "output": [
+    [
+     "out",
+     "log[a] + log[b] + log[c]"
+    ]
+   ]
+  },
+  {
+   "code": "Replace[x^2, x^2 -> y]\nReplace[{x^2}, x^2 -> y]\nReplace[{x^2}, x^2 -> y, {1}]\nReplace[{1, {2, 3}}, n_Integer :> n + 10, {2}]",
+   "output": [
+    [
+     "out",
+     "y"
+    ],
+    [
+     "out",
+     "{x^2}"
+    ],
+    [
+     "out",
+     "{y}"
+    ],
+    [
+     "out",
+     "{1, {12, 13}}"
+    ]
+   ]
+  },
+  {
+   "code": "MatchQ[f[1, 2], f[__]]\nMatchQ[f[], f[___]]\nMatchQ[{1, 2.5}, {_Integer, _Real}]\nCases[{1, \"a\", 2.5, x}, _Real | _String]",
+   "output": [
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "{a, 2.5}"
+    ]
+   ]
+  },
+  {
+   "code": "Cases[{f[1, 1], f[1, 2], f[3, 3]}, f[x_, x_]]\nCases[{{1, 2}, 3, {4}}, l : {__} :> Length[l]]",
+   "output": [
+    [
+     "out",
+     "{f[1, 1], f[3, 3]}"
+    ],
+    [
+     "out",
+     "{2, 1}"
+    ]
+   ]
+  },
+  {
+   "code": "Cases[{1, -2, 3, -4}, x_ /; x > 0]\nabs2[x_] := x /; x >= 0; abs2[x_] := -x /; x < 0;\n{abs2[3], abs2[-3]}",
+   "output": [
+    [
+     "out",
+     "{1, 3}"
+    ],
+    [
+     "out",
+     "{3, 3}"
+    ]
+   ]
+  },
+  {
+   "code": "Cases[{1, a, 2, 2.5}, _?IntegerQ]\nsq[n_?Positive] := Sqrt[n]; {sq[16], sq[-16]}",
+   "output": [
+    [
+     "out",
+     "{1, 2}"
+    ],
+    [
+     "out",
+     "{4, sq[-16]}"
+    ]
+   ]
+  },
+  {
+   "code": "MatchQ[b, a | b]\nCases[{1, x, \"s\", 2.5}, _Integer | _String]",
+   "output": [
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "{1, s}"
+    ]
+   ]
+  },
+  {
+   "code": "inc[x_, by_ : 1] := x + by\n{inc[5], inc[5, 10]}",
+   "output": [
+    [
+     "out",
+     "{6, 15}"
+    ]
+   ]
+  },
+  {
+   "code": "MatchQ[{1, 1, 1}, {1 ..}]\nMatchQ[{}, {1 ...}]\nMatchQ[{a, a, a}, {Repeated[a, {2, 3}]}]",
+   "output": [
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "True"
+    ]
+   ]
+  },
+  {
+   "code": "MatchQ[x_, Verbatim[x_]]\nMatchQ[y, Verbatim[x_]]",
+   "output": [
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "False"
+    ]
+   ]
+  },
+  {
+   "code": "Cases[{Hold[1 + 1], Hold[2]}, Hold[HoldPattern[1 + 1]]]",
+   "output": [
+    [
+     "out",
+     "{Hold[1 + 1]}"
+    ]
+   ]
+  },
+  {
+   "code": "MatchQ[{1, 2}, {_Integer, _}]\nSelect[{1, x, 2.0}, MatchQ[_Integer]]",
+   "output": [
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "{1}"
+    ]
+   ]
+  },
+  {
+   "code": "Function[x, x^2][3]\nFunction[{x, y}, x + y][1, 2]\n(#^2 &)[4]\n(#1 + #2 &)[1, 2]",
+   "output": [
+    [
+     "out",
+     "9"
+    ],
+    [
+     "out",
+     "3"
+    ],
+    [
+     "out",
+     "16"
+    ],
+    [
+     "out",
+     "3"
+    ]
+   ]
+  },
+  {
+   "code": "#name <> \"!\" &[<|\"name\" -> \"Ann\"|>]\nf[##] &[1, 2, 3]",
+   "output": [
+    [
+     "out",
+     "Ann!"
+    ],
+    [
+     "out",
+     "f[1, 2, 3]"
+    ]
+   ]
+  },
+  {
+   "code": "Identity[x]\nSelect[{True, False, True}, Identity]",
+   "output": [
+    [
+     "out",
+     "x"
+    ],
+    [
+     "out",
+     "{True, True}"
+    ]
+   ]
+  },
+  {
+   "code": "f /@ {a, b, c}\nMap[#^2 &, {1, 2, 3}]\nMap[f, {{a, b}, {c}}, {2}]",
+   "output": [
+    [
+     "out",
+     "{f[a], f[b], f[c]}"
+    ],
+    [
+     "out",
+     "{1, 4, 9}"
+    ],
+    [
+     "out",
+     "{{f[a], f[b]}, {f[c]}}"
+    ]
+   ]
+  },
+  {
+   "code": "Apply[Plus, {1, 2, 3}]\nf @@ {a, b}\nf @@@ {{a, b}, {c, d}}",
+   "output": [
+    [
+     "out",
+     "6"
+    ],
+    [
+     "out",
+     "f[a, b]"
+    ],
+    [
+     "out",
+     "{f[a, b], f[c, d]}"
+    ]
+   ]
+  },
+  {
+   "code": "MapIndexed[f, {a, b}]\nMapIndexed[#1^First[#2] &, {x, y, z}]",
+   "output": [
+    [
+     "out",
+     "{f[a, {1}], f[b, {2}]}"
+    ],
+    [
+     "out",
+     "{x, y^2, z^3}"
+    ]
+   ]
+  },
+  {
+   "code": "Fold[f, x, {a, b}]\nFoldList[Plus, 0, {1, 2, 3}]\nFold[10 #1 + #2 &, {1, 2, 3}]",
+   "output": [
+    [
+     "out",
+     "f[f[x, a], b]"
+    ],
+    [
+     "out",
+     "{0, 1, 3, 6}"
+    ],
+    [
+     "out",
+     "123"
+    ]
+   ]
+  },
+  {
+   "code": "Nest[f, x, 3]\nNestList[#^2 &, 2, 3]",
+   "output": [
+    [
+     "out",
+     "f[f[f[x]]]"
+    ],
+    [
+     "out",
+     "{2, 4, 16, 256}"
+    ]
+   ]
+  },
+  {
+   "code": "NestWhile[#/2 &, 96, EvenQ]\nNestWhileList[#/2 &, 96, EvenQ]",
+   "output": [
+    [
+     "out",
+     "3"
+    ],
+    [
+     "out",
+     "{96, 48, 24, 12, 6, 3}"
+    ]
+   ]
+  },
+  {
+   "code": "FixedPoint[Cos, 1.]\nFixedPointList[Floor[#/2] &, 20]",
+   "output": [
+    [
+     "out",
+     "0.739085"
+    ],
+    [
+     "out",
+     "{20, 10, 5, 2, 1, 0, 0}"
+    ]
+   ]
+  },
+  {
+   "code": "Hold[1 + 2]\nHoldForm[1 + 2]\nHoldComplete[Evaluate[1 + 2]]",
+   "output": [
+    [
+     "out",
+     "Hold[1 + 2]"
+    ],
+    [
+     "out",
+     "1 + 2"
+    ],
+    [
+     "out",
+     "HoldComplete[Evaluate[1 + 2]]"
+    ]
+   ]
+  },
+  {
+   "code": "ReleaseHold[Hold[1 + 2]]",
+   "output": [
+    [
+     "out",
+     "3"
+    ]
+   ]
+  },
+  {
+   "code": "Hold[Evaluate[1 + 2], 1 + 2]",
+   "output": [
+    [
+     "out",
+     "Hold[3, 1 + 2]"
+    ]
+   ]
+  },
+  {
+   "code": "Length[Unevaluated[1 + 2]]\nLength[1 + 2]",
+   "output": [
+    [
+     "out",
+     "2"
+    ],
+    [
+     "out",
+     "0"
+    ]
+   ]
+  },
+  {
+   "code": "f[Sequence[a, b], c]\n{1, Sequence[], 2}",
+   "output": [
+    [
+     "out",
+     "f[a, b, c]"
+    ],
+    [
+     "out",
+     "{1, 2}"
+    ]
+   ]
+  },
+  {
+   "code": "Attributes[Plus]\nSetAttributes[sq, Listable]; sq[x_] := x^2;\nsq[{1, 2, 3}]\nClearAttributes[sq, Listable]; Attributes[sq]",
+   "output": [
+    [
+     "out",
+     "{Flat, Listable, NumericFunction, OneIdentity, Orderless, Protected}"
+    ],
+    [
+     "out",
+     "{1, 4, 9}"
+    ],
+    [
+     "out",
+     "{}"
+    ]
+   ]
+  },
+  {
+   "code": "Protect[k1]; k1 = 3\nUnprotect[k1]; k1 = 3",
+   "output": [
+    [
+     "message",
+     "Set::wrsym: Symbol k1 is Protected."
+    ],
+    [
+     "out",
+     "3"
+    ],
+    [
+     "out",
+     "3"
+    ]
+   ]
+  },
+  {
+   "code": "1 == 1.0\nx == y\n2 != 3",
+   "output": [
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "x == y"
+    ],
+    [
+     "out",
+     "True"
+    ]
+   ]
+  },
+  {
+   "code": "Pi > 3\n1 < 2 <= 2\nSqrt[2] < 1.4",
+   "output": [
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "False"
+    ]
+   ]
+  },
+  {
+   "code": "1 === 1.0\nx === x\nx =!= y",
+   "output": [
+    [
+     "out",
+     "False"
+    ],
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "True"
+    ]
+   ]
+  },
+  {
+   "code": "True && False\nFalse || 1 < 2\n!True\nXor[True, False]\nAnd[x > 0, True]",
+   "output": [
+    [
+     "out",
+     "False"
+    ],
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "False"
+    ],
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "x > 0"
+    ]
+   ]
+  },
+  {
+   "code": "{TrueQ[x], TrueQ[1 < 2]}",
+   "output": [
+    [
+     "out",
+     "{False, True}"
+    ]
+   ]
+  },
+  {
+   "code": "Head[Print[\"printed\"]]",
+   "output": [
+    [
+     "print",
+     "printed"
+    ],
+    [
+     "out",
+     "Symbol"
+    ]
+   ]
+  },
+  {
+   "code": "CompoundExpression[x = 1, x + 1]",
+   "output": [
+    [
+     "out",
+     "2"
+    ]
+   ]
+  },
+  {
+   "code": "2 + 2\n% + 1\nOut[-2]",
+   "output": [
+    [
+     "out",
+     "4"
+    ],
+    [
+     "out",
+     "5"
+    ],
+    [
+     "out",
+     "4"
+    ]
+   ]
+  },
+  {
+   "code": "{{1, 2}, {3, 4}}[[All, 1]]\nPlot[Tan[x], {x, -3, 3}, PlotRange -> All] // Head",
+   "output": [
+    [
+     "out",
+     "{1, 3}"
+    ],
+    [
+     "out",
+     "Graphics"
+    ]
+   ]
+  }
+ ],
+ "30-programming": [
+  {
+   "code": "If[1 < 2, \"yes\", \"no\"]\nIf[x > 0, 1, -1]\nIf[x > 0, 1, -1, 0]",
+   "output": [
+    [
+     "out",
+     "yes"
+    ],
+    [
+     "out",
+     "If[x > 0, 1, -1]"
+    ],
+    [
+     "out",
+     "0"
+    ]
+   ]
+  },
+  {
+   "code": "sign[x_] := Which[x < 0, -1, x == 0, 0, True, 1]\nsign /@ {-5, 0, 2}",
+   "output": [
+    [
+     "out",
+     "{-1, 0, 1}"
+    ]
+   ]
+  },
+  {
+   "code": "kind[x_] := Switch[x, _Integer, \"integer\", _String, \"text\", _, \"other\"]\nkind /@ {3, \"a\", 2.5}",
+   "output": [
+    [
+     "out",
+     "{integer, text, other}"
+    ]
+   ]
+  },
+  {
+   "code": "Do[Print[i^2], {i, 3}]",
+   "output": [
+    [
+     "print",
+     "1"
+    ],
+    [
+     "print",
+     "4"
+    ],
+    [
+     "print",
+     "9"
+    ]
+   ]
+  },
+  {
+   "code": "n = 1; While[n < 100, n = 2 n]; n",
+   "output": [
+    [
+     "out",
+     "128"
+    ]
+   ]
+  },
+  {
+   "code": "For[i = 0, i < 3, i++, Print[i]]",
+   "output": [
+    [
+     "print",
+     "0"
+    ],
+    [
+     "print",
+     "1"
+    ],
+    [
+     "print",
+     "2"
+    ]
+   ]
+  },
+  {
+   "code": "Do[If[i == 3, Break[]]; Print[i], {i, 5}]\nDo[If[OddQ[i], Continue[]]; Print[i], {i, 4}]",
+   "output": [
+    [
+     "print",
+     "1"
+    ],
+    [
+     "print",
+     "2"
+    ],
+    [
+     "print",
+     "2"
+    ],
+    [
+     "print",
+     "4"
+    ]
+   ]
+  },
+  {
+   "code": "firstNeg[l_] := (Do[If[x < 0, Return[x]], {x, l}]; None)\n{firstNeg[{3, -2, -5}], firstNeg[{1, 2}]}",
+   "output": [
+    [
+     "out",
+     "{-2, None}"
+    ]
+   ]
+  },
+  {
+   "code": "Catch[Do[If[i^2 > 50, Throw[i]], {i, 100}]]",
+   "output": [
+    [
+     "out",
+     "8"
+    ]
+   ]
+  },
+  {
+   "code": "x = \"global\";\nModule[{x = 2}, x^2]\nx",
+   "output": [
+    [
+     "out",
+     "4"
+    ],
+    [
+     "out",
+     "global"
+    ]
+   ]
+  },
+  {
+   "code": "area := r^2 Pi\nBlock[{r = 2}, area]\narea",
+   "output": [
+    [
+     "out",
+     "4 Pi"
+    ],
+    [
+     "out",
+     "Pi r^2"
+    ]
+   ]
+  },
+  {
+   "code": "With[{c = 5}, Hold[c + 1]]",
+   "output": [
+    [
+     "out",
+     "Hold[5 + 1]"
+    ]
+   ]
+  },
+  {
+   "code": "n = 5;\n{n++, n, ++n, n--, --n}",
+   "output": [
+    [
+     "out",
+     "{5, 6, 7, 7, 5}"
+    ]
+   ]
+  },
+  {
+   "code": "n = 10;\n{n += 5, n -= 3, n *= 2, n /= 8}",
+   "output": [
+    [
+     "out",
+     "{15, 12, 24, 3}"
+    ]
+   ]
+  },
+  {
+   "code": "Reap[Do[If[PrimeQ[i], Sow[i]], {i, 20}]]\nReap[Do[Sow[n, If[PrimeQ[n], \"prime\", \"other\"]], {n, 10}], _, Rule][[2]]",
+   "output": [
+    [
+     "out",
+     "{Null, {{2, 3, 5, 7, 11, 13, 17, 19}}}"
+    ],
+    [
+     "out",
+     "{other -> {1, 4, 6, 8, 9, 10}, prime -> {2, 3, 5, 7}}"
+    ]
+   ]
+  },
+  {
+   "code": "Print[\"x = \", 3, \", y = \", 1/2]",
+   "output": [
+    [
+     "print",
+     "x = 3, y = 1/2"
+    ]
+   ]
+  },
+  {
+   "code": "1 + Echo[2 + 3]",
+   "output": [
+    [
+     "print",
+     ">> 5"
+    ],
+    [
+     "out",
+     "6"
+    ]
+   ]
+  },
+  {
+   "code": "check::neg = \"The value `1` is negative.\";\nsafeSqrt[x_] := If[x < 0, Message[check::neg, x]; Null, Sqrt[x]]\nsafeSqrt[-4]\ncheck::neg",
+   "output": [
+    [
+     "message",
+     "check::neg: The value -4 is negative."
+    ],
+    [
+     "out",
+     "The value `1` is negative."
+    ]
+   ]
+  },
+  {
+   "code": "Quiet[1/0]",
+   "output": [
+    [
+     "out",
+     "ComplexInfinity"
+    ]
+   ]
+  },
+  {
+   "code": "Options[greet] = {Punctuation -> \"!\"};\ngreet[who_, OptionsPattern[]] := \"Hello, \" <> who <> OptionValue[Punctuation]\ngreet[\"Ann\"]\ngreet[\"Bo\", Punctuation -> \"?\"]",
+   "output": [
+    [
+     "out",
+     "Hello, Ann!"
+    ],
+    [
+     "out",
+     "Hello, Bo?"
+    ]
+   ]
+  },
+  {
+   "code": "Options[greet] = {Punctuation -> \"!\"};\nSetOptions[greet, Punctuation -> \".\"];\nOptions[greet]",
+   "output": [
+    [
+     "out",
+     "{Punctuation -> .}"
+    ]
+   ]
+  },
+  {
+   "code": "sq::usage = \"sq[x] gives the square of x.\";\nsq[x_] := x^2\n?sq\nDefinition[sq]",
+   "output": [
+    [
+     "print",
+     "sq[x] gives the square of x."
+    ],
+    [
+     "print",
+     "sq[x_] := x^2"
+    ],
+    [
+     "print",
+     "sq[x_] := x^2"
+    ]
+   ]
+  },
+  {
+   "code": "Names[\"Plot*\"]\nLength[Names[]] > 600",
+   "output": [
+    [
+     "out",
+     "{Plot, Plot3D, PlotLabel, PlotLegends, PlotPoints, PlotRange, PlotRangePadding, PlotStyle}"
+    ],
+    [
+     "out",
+     "True"
+    ]
+   ]
+  },
+  {
+   "code": "Trace[1 + 2 x /. x -> 3]\nfact[0] = 1; fact[n_] := n fact[n - 1];\nTrace[fact[3], fact[_]]",
+   "output": [
+    [
+     "out",
+     "{1 + 2 x /. x -> 3, 1 + 2 3, {2 3, 6}, 1 + 6, 7}"
+    ],
+    [
+     "out",
+     "{fact[3], {fact[2], {fact[1], {fact[0]}}}}"
+    ]
+   ]
+  },
+  {
+   "code": "SetDirectory[\"scripts\"];\nNeeds[\"Stats`Tools`\"]\nsummary[{2, 4, 4, 4, 5, 5, 7, 9}]\nSetDirectory[\"..\"];",
+   "output": [
+    [
+     "out",
+     "<|n -> 8, mean -> 5., sd -> 2.14, min -> 2, max -> 9|>"
+    ]
+   ]
+  },
+  {
+   "code": "$Context\n$Packages",
+   "output": [
+    [
+     "out",
+     "Global`"
+    ],
+    [
+     "out",
+     "{}"
+    ]
+   ]
+  },
+  {
+   "code": "FileNames[\"*.lnb\"] // Length\nFileNames[\"*.csv\", \"data\"]",
+   "output": [
+    [
+     "out",
+     "14"
+    ],
+    [
+     "out",
+     "{data/co2.csv, data/diabetes.csv}"
+    ]
+   ]
+  }
+ ],
+ "31-graphics": [
+  {
+   "code": "Plot[Sin[x], {x, 0, 2 Pi}]\nPlot[{Sin[x], Cos[x]}, {x, -Pi, Pi}, PlotLegends -> Automatic, Filling -> Axis]\nPlot[Tan[x], {x, -3, 3}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "ParametricPlot[{Sin[3 t], Cos[4 t]}, {t, 0, 2 Pi}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "PolarPlot[Sin[5 t], {t, 0, Pi}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "ListPlot[Table[Prime[n], {n, 30}]]\nListLinePlot[{Accumulate[RandomInteger[{-1, 1}, 200]], Accumulate[RandomInteger[{-1, 1}, 200]]}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "ContourPlot[Sin[x] Cos[y], {x, -3, 3}, {y, -3, 3}]\nContourPlot[x^3 + y^3 == 3 x y, {x, -3, 3}, {y, -3, 3}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "DensityPlot[Sin[x y], {x, -3, 3}, {y, -3, 3}, ColorFunction -> \"SunsetColors\"]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "MatrixPlot[Table[Sin[i j/10.], {i, 20}, {j, 30}]]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Plot3D[Sin[x] Cos[y], {x, -3, 3}, {y, -3, 3}]",
+   "output": [
+    [
+     "out",
+     "-Graphics3D-"
+    ]
+   ]
+  },
+  {
+   "code": "ParametricPlot3D[{Cos[t], Sin[t], t/5}, {t, 0, 6 Pi}]",
+   "output": [
+    [
+     "out",
+     "-Graphics3D-"
+    ]
+   ]
+  },
+  {
+   "code": "Show[Plot[Sin[x], {x, 0, 6}], ListPlot[Table[{x, Sin[x] + RandomReal[{-0.2, 0.2}]}, {x, 0, 6, 0.3}]]]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "GraphicsRow[{Plot[x^2, {x, -1, 1}], Plot[x^3, {x, -1, 1}]}]",
+   "output": [
+    [
+     "out",
+     "-GraphicsRow-"
+    ]
+   ]
+  },
+  {
+   "code": "Graphics[{Red, Disk[{0, 0}, 1], Blue, Thick, Circle[{1, 0}, 1], {Green, Point[{0, 0}]}}, Axes -> True]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Graphics[{LightGray, Rectangle[{0, 0}, {2, 1}], Red, Arrow[{{0, 0}, {2, 1}}], Black, Text[\"corner\", {2.1, 1.1}],\n  Blue, Polygon[{{0, 1}, {0.5, 1.5}, {1, 1}}], Green, Line[{{0, -0.5}, {1, -0.2}, {2, -0.5}}]}]\nGraphics[Polygon[{{0, 0}, {1, 0}, {0.5, 1}}, VertexColors -> {Red, Green, Blue}]]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Graphics3D[{Orange, Sphere[{0, 0, 0}, 1], LightBlue, Cuboid[{1.5, -0.5, -0.5}, {2.5, 0.5, 0.5}], Cylinder[{{-2, 0, -1}, {-2, 0, 1}}, 0.5]}]",
+   "output": [
+    [
+     "out",
+     "-Graphics3D-"
+    ]
+   ]
+  },
+  {
+   "code": "Graphics[GraphicsComplex[{{0, 0}, {1, 0}, {1, 1}, {0, 1}}, {Line[{1, 2, 3, 4, 1}], Red, Point[{1, 3}]}]]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Red\nGraphics[Table[{ {Red, Green, Blue, Orange, Purple, Brown, Pink, Cyan}[[i]], Disk[{i, 0}, 0.45]}, {i, 8}]]",
+   "output": [
+    [
+     "out",
+     "RGBColor[1, 0, 0]"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Graphics[Table[{Hue[h], Disk[{10 h, 0}, 0.4]}, {h, 0, 1, 0.1}]]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Lighter[Red]\nBlend[{Red, Blue}, 0.25]",
+   "output": [
+    [
+     "out",
+     "RGBColor[1., 0.3333, 0.3333]"
+    ],
+    [
+     "out",
+     "RGBColor[0.75, 0., 0.25]"
+    ]
+   ]
+  },
+  {
+   "code": "Graphics[{Opacity[0.5], Red, Disk[{0, 0}], Blue, Disk[{1, 0}]}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "DensityPlot[x + y, {x, 0, 1}, {y, 0, 1}, ColorFunction -> \"TemperatureMap\"]\nDensityPlot[x + y, {x, 0, 1}, {y, 0, 1}, ColorFunction -> (Hue[0.6, #, 1] &)]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Graphics[{Thick, Line[{{0, 0}, {4, 0}}], Dashed, Line[{{0, 1}, {4, 1}}], Dotted, Line[{{0, 2}, {4, 2}}],\n  DotDashed, AbsoluteThickness[3], Line[{{0, 3}, {4, 3}}], PointSize[0.05], Point[{2, 4}]}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Graphics[{EdgeForm[Directive[Thick, Black]], FaceForm[Yellow], Rectangle[{0, 0}, {2, 1}], EdgeForm[], Red, Disk[{3, 0.5}, 0.5]}]\nPlot[{x, x^2}, {x, 0, 1}, PlotStyle -> {Directive[Red, Thick], Directive[Blue, Dashed]}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Plot[Sin[x], {x, 0, 6}, PlotLabel -> Style[\"A sine wave\", Blue, 14]]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Plot[{Sin[x], Cos[x]}, {x, 0, 2 Pi}, Filling -> {1 -> Axis, 2 -> Top}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Plot[Sin[x], {x, 0, 2 Pi}, ImageSize -> Small, Frame -> True, FrameLabel -> {\"x\", \"sin x\"}, GridLines -> Automatic]\nPlot3D[x y, {x, -1, 1}, {y, -1, 1}, Mesh -> None, BoxRatios -> {1, 1, 0.5}, Boxed -> False, ViewPoint -> Top, ImageSize -> Medium]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ],
+    [
+     "out",
+     "-Graphics3D-"
+    ]
+   ]
+  }
+ ],
+ "32-linear-algebra": [
+  {
+   "code": "IdentityMatrix[3]\nDiagonalMatrix[{1, 2}]",
+   "output": [
+    [
+     "out",
+     "{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}"
+    ],
+    [
+     "out",
+     "{{1, 0}, {0, 2}}"
+    ]
+   ]
+  },
+  {
+   "code": "Diagonal[{{1, 2}, {3, 4}}]",
+   "output": [
+    [
+     "out",
+     "{1, 4}"
+    ]
+   ]
+  },
+  {
+   "code": "HilbertMatrix[3]",
+   "output": [
+    [
+     "out",
+     "{{1, 1/2, 1/3}, {1/2, 1/3, 1/4}, {1/3, 1/4, 1/5}}"
+    ]
+   ]
+  },
+  {
+   "code": "UnitVector[3, 2]",
+   "output": [
+    [
+     "out",
+     "{0, 1, 0}"
+    ]
+   ]
+  },
+  {
+   "code": "UpperTriangularize[{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}]\nLowerTriangularize[{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}]",
+   "output": [
+    [
+     "out",
+     "{{1, 2, 3}, {0, 5, 6}, {0, 0, 9}}"
+    ],
+    [
+     "out",
+     "{{1, 0, 0}, {4, 5, 0}, {7, 8, 9}}"
+    ]
+   ]
+  },
+  {
+   "code": "Dimensions[{{1, 2, 3}, {4, 5, 6}}]\nArrayDepth[{{1, 2}, {3, 4}}]",
+   "output": [
+    [
+     "out",
+     "{2, 3}"
+    ],
+    [
+     "out",
+     "2"
+    ]
+   ]
+  },
+  {
+   "code": "{VectorQ[{1, 2}], MatrixQ[{{1}, {2}}], SquareMatrixQ[{{1, 2}}]}",
+   "output": [
+    [
+     "out",
+     "{True, True, False}"
+    ]
+   ]
+  },
+  {
+   "code": "SymmetricMatrixQ[{{1, 2}, {2, 1}}]\nHermitianMatrixQ[{{1, I}, {-I, 1}}]\nPositiveDefiniteMatrixQ[{{2, 1}, {1, 2}}]",
+   "output": [
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "True"
+    ],
+    [
+     "out",
+     "True"
+    ]
+   ]
+  },
+  {
+   "code": "{1, 2} . {3, 4}\n{{1, 2}, {3, 4}} . {{1, 2}, {3, 4}}\n{{1, 2}, {3, 4}} . {1, 1}",
+   "output": [
+    [
+     "out",
+     "11"
+    ],
+    [
+     "out",
+     "{{7, 10}, {15, 22}}"
+    ],
+    [
+     "out",
+     "{3, 7}"
+    ]
+   ]
+  },
+  {
+   "code": "Transpose[{{1, 2, 3}, {4, 5, 6}}]\nConjugateTranspose[{{1, I}, {0, 2}}]",
+   "output": [
+    [
+     "out",
+     "{{1, 4}, {2, 5}, {3, 6}}"
+    ],
+    [
+     "out",
+     "{{1, 0}, {-I, 2}}"
+    ]
+   ]
+  },
+  {
+   "code": "Cross[{1, 0, 0}, {0, 1, 0}]",
+   "output": [
+    [
+     "out",
+     "{0, 0, 1}"
+    ]
+   ]
+  },
+  {
+   "code": "KroneckerProduct[{{1, 2}, {3, 4}}, {{0, 1}, {1, 0}}]",
+   "output": [
+    [
+     "out",
+     "{{0, 1, 0, 2}, {1, 0, 2, 0}, {0, 3, 0, 4}, {3, 0, 4, 0}}"
+    ]
+   ]
+  },
+  {
+   "code": "Tr[{{1, 2}, {3, 4}}]",
+   "output": [
+    [
+     "out",
+     "5"
+    ]
+   ]
+  },
+  {
+   "code": "Det[{{1, 2}, {3, 4}}]\nDet[{{a, b}, {c, d}}]",
+   "output": [
+    [
+     "out",
+     "-2"
+    ],
+    [
+     "out",
+     "-b c + a d"
+    ]
+   ]
+  },
+  {
+   "code": "Inverse[{{1, 2}, {3, 4}}]\nInverse[{{a, b}, {c, d}}]",
+   "output": [
+    [
+     "out",
+     "{{-2, 1}, {3/2, -1/2}}"
+    ],
+    [
+     "out",
+     "{{d/(-b c + a d), -b/(-b c + a d)}, {-c/(-b c + a d), a/(-b c + a d)}}"
+    ]
+   ]
+  },
+  {
+   "code": "LinearSolve[{{1, 2}, {3, 4}}, {5, 6}]\nLinearSolve[{{1, 2, 3}, {4, 5, 6}}, {6, 15}]",
+   "output": [
+    [
+     "out",
+     "{-4, 9/2}"
+    ],
+    [
+     "out",
+     "{0, 3, 0}"
+    ]
+   ]
+  },
+  {
+   "code": "RowReduce[{{1, 2, 3}, {4, 5, 6}}]",
+   "output": [
+    [
+     "out",
+     "{{1, 0, -1}, {0, 1, 2}}"
+    ]
+   ]
+  },
+  {
+   "code": "MatrixRank[{{1, 2}, {2, 4}}]",
+   "output": [
+    [
+     "out",
+     "1"
+    ]
+   ]
+  },
+  {
+   "code": "NullSpace[{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}]",
+   "output": [
+    [
+     "out",
+     "{{1, -2, 1}}"
+    ]
+   ]
+  },
+  {
+   "code": "PseudoInverse[{{1, 2}, {2, 4}}]",
+   "output": [
+    [
+     "out",
+     "{{1/25, 2/25}, {2/25, 4/25}}"
+    ]
+   ]
+  },
+  {
+   "code": "LeastSquares[{{1, 1}, {1, 2}, {1, 3}}, {1, 2, 2}]",
+   "output": [
+    [
+     "out",
+     "{2/3, 1/2}"
+    ]
+   ]
+  },
+  {
+   "code": "MatrixPower[{{1, 1}, {1, 0}}, 10]\nMatrixExp[{{0, t}, {-t, 0}}]",
+   "output": [
+    [
+     "out",
+     "{{89, 55}, {55, 34}}"
+    ],
+    [
+     "out",
+     "{{Cos[t], Sin[t]}, {-Sin[t], Cos[t]}}"
+    ]
+   ]
+  },
+  {
+   "code": "Eigenvalues[{{1, 2}, {3, 4}}]\nEigenvectors[{{2, 1}, {1, 2}}]\nEigensystem[{{2, 0}, {0, 3}}]\nEigenvalues[N[HilbertMatrix[4]]]",
+   "output": [
+    [
+     "out",
+     "{(5 + Sqrt[33])/2, -(-5 + Sqrt[33])/2}"
+    ],
+    [
+     "out",
+     "{{1, 1}, {-1, 1}}"
+    ],
+    [
+     "out",
+     "{{3, 2}, {{0, 1}, {1, 0}}}"
+    ],
+    [
+     "out",
+     "{1.50021, 0.169141, 0.00673827, 0.0000967023}"
+    ]
+   ]
+  },
+  {
+   "code": "CharacteristicPolynomial[{{1, 2}, {3, 4}}, x]",
+   "output": [
+    [
+     "out",
+     "-2 - 5 x + x^2"
+    ]
+   ]
+  },
+  {
+   "code": "Norm[{3, 4}]\nNorm[{1, 2, 3}, 1]\nNorm[{{1, 2}, {3, 4}}, \"Frobenius\"]",
+   "output": [
+    [
+     "out",
+     "5"
+    ],
+    [
+     "out",
+     "6"
+    ],
+    [
+     "out",
+     "Sqrt[30]"
+    ]
+   ]
+  },
+  {
+   "code": "Normalize[{3, 4}]",
+   "output": [
+    [
+     "out",
+     "{3/5, 4/5}"
+    ]
+   ]
+  },
+  {
+   "code": "Projection[{1, 2}, {1, 1}]",
+   "output": [
+    [
+     "out",
+     "{3/2, 3/2}"
+    ]
+   ]
+  },
+  {
+   "code": "Orthogonalize[{{1, 1}, {1, 0}}]",
+   "output": [
+    [
+     "out",
+     "{{1/Sqrt[2], 1/Sqrt[2]}, {1/Sqrt[2], -1/Sqrt[2]}}"
+    ]
+   ]
+  },
+  {
+   "code": "m = N[{{1, 2}, {3, 4}}];\nSingularValueList[m]\n{u, w, v} = SingularValueDecomposition[m];\nChop[u . w . Transpose[v] - m]",
+   "output": [
+    [
+     "out",
+     "{5.46499, 0.365966}"
+    ],
+    [
+     "out",
+     "{{0, 0}, {0, 0}}"
+    ]
+   ]
+  },
+  {
+   "code": "{q, r} = QRDecomposition[N[{{1, 2}, {3, 4}}]]",
+   "output": [
+    [
+     "out",
+     "{{{0.316228, 0.948683}, {0.948683, -0.316228}}, {{3.16228, 4.42719}, {0., 0.632456}}}"
+    ]
+   ]
+  },
+  {
+   "code": "CholeskyDecomposition[{{4, 2}, {2, 3}}]",
+   "output": [
+    [
+     "out",
+     "{{2, 1}, {0, Sqrt[2]}}"
+    ]
+   ]
+  }
+ ],
+ "33-output": [
+  {
+   "code": "StandardForm[x^2/3 + Sqrt[y]]",
+   "output": [
+    [
+     "out",
+     "x^2/3 + Sqrt[y]"
+    ]
+   ]
+  },
+  {
+   "code": "TraditionalForm[Sin[x]^2 + ArcTan[x] + Abs[y]]",
+   "output": [
+    [
+     "out",
+     "Abs[y] + ArcTan[x] + Sin[x]^2"
+    ]
+   ]
+  },
+  {
+   "code": "InputForm[x^2/3 + Sqrt[y]]\nInputForm[{\"a\", 1/3., Pi}]",
+   "output": [
+    [
+     "out",
+     "x^2/3 + Sqrt[y]"
+    ],
+    [
+     "out",
+     "{\"a\", 0.3333333333333333, Pi}"
+    ]
+   ]
+  },
+  {
+   "code": "TeXForm[x^2/3 + Sqrt[y]]\nTeXForm[HoldForm[Integrate[f[x], {x, 0, 1}]]]\nTeXForm[MatrixForm[{{1, 2}, {3, 4}}]]",
+   "output": [
+    [
+     "out",
+     "\\frac{x^{2}}{3}+\\sqrt{y}"
+    ],
+    [
+     "out",
+     "\\int_{0}^{1} f\\left(x\\right)\\,dx"
+    ],
+    [
+     "out",
+     "\\begin{pmatrix}1 & 2 \\\\ 3 & 4\\end{pmatrix}"
+    ]
+   ]
+  },
+  {
+   "code": "MatrixForm[{{1, 2}, {3, 4}}]\nMatrixForm[{1, 2, 3}]",
+   "output": [
+    [
+     "out",
+     "┌ 1   2 ┐\n└ 3   4 ┘"
+    ],
+    [
+     "out",
+     "┌ 1 ┐\n│ 2 │\n└ 3 ┘"
+    ]
+   ]
+  },
+  {
+   "code": "TableForm[{{\"x\", \"x^2\"}, {1, 1}, {2, 4}, {3, 9}}]",
+   "output": [
+    [
+     "out",
+     "x   x^2\n1   1\n2   4\n3   9"
+    ]
+   ]
+  },
+  {
+   "code": "HoldForm[1 + 1] == 2",
+   "output": [
+    [
+     "out",
+     "1 + 1 == 2"
+    ]
+   ]
+  }
+ ],
+ "34-data": [
+  {
+   "code": "Import[\"data/co2.csv\"][[1 ;; 3]]\nco2 = Import[\"data/co2.csv\", \"Dataset\"];\nLength[co2]\nco2[1]",
+   "output": [
+    [
+     "out",
+     "{{date, co2}, {Sat 29 Mar 1958, 316.1}, {Sat 5 Apr 1958, 317.3}}"
+    ],
+    [
+     "out",
+     "2284"
+    ],
+    [
+     "out",
+     "<|date -> Sat 29 Mar 1958, co2 -> 316.1|>"
+    ]
+   ]
+  },
+  {
+   "code": "DateObject[{2024, 2, 29}]\nDateObject[\"March 5, 2024\"]\nDateObject[{2024, 1, 31, 14, 30, 0}]",
+   "output": [
+    [
+     "out",
+     "Thu 29 Feb 2024"
+    ],
+    [
+     "out",
+     "Tue 5 Mar 2024"
+    ],
+    [
+     "out",
+     "Wed 31 Jan 2024 14:30:00"
+    ]
+   ]
+  },
+  {
+   "code": "DateObjectQ[DateObject[{2024, 1, 1}]]",
+   "output": [
+    [
+     "out",
+     "True"
+    ]
+   ]
+  },
+  {
+   "code": "DatePlus[DateObject[{2024, 1, 31}], {1, \"Month\"}]\nDatePlus[DateObject[{2024, 2, 29}], 10]\nDatePlus[DateObject[{2024, 2, 29}], {-1, \"Year\"}]",
+   "output": [
+    [
+     "out",
+     "Thu 29 Feb 2024"
+    ],
+    [
+     "out",
+     "Sun 10 Mar 2024"
+    ],
+    [
+     "out",
+     "Tue 28 Feb 2023"
+    ]
+   ]
+  },
+  {
+   "code": "DateDifference[DateObject[{2024, 1, 1}], DateObject[{2024, 3, 1}]]\nDateDifference[DateObject[{2000, 5, 1}], DateObject[{2024, 3, 1}], \"Year\"]\nDateDifference[DateObject[{2000, 5, 1}], DateObject[{2024, 3, 1}], {\"Year\", \"Month\", \"Day\"}]",
+   "output": [
+    [
+     "out",
+     "60"
+    ],
+    [
+     "out",
+     "23.8333"
+    ],
+    [
+     "out",
+     "{{23, Year}, {10, Month}, {0, Day}}"
+    ]
+   ]
+  },
+  {
+   "code": "DateRange[DateObject[{2024, 1, 1}], DateObject[{2024, 1, 22}], {1, \"Week\"}]\nDateRange[DateObject[{2024, 1, 31}], DateObject[{2024, 5, 31}], {1, \"Month\"}]",
+   "output": [
+    [
+     "out",
+     "{Mon 1 Jan 2024, Mon 8 Jan 2024, Mon 15 Jan 2024, Mon 22 Jan 2024}"
+    ],
+    [
+     "out",
+     "{Wed 31 Jan 2024, Thu 29 Feb 2024, Sun 31 Mar 2024, Tue 30 Apr 2024, Fri 31 May 2024}"
+    ]
+   ]
+  },
+  {
+   "code": "d = DateObject[{2024, 2, 29}];\nDateValue[d, \"Month\"]\nDateValue[d, {\"Year\", \"Quarter\", \"DayOfYear\"}]\nDateList[d]",
+   "output": [
+    [
+     "out",
+     "2"
+    ],
+    [
+     "out",
+     "{2024, 1, 60}"
+    ],
+    [
+     "out",
+     "{2024, 2, 29, 0, 0, 0.}"
+    ]
+   ]
+  },
+  {
+   "code": "DayName[DateObject[{2024, 2, 29}]]\nDayName[DateObject[{1969, 7, 20}]] === Sunday",
+   "output": [
+    [
+     "out",
+     "Thursday"
+    ],
+    [
+     "out",
+     "True"
+    ]
+   ]
+  },
+  {
+   "code": "d = DateObject[{2024, 2, 29}];\nDateString[d]\nDateString[d, \"ISODate\"]\nDateString[d, {\"MonthName\", \" \", \"Day\", \", \", \"Year\"}]",
+   "output": [
+    [
+     "out",
+     "Thursday 29 February 2024"
+    ],
+    [
+     "out",
+     "2024-02-29"
+    ],
+    [
+     "out",
+     "February 29, 2024"
+    ]
+   ]
+  },
+  {
+   "code": "LeapYearQ /@ {1900, 2000, 2024}",
+   "output": [
+    [
+     "out",
+     "{False, True, True}"
+    ]
+   ]
+  },
+  {
+   "code": "AbsoluteTime[DateObject[{2024, 2, 29}]]\nUnixTime[DateObject[{2024, 2, 29}]]\nFromUnixTime[0]\nFromAbsoluteTime[3.9*^9]",
+   "output": [
+    [
+     "out",
+     "3918153600"
+    ],
+    [
+     "out",
+     "1709164800"
+    ],
+    [
+     "out",
+     "Thu 1 Jan 1970 00:00:00"
+    ],
+    [
+     "out",
+     "Wed 2 Aug 2023 21:20:00"
+    ]
+   ]
+  },
+  {
+   "code": "DateListPlot[Table[{DatePlus[DateObject[{2024, 1, 1}], {i, \"Month\"}], Sin[i/2.] + i/10}, {i, 0, 23}]]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "MovingAverage[{1, 2, 3, 4, 5}, 2]\nMovingAverage[{1., 5., 3., 8., 6., 9.}, 3]",
+   "output": [
+    [
+     "out",
+     "{3/2, 5/2, 7/2, 9/2}"
+    ],
+    [
+     "out",
+     "{3., 5.33333, 5.66667, 7.66667}"
+    ]
+   ]
+  },
+  {
+   "code": "MovingMedian[{1, 9, 2, 8, 3}, 3]",
+   "output": [
+    [
+     "out",
+     "{2, 8, 3}"
+    ]
+   ]
+  },
+  {
+   "code": "ExponentialMovingAverage[{1, 2, 3, 4}, 0.5]",
+   "output": [
+    [
+     "out",
+     "{1, 1.5, 2.25, 3.125}"
+    ]
+   ]
+  },
+  {
+   "code": "conn = OpenSQLConnection[JDBC[\"SQLite(Memory)\"]];\nSQLExecute[conn, \"CREATE TABLE sales (region TEXT, units INTEGER)\"]\nSQLInsert[conn, \"sales\", {\"region\", \"units\"}, {{\"West\", 12}, {\"East\", 7}, {\"West\", 5}}]\nSQLExecute[conn, \"SELECT region, SUM(units) FROM sales GROUP BY region\"]\nSQLExecute[conn, \"SELECT * FROM sales WHERE units > `1`\", {6}]\nSQLExecute[conn, \"SELECT * FROM sales\", \"Dataset\"]\nSQLTableNames[conn]\nSQLColumnNames[conn, \"sales\"]\nCloseSQLConnection[conn]",
+   "output": [
+    [
+     "out",
+     "0"
+    ],
+    [
+     "out",
+     "3"
+    ],
+    [
+     "out",
+     "{{East, 7}, {West, 17}}"
+    ],
+    [
+     "out",
+     "{{West, 12}, {East, 7}}"
+    ],
+    [
+     "out",
+     "region  units\n──────  ─────\nWest    12\nEast    7\nWest    5"
+    ],
+    [
+     "out",
+     "{sales}"
+    ],
+    [
+     "out",
+     "{{sales, region}, {sales, units}}"
+    ]
+   ]
+  }
+ ],
+ "35-statistics": [
+  {
+   "code": "x = {2, 4, 4, 4, 5, 5, 7, 9};\nMean[x]\nMedian[x]\nMean[{{1, 2}, {3, 4}}]",
+   "output": [
+    [
+     "out",
+     "5"
+    ],
+    [
+     "out",
+     "9/2"
+    ],
+    [
+     "out",
+     "{2, 3}"
+    ]
+   ]
+  },
+  {
+   "code": "x = {2, 4, 4, 4, 5, 5, 7, 9};\nVariance[x]\nStandardDeviation[x]\nStandardDeviation[N[x]]",
+   "output": [
+    [
+     "out",
+     "32/7"
+    ],
+    [
+     "out",
+     "(4 Sqrt[2])/Sqrt[7]"
+    ],
+    [
+     "out",
+     "2.13809"
+    ]
+   ]
+  },
+  {
+   "code": "x = {2, 4, 4, 4, 5, 5, 7, 9};\nQuantile[x, {0.25, 0.5, 0.75}]\nQuantile[x, 0.9, {{1, -1}, {0, 1}}]\nQuartiles[x]\nInterquartileRange[x]",
+   "output": [
+    [
+     "out",
+     "{4, 4, 5}"
+    ],
+    [
+     "out",
+     "7.6"
+    ],
+    [
+     "out",
+     "{4, 9/2, 6}"
+    ],
+    [
+     "out",
+     "2"
+    ]
+   ]
+  },
+  {
+   "code": "MinMax[{3, 9, 2, 7}]",
+   "output": [
+    [
+     "out",
+     "{2, 9}"
+    ]
+   ]
+  },
+  {
+   "code": "x = {2, 4, 4, 4, 5, 5, 7, 9};\n{MeanDeviation[x], MedianDeviation[x]}",
+   "output": [
+    [
+     "out",
+     "{3/2, 1/2}"
+    ]
+   ]
+  },
+  {
+   "code": "x = {2, 4, 4, 4, 5, 5, 7, 9};\n{CentralMoment[x, 2], Skewness[x], Kurtosis[x]}",
+   "output": [
+    [
+     "out",
+     "{4, 21/32, 89/32}"
+    ]
+   ]
+  },
+  {
+   "code": "GeometricMean[{1, 2, 4}]\nHarmonicMean[{1, 2, 4}]\nRootMeanSquare[{3, 4}]",
+   "output": [
+    [
+     "out",
+     "2"
+    ],
+    [
+     "out",
+     "12/7"
+    ],
+    [
+     "out",
+     "5/Sqrt[2]"
+    ]
+   ]
+  },
+  {
+   "code": "Commonest[{a, b, b, c, c}]",
+   "output": [
+    [
+     "out",
+     "{b, c}"
+    ]
+   ]
+  },
+  {
+   "code": "Standardize[{1, 2, 3}]\nStandardize[{10., 20., 60.}]",
+   "output": [
+    [
+     "out",
+     "{-1, 0, 1}"
+    ],
+    [
+     "out",
+     "{-0.755929, -0.377964, 1.13389}"
+    ]
+   ]
+  },
+  {
+   "code": "Covariance[{1, 2, 3}, {2, 4, 7}]\nCorrelation[{1., 2, 3}, {2, 4, 7}]\nCorrelation[N[{{1, 2, 5}, {2, 4, 3}, {3, 7, 1}}]]",
+   "output": [
+    [
+     "out",
+     "5/2"
+    ],
+    [
+     "out",
+     "0.993399"
+    ],
+    [
+     "out",
+     "{{1., 0.993399, -1.}, {0.993399, 1., -0.993399}, {-1., -0.993399, 1.}}"
+    ]
+   ]
+  },
+  {
+   "code": "BinCounts[{2, 4, 4, 4, 5, 5, 7, 9}, {0, 10, 2}]",
+   "output": [
+    [
+     "out",
+     "{0, 1, 5, 1, 1}"
+    ]
+   ]
+  },
+  {
+   "code": "HistogramList[{2, 4, 4, 4, 5, 5, 7, 9}, {0, 10, 2}]",
+   "output": [
+    [
+     "out",
+     "{{0, 2, 4, 6, 8, 10}, {0, 1, 5, 1, 1}}"
+    ]
+   ]
+  },
+  {
+   "code": "SeedRandom[3]; data = RandomVariate[NormalDistribution[50, 10], 500];\nHistogram[data]\nHistogram[{data, data + 15}, {0, 100, 5}, \"Probability\", ChartLegends -> {\"before\", \"after\"}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "BarChart[{3, 5, 2}, ChartLabels -> {\"a\", \"b\", \"c\"}]\nBarChart[{{3, 4}, {5, 2}}, ChartLegends -> {\"2023\", \"2024\"}, ChartLabels -> {\"North\", \"South\"}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "SeedRandom[4];\nBoxWhiskerChart[{RandomVariate[NormalDistribution[0, 1], 100], RandomVariate[NormalDistribution[1, 2], 100]}, \"Outliers\", ChartLabels -> {\"A\", \"B\"}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "Plot[Sin[x], {x, 0, 2 Pi}, Ticks -> {{{Pi/2, \"π/2\"}, {Pi, \"π\"}, {3 Pi/2, \"3π/2\"}}, {-1, 0, 1}}]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  }
+ ],
+ "36-probability": [
+  {
+   "code": "Mean[ExponentialDistribution[2]]\nVariance[BinomialDistribution[10, p]]\nMedian[ExponentialDistribution[2]]\nMean[StudentTDistribution[1]]",
+   "output": [
+    [
+     "out",
+     "1/2"
+    ],
+    [
+     "out",
+     "-10 (-p + p^2)"
+    ],
+    [
+     "out",
+     "Log[2]/2"
+    ],
+    [
+     "out",
+     "Indeterminate"
+    ]
+   ]
+  },
+  {
+   "code": "PDF[NormalDistribution[5, 2], x]\nPDF[NormalDistribution[5, 2], 5.]\nPDF[BinomialDistribution[10, 0.3], 3]\nPlot[PDF[StudentTDistribution[3], x], {x, -4, 4}]",
+   "output": [
+    [
+     "out",
+     "E^(-(-5 + x)^2/8)/(2 Sqrt[2] Sqrt[Pi])"
+    ],
+    [
+     "out",
+     "0.199471"
+    ],
+    [
+     "out",
+     "0.266828"
+    ],
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "CDF[NormalDistribution[5, 2], 7.]\nCDF[PoissonDistribution[2], 3]\nN[%]",
+   "output": [
+    [
+     "out",
+     "0.841345"
+    ],
+    [
+     "out",
+     "GammaRegularized[4, 2]"
+    ],
+    [
+     "out",
+     "0.857123"
+    ]
+   ]
+  },
+  {
+   "code": "InverseCDF[NormalDistribution[0, 1], 0.975]\nInverseCDF[StudentTDistribution[10], 0.975]\nInverseCDF[ChiSquareDistribution[3], 0.95]",
+   "output": [
+    [
+     "out",
+     "1.95996"
+    ],
+    [
+     "out",
+     "2.22814"
+    ],
+    [
+     "out",
+     "7.81473"
+    ]
+   ]
+  },
+  {
+   "code": "SeedRandom[1];\nRandomVariate[NormalDistribution[], 3]\nRandomVariate[PoissonDistribution[3], {2, 4}]\nMean[RandomVariate[ExponentialDistribution[2], 10^5]]",
+   "output": [
+    [
+     "out",
+     "{1.45869, 0.614889, -1.05913}"
+    ],
+    [
+     "out",
+     "{{0, 7, 3, 4}, {1, 3, 0, 1}}"
+    ],
+    [
+     "out",
+     "0.499182"
+    ]
+   ]
+  },
+  {
+   "code": "a = {5.1, 4.9, 5.6, 5.8, 6.0, 5.5}; b = {6.2, 6.4, 5.9, 6.8, 6.6, 6.1};\nTTest[a, 5]\nTTest[{a, b}, 0, \"TestDataTable\"]\nTTest[{a, b}, 0, \"TestConclusion\"]\nTTest[{a, b}, 0, \"DegreesOfFreedom\", VerifyTestAssumptions -> {\"EqualVariance\" -> True}]",
+   "output": [
+    [
+     "out",
+     "0.0362059"
+    ],
+    [
+     "out",
+     "         Statistic   P-Value\nT test   -3.90464    0.00321928"
+    ],
+    [
+     "out",
+     "The null hypothesis that the mean difference of the populations is equal to 0 is rejected at the 5 percent level based on the T test."
+    ],
+    [
+     "out",
+     "10"
+    ]
+   ]
+  },
+  {
+   "code": "before = {72, 80, 65, 90, 77}; after = {70, 76, 66, 85, 72};\nPairedTTest[{before, after}]\nPairedTTest[{before, after}, 0, \"TestData\"]",
+   "output": [
+    [
+     "out",
+     "0.0581147"
+    ],
+    [
+     "out",
+     "{2.63117, 0.0581147}"
+    ]
+   ]
+  },
+  {
+   "code": "ANOVA[{{\"x\", 1.}, {\"x\", 2.}, {\"x\", 1.5}, {\"y\", 4.}, {\"y\", 5.}, {\"z\", 2.}, {\"z\", 3.}}]\nANOVA[{{5.1, 4.9, 5.6}, {6.2, 6.4, 5.9}}][\"PValue\"]",
+   "output": [
+    [
+     "out",
+     "<|ANOVA -> TableForm[{{, DF, SumOfSq, MeanSq, FRatio, PValue}, {Model, 2, 10.8571, 5.42857, 14.4762, 0.0147349}, {Error, 4, 1.5, 0.375, , }, {Total, 6, 12.3571, , , }}], FRatio -> 14.4762, PValue -> 0.0147349, CellMeans -> <|All -> 2.64286, x -> 1.5, y -> 4.5, z -> 2.5|>|>"
+    ],
+    [
+     "out",
+     "0.0189746"
+    ]
+   ]
+  },
+  {
+   "code": "x = {1.2, 2.3, 2.9, 4.1, 5.2, 5.8}; y = {2.0, 2.9, 3.1, 4.8, 5.1, 6.3};\nCorrelationTest[{x, y}]",
+   "output": [
+    [
+     "out",
+     "0.000404647"
+    ]
+   ]
+  },
+  {
+   "code": "sex = {\"m\", \"m\", \"f\", \"f\", \"m\", \"f\", \"m\", \"f\"}; smoker = {\"y\", \"y\", \"n\", \"n\", \"y\", \"y\", \"n\", \"n\"};\nIndependenceTest[sex, smoker]\nIndependenceTest[sex, smoker, \"ContingencyTable\"]",
+   "output": [
+    [
+     "out",
+     "0.157299"
+    ],
+    [
+     "out",
+     "    y   n\nm   3   1\nf   1   3"
+    ]
+   ]
+  },
+  {
+   "code": "a = {5.1, 4.9, 5.6, 5.8, 6.0, 5.5};\nTTest[a, 5, AlternativeHypothesis -> \"Greater\"]\nTTest[a, 5, \"TestConclusion\", SignificanceLevel -> 0.01]",
+   "output": [
+    [
+     "out",
+     "0.018103"
+    ],
+    [
+     "out",
+     "The null hypothesis that the mean of the population is equal to 5 is not rejected at the 1 percent level based on the T test."
+    ]
+   ]
+  },
+  {
+   "code": "a = {5.1, 4.9, 5.6, 5.8, 6.0, 5.5};\nMeanCI[a]\nMeanCI[a, ConfidenceLevel -> 0.99]",
+   "output": [
+    [
+     "out",
+     "{5.046, 5.92067}"
+    ],
+    [
+     "out",
+     "{4.79734, 6.16932}"
+    ]
+   ]
+  },
+  {
+   "code": "a = {5.1, 4.9, 5.6, 5.8, 6.0, 5.5}; b = {6.2, 6.4, 5.9, 6.8, 6.6, 6.1};\nMeanDifferenceCI[a, b]\nMeanDifferenceCI[a, b, EqualVariances -> True]",
+   "output": [
+    [
+     "out",
+     "{-1.33829, -0.361709}"
+    ],
+    [
+     "out",
+     "{-1.33504, -0.364957}"
+    ]
+   ]
+  }
+ ],
+ "37-models": [
+  {
+   "code": "data = {{1, 2.1}, {2, 3.9}, {3, 6.2}, {4, 7.8}, {5, 10.1}};\nFit[data, {1, x}, x]\nFit[data, {1, x, x^2}, x]",
+   "output": [
+    [
+     "out",
+     "0.05 + 1.99 x"
+    ],
+    [
+     "out",
+     "0.2 + 1.86143 x + 0.0214286 x^2"
+    ]
+   ]
+  },
+  {
+   "code": "data = {{1, 2.1}, {2, 3.9}, {3, 6.2}, {4, 7.8}, {5, 10.1}};\nm = LinearModelFit[data, x, x]\nm[\"ParameterTable\"]\nm[6]\nm[\"RSquared\"]\nm[\"ParameterConfidenceIntervals\"]\nNormal[m]",
+   "output": [
+    [
+     "out",
+     "FittedModel[0.05 + 1.99 x]"
+    ],
+    [
+     "out",
+     "    Estimate   Standard Error   t-Statistic   P-Value\n1   0.05       0.198074         0.252431      0.817015\nx   1.99       0.0597216        33.3213       0.0000594154"
+    ],
+    [
+     "out",
+     "11.99"
+    ],
+    [
+     "out",
+     "0.997305"
+    ],
+    [
+     "out",
+     "{{-0.58036, 0.68036}, {1.79994, 2.18006}}"
+    ],
+    [
+     "out",
+     "0.05 + 1.99 x"
+    ]
+   ]
+  },
+  {
+   "code": "rows = {{1, 2, 5.1}, {2, 1, 5.9}, {3, 4, 10.2}, {4, 3, 10.8}, {5, 6, 15.1}, {6, 4, 15.2}};\nLinearModelFit[rows, {u, v}, {u, v}][\"ParameterTable\"]",
+   "output": [
+    [
+     "out",
+     "    Estimate   Standard Error   t-Statistic   P-Value\n1   1.7185     0.106523         16.1327       0.000518052\nu   1.66461    0.0376104        44.2594       0.0000253897\nv   0.851609   0.0401798        21.1949       0.000229776"
+    ]
+   ]
+  },
+  {
+   "code": "LinearModelFit[{{1, 2.1}, {2, 3.9}, {3, 6.2}}, x, x, IncludeConstantBasis -> False][\"BestFitParameters\"]",
+   "output": [
+    [
+     "out",
+     "{2.03571}"
+    ]
+   ]
+  },
+  {
+   "code": "data = {{0.5, 0}, {1.0, 0}, {1.5, 1}, {2.0, 0}, {2.5, 1}, {3.0, 1}, {3.5, 1}, {1.2, 1}, {2.8, 0}};\nlm = LogitModelFit[data, x, x]\nlm[\"ParameterTable\"]\nlm[2.]\n{lm[\"Deviance\"], lm[\"AIC\"], lm[\"LikelihoodRatioIndex\"]}",
+   "output": [
+    [
+     "out",
+     "FittedModel[1/(1 + E^(1.57536 - 0.920333 x))]"
+    ],
+    [
+     "out",
+     "    Estimate   Standard Error   z-Statistic   P-Value\n1   -1.57536   1.71959          -0.916123     0.359602\nx   0.920333   0.81469          1.12967       0.258614"
+    ],
+    [
+     "out",
+     "0.565941"
+    ],
+    [
+     "out",
+     "{10.8802, 14.8802, 0.120106}"
+    ]
+   ]
+  },
+  {
+   "code": "c = Classify[{1.0 -> \"no\", 1.5 -> \"no\", 2.0 -> \"no\", 2.6 -> \"no\", 2.4 -> \"yes\", 3.0 -> \"yes\", 3.5 -> \"yes\", 4.0 -> \"yes\"}]\nc[3.2]\nc[{1., 4.}]\nc[2.8, \"Probabilities\"]",
+   "output": [
+    [
+     "out",
+     "ClassifierFunction[LogisticRegression, 2 classes, 1 feature, 8 examples]"
+    ],
+    [
+     "out",
+     "yes"
+    ],
+    [
+     "out",
+     "{no, yes}"
+    ],
+    [
+     "out",
+     "<|no -> 0.407729, yes -> 0.592271|>"
+    ]
+   ]
+  },
+  {
+   "code": "c2 = Classify[{{1, \"a\"} -> 0, {2, \"b\"} -> 1, {3, \"a\"} -> 1, {0, \"b\"} -> 0}, Method -> {\"LogisticRegression\", \"L2Regularization\" -> 0.1}]\nc2[{2.5, \"a\"}]",
+   "output": [
+    [
+     "out",
+     "ClassifierFunction[LogisticRegression, 2 classes, 2 features, 4 examples]"
+    ],
+    [
+     "out",
+     "1"
+    ]
+   ]
+  },
+  {
+   "code": "c = Classify[{1.0 -> \"no\", 1.5 -> \"no\", 2.0 -> \"no\", 2.6 -> \"no\", 2.4 -> \"yes\", 3.0 -> \"yes\", 3.5 -> \"yes\", 4.0 -> \"yes\"}];\ncm = ClassifierMeasurements[c, {1.2 -> \"no\", 3.8 -> \"yes\", 2.2 -> \"no\", 2.9 -> \"yes\", 3.1 -> \"no\"}]\ncm[\"Accuracy\"]\ncm[\"ConfusionMatrix\"]\ncm[\"Recall\"]",
+   "output": [
+    [
+     "out",
+     "ClassifierMeasurementsObject[2 classes, 5 test examples]"
+    ],
+    [
+     "out",
+     "0.8"
+    ],
+    [
+     "out",
+     "{{2, 1}, {0, 2}}"
+    ],
+    [
+     "out",
+     "<|no -> 0.666667, yes -> 1.|>"
+    ]
+   ]
+  },
+  {
+   "code": "SeedRandom[1];\npts = Join[RandomVariate[NormalDistribution[0, 1], {20, 2}], RandomVariate[NormalDistribution[5, 1], {20, 2}]];\nLength /@ FindClusters[pts, 2]\nTally[ClusteringComponents[pts, 2]]",
+   "output": [
+    [
+     "out",
+     "{20, 20}"
+    ],
+    [
+     "out",
+     "{{1, 20}, {2, 20}}"
+    ]
+   ]
+  },
+  {
+   "code": "PrincipalComponents[{{1, 2}, {2, 4.1}, {3, 5.9}, {4, 8.2}}]",
+   "output": [
+    [
+     "out",
+     "{{-3.39889, -0.00658553}, {-1.07308, -0.0315005}, {0.983263, 0.0754585}, {3.48871, -0.0373725}}"
+    ]
+   ]
+  }
+ ],
+ "38-time-series": [
+  {
+   "code": "ARProcess[{0.6, -0.2}, 1]\nARMAProcess[1, {0.5}, {0.3}, 1]\nSARIMAProcess[{0.3}, 1, {}, {12, {}, 1, {-0.5}}, 1]",
+   "output": [
+    [
+     "out",
+     "ARProcess[{0.6, -0.2}, 1]"
+    ],
+    [
+     "out",
+     "ARMAProcess[1, {0.5}, {0.3}, 1]"
+    ],
+    [
+     "out",
+     "SARIMAProcess[{0.3}, 1, {}, {12, {}, 1, {-0.5}}, 1]"
+    ]
+   ]
+  },
+  {
+   "code": "SeedRandom[7];\nx = RandomFunction[ARProcess[{0.6, -0.2}, 1], {200}];\nListLinePlot[x]",
+   "output": [
+    [
+     "out",
+     "-Graphics-"
+    ]
+   ]
+  },
+  {
+   "code": "CorrelationFunction[ARProcess[{0.6, -0.2}, 1], {4}]\nPartialCorrelationFunction[ARProcess[{0.6, -0.2}, 1], {3}]\nSeedRandom[7]; x = RandomFunction[ARProcess[{0.6, -0.2}, 1], {200}];\nCorrelationFunction[x, {4}]",
+   "output": [
+    [
+     "out",
+     "{1., 0.5, 0.1, -0.04, -0.044}"
+    ],
+    [
+     "out",
+     "{0.5, -0.2, 0.}"
+    ],
+    [
+     "out",
+     "{1., 0.441761, 0.173856, 0.141419, 0.107665}"
+    ]
+   ]
+  },
+  {
+   "code": "SeedRandom[7]; x = RandomFunction[ARProcess[{0.6, -0.2}, 1], {200}];\nm = TimeSeriesModelFit[x]\nm[\"Process\"]\nm[\"ParameterTable\"]\nm[\"CandidateSelectionTable\"]\nTimeSeriesModelFit[x, {\"ARIMA\", {2, 0, 0}}][\"Process\"]",
+   "output": [
+    [
+     "out",
+     "TimeSeriesModel[ARIMA, {1, 0, 0}]"
+    ],
+    [
+     "out",
+     "ARProcess[-0.0631423, {0.444556}, 1.12484]"
+    ],
+    [
+     "out",
+     "     Estimate     Standard Error   z-Statistic   P-Value\nc    -0.0631423   0.0747691        -0.844496     0.398392\na1   0.444556     0.0751276        5.91734       3.2719*10^-9"
+    ],
+    [
+     "out",
+     "     Candidate            AIC\n1    {ARIMA, {1, 0, 0}}   597.324\n2    {ARIMA, {1, 0, 1}}   599.067\n3    {ARIMA, {2, 0, 0}}   599.168\n4    {ARIMA, {3, 0, 0}}   599.481\n5    {ARIMA, {1, 0, 2}}   599.82\n6    {ARIMA, {0, 0, 2}}   600.26\n7    {ARIMA, {2, 0, 1}}   600.727\n8    {ARIMA, {0, 0, 1}}   601.105\n9    {ARIMA, {3, 0, 1}}   601.447\n10   {ARIMA, {0, 0, 3}}   601.455"
+    ],
+    [
+     "out",
+     "ARProcess[-0.0644696, {0.457043, -0.0279762}, 1.12395]"
+    ]
+   ]
+  },
+  {
+   "code": "SeedRandom[7]; x = RandomFunction[ARProcess[{0.6, -0.2}, 1], {200}];\nm = TimeSeriesModelFit[x, {\"AR\", 2}];\nm[201]\nm[\"PredictionLimits\"][201]",
+   "output": [
+    [
+     "out",
+     "-0.741758"
+    ],
+    [
+     "out",
+     "{-2.81965, 1.33613}"
+    ]
+   ]
+  },
+  {
+   "code": "SeedRandom[7]; x = RandomFunction[ARProcess[{0.6, -0.2}, 1], {200}];\nTimeSeriesForecast[TimeSeriesModelFit[x, {\"AR\", 2}], {3}]\nTimeSeriesForecast[ARProcess[{0.6, -0.2}, 1], x, {3}]",
+   "output": [
+    [
+     "out",
+     "{{201, -0.741758}, {202, -0.362221}, {203, -0.209269}}"
+    ],
+    [
+     "out",
+     "{{201, -0.907531}, {202, -0.24952}, {203, 0.0317944}}"
+    ]
+   ]
+  },
+  {
+   "code": "SeedRandom[7]; x = RandomFunction[ARProcess[{0.6, -0.2}, 1], {200}];\nAutocorrelationTest[x]\nAutocorrelationTest[TimeSeriesModelFit[x][\"FitResiduals\"], 10]",
+   "output": [
+    [
+     "out",
+     "1.56252*10^-9"
+    ],
+    [
+     "out",
+     "0.921499"
+    ]
+   ]
+  }
+ ]
+}

@@ -39,9 +39,11 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
                 k.message(name, "nofirst", &format!("{} has zero length and no {} element.", format::standard(x), name.to_lowercase()));
                 return Some(none());
             }
+            // the first and last of an association are values, as in Mathematica
+            let value = |r: &Expr| if x.has_head("Association") && r.args().len() == 2 { r.args()[1].clone() } else { r.clone() };
             Ok(Some(match name {
-                "First" => v[0].clone(),
-                "Last" => v[v.len() - 1].clone(),
+                "First" => value(&v[0]),
+                "Last" => value(&v[v.len() - 1]),
                 "Rest" => x.with_args(v[1..].to_vec()),
                 _ => x.with_args(v[..v.len() - 1].to_vec()),
             }))
@@ -427,19 +429,26 @@ pub fn call(k: &mut Kernel, name: &str, e: &Expr) -> Option<R<Option<Expr>>> {
             }
             Ok(Some(if name == "Nest" { x } else { Expr::list(out) }))
         }
-        "NestWhile" => {
+        "NestWhile" | "NestWhileList" => {
             if !argr(k, e, 3, 4) {
                 return Some(none());
             }
             let max = a.get(3).and_then(|x| x.as_i64()).unwrap_or(i64::MAX);
             let mut x = a[1].clone();
+            let mut out = vec![x.clone()];
             let mut i = 0;
             while i < max && tri!(k.apply(&a[2], vec![x.clone()])).is_true() {
                 tri!(k.check_abort());
                 x = tri!(k.apply(&a[0], vec![x]));
                 i += 1;
+                if name == "NestWhileList" {
+                    if super::too_many(k, name, &[out.len() as i64 + 1]) {
+                        return Some(none());
+                    }
+                    out.push(x.clone());
+                }
             }
-            Ok(Some(x))
+            Ok(Some(if name == "NestWhileList" { Expr::list(out) } else { x }))
         }
         "FixedPoint" | "FixedPointList" => {
             if !argr(k, e, 2, 3) {

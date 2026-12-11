@@ -1,5 +1,6 @@
 % Lemma manual: additions to Pandoc's LaTeX template
 \usepackage{fancyvrb}
+\usepackage{fvextra}
 \usepackage{xcolor}
 \usepackage{titlesec}
 \usepackage{fancyhdr}
@@ -8,7 +9,9 @@
 \definecolor{shadecolor}{HTML}{F5F7FA}
 % outputs: framed on the left, under their input
 \DefineVerbatimEnvironment{lemmaout}{Verbatim}{frame=leftline,framerule=1.6pt,rulecolor=\color{lemmaline},
-  xleftmargin=4pt,framesep=8pt,fontsize=\small,formatcom=\color{lemmaout}}
+  xleftmargin=4pt,framesep=8pt,fontsize=\small,formatcom=\color{lemmaout},breaklines,breakanywhere,breaksymbolleft={}}
+% long input lines wrap instead of running off the page
+\RecustomVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\},breaklines,breakanywhere,breaksymbolleft={}}
 \titleformat{\chapter}[display]{\sffamily\bfseries\Huge}{\large\color{lemmaout}Chapter \thechapter}{0.4em}{}
 \titleformat{\section}{\sffamily\bfseries\Large}{\thesection}{0.8em}{}
 \titleformat{\subsection}{\sffamily\bfseries\large}{}{0em}{}

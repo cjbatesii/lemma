@@ -278,4 +278,4 @@ CholeskyDecomposition[{{4, 2}, {2, 3}}]
 
 ### Matrices on screen
 `MatrixForm` shows a matrix in rows and columns between brackets; see
-[MatrixForm](13-output.html#ref-MatrixForm).
+[MatrixForm](33-output.html#ref-MatrixForm).

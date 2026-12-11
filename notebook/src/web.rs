@@ -24,6 +24,15 @@ pub fn install_files() {
     lemma_kernel::vfs::put("scripts/analyze.wl", include_bytes!("../../examples/scripts/analyze.wl").to_vec());
 }
 
+/// A notebook given in the page address, `#lnb=` followed by the URL-encoded
+/// contents of a .lnb file: the manual's Try it links open examples this way.
+#[cfg(target_arch = "wasm32")]
+pub fn notebook_from_address() -> Option<String> {
+    let hash = web_sys::window()?.location().hash().ok()?;
+    let encoded = hash.strip_prefix("#lnb=")?;
+    js_sys::decode_uri_component(encoded).ok().map(String::from)
+}
+
 /// Hand the browser a file to save.
 #[cfg(target_arch = "wasm32")]
 pub fn download(name: &str, bytes: &[u8], mime: &str) -> Result<(), String> {

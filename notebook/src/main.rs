@@ -155,10 +155,15 @@ impl App {
         if let Some(p) = file {
             app.load_path(p);
         }
-        // the web version opens on the worked data analysis
-        if cfg!(target_arch = "wasm32") {
-            let (name, _, text) = web::EXAMPLES[0];
-            app.load_text(name, text);
+        // the web version opens on a notebook in its address (a Try it link
+        // in the manual), or else on the worked data analysis
+        #[cfg(target_arch = "wasm32")]
+        match web::notebook_from_address() {
+            Some(text) => app.load_text("example.lnb", &text),
+            None => {
+                let (name, _, text) = web::EXAMPLES[0];
+                app.load_text(name, text);
+            }
         }
         app
     }

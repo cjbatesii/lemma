@@ -29,6 +29,7 @@ BUILD = os.path.join(HERE, "_build")
 LOCK = os.path.join(HERE, "examples.lock.json")
 CONSOLE = os.environ.get("LEMMA_CONSOLE") or os.path.join(ROOT, "target", "release", "lemma-console")
 MARK = "@@lemma-manual-block@@"
+NAME = re.compile(r"[$A-Za-z][A-Za-z0-9$]*")
 GRAPHIC_HEADS = ("Graphics", "Graphics3D", "GraphicsRow", "Manipulate")
 
 
@@ -67,9 +68,12 @@ def run_file(name, codes, figdir):
         script.append(f'Print["{MARK}"]')
     # export every graphic output, by its Out number
     heads = " | ".join(GRAPHIC_HEADS)
+    # (a list of graphics is drawn side by side, as the notebook does)
     script.append(
-        f'Do[With[{{g = Out[i]}}, If[MatchQ[Head[g], {heads}], '
-        f'Export["{figdir}/{name}-" <> ToString[i] <> ".svg", g]]], {{i, 1, 5000}}]'
+        f'Do[With[{{g = Out[i]}}, Which[MatchQ[Head[g], {heads}], '
+        f'Export["{figdir}/{name}-" <> ToString[i] <> ".svg", g], '
+        f'MatchQ[g, {{(_Graphics | _Graphics3D)..}}], '
+        f'Export["{figdir}/{name}-" <> ToString[i] <> ".svg", GraphicsRow[g]]]], {{i, 1, 5000}}]'
     )
     r = subprocess.run([CONSOLE], input="\n".join(script) + "\n", capture_output=True, text=True,
                        cwd=os.path.join(ROOT, "examples"), timeout=900)
@@ -118,7 +122,8 @@ def run_blocks(part, name, codes, figdir):
 
 
 def is_graphic(text):
-    return re.fullmatch(r"-(%s)-" % "|".join(GRAPHIC_HEADS), text.strip()) is not None
+    one = r"-(?:%s)-" % "|".join(GRAPHIC_HEADS)
+    return re.fullmatch(r"%s|\{%s(?:, %s)*\}" % (one, one, one), text.strip()) is not None
 
 
 def run_all():
@@ -138,8 +143,9 @@ def run_all():
         it = iter(out)
         results[name] = [next(it) if "noeval" not in b[3] else None for b in bl]
         print(f"  {part}/{name}: {len(run)} examples", file=sys.stderr)
-    # 3D pictures are large as SVG: keep a PNG of them
-    for f in os.listdir(figdir):
+    # 3D pictures are large as SVG: keep a PNG of them (only the site and the
+    # PDF need pictures, so a check can run without rsvg-convert)
+    for f in os.listdir(figdir) if shutil.which("rsvg-convert") else []:
         p = os.path.join(figdir, f)
         if f.endswith(".svg") and os.path.getsize(p) > 300_000:
             subprocess.run(["rsvg-convert", "-z", "1.6", "-o", p[:-4] + ".png", p], check=True)
@@ -240,7 +246,8 @@ def ref_anchors():
             m = re.match(r"^###\s+(.+?)\s*$", line) or re.match(r"^\|\s*`([^`]+)`\s*\|", line)
             if m:
                 for x in re.sub(r"\[.*$", "", m.group(1)).split(","):
-                    out.setdefault(x.strip(), (name, "ref-" + x.strip().replace("$", "S")))
+                    if NAME.fullmatch(x.strip()):
+                        out.setdefault(x.strip(), (name, "ref-" + x.strip().replace("$", "S")))
     return out
 
 
@@ -293,6 +300,8 @@ def render(name, path, results, target, anchors):
     # reference headings get one anchor per name
     def heading(m):
         names = [x.strip() for x in m.group(1).split(",")]
+        if not all(NAME.fullmatch(n) for n in names):
+            return m.group(0)
         extra = "".join(f'[]{{#ref-{n.replace("$", "S")}}}' for n in names[1:])
         return f"### {m.group(1)} {{#ref-{names[0].replace('$', 'S')}}}\n{extra}\n" if extra else f"### {m.group(1)} {{#ref-{names[0].replace('$', 'S')}}}\n"
     if name in {s[1] for s in sources() if s[0] == "reference"}:
@@ -350,7 +359,7 @@ def build_html(results):
         nxt = srcs[i + 1] if i + 1 < len(srcs) else None
         pager = '<nav class="pager">' + (f'<a href="{prev[1]}.html">&larr; {html.escape(title_of(prev[2]))}</a>' if prev else "<span></span>") + \
                 (f'<a href="{nxt[1]}.html">{html.escape(title_of(nxt[2]))} &rarr;</a>' if nxt else "<span></span>") + "</nav>"
-        r = subprocess.run(["pandoc", "-f", "markdown", "-t", "html5", "--template", os.path.join(HERE, "assets", "page.html"),
+        r = subprocess.run(["pandoc", "-f", "markdown-tex_math_dollars", "-t", "html5", "--template", os.path.join(HERE, "assets", "page.html"),
                             "--highlight-style", "tango", "--toc", "--toc-depth", "2",
                             "-V", f"nav={nav_html(name)}", "-V", f"pager={pager}", "-V", f"pagetitle={title_of(path)} - Lemma manual",
                             "-M", f"title={title_of(path)}",
@@ -369,7 +378,7 @@ def build_html(results):
     json.dump(index, open(os.path.join(site, "search-index.json"), "w"), separators=(",", ":"))
     # contents page and the A-to-Z list
     def simple(name, title, body_md):
-        r = subprocess.run(["pandoc", "-f", "markdown", "-t", "html5", "--template", os.path.join(HERE, "assets", "page.html"),
+        r = subprocess.run(["pandoc", "-f", "markdown-tex_math_dollars", "-t", "html5", "--template", os.path.join(HERE, "assets", "page.html"),
                             "-V", f"nav={nav_html(name)}", "-V", "pager=", "-V", f"pagetitle={title}",
                             "-o", os.path.join(site, name + ".html")], input=body_md, text=True, capture_output=True)
         if r.returncode != 0:
@@ -381,7 +390,7 @@ def build_html(results):
     letters = {}
     for n, (page, anchor) in sorted(anchors.items(), key=lambda x: x[0].lstrip("$").lower()):
         letters.setdefault(n.lstrip("$")[0].upper(), []).append(f"[`{n}`]({page}.html#{anchor})")
-    simple("functions", "All functions - Lemma manual", "# All functions, A to Z\n\n" + "\n\n".join(f"## {L}\n\n" + " &nbsp; ".join(v) for L, v in letters.items()))
+    simple("functions", "All functions - Lemma manual", "# All functions, A to Z\n\n" + "\n\n".join(f"## {L}\n\n::: az\n" + " &nbsp; ".join(v) + "\n:::" for L, v in letters.items()))
     print(f"  website: {site}", file=sys.stderr)
 
 
@@ -412,7 +421,7 @@ def build_pdf(results):
     body = "```{=latex}\n\\part{The guide}\n```\n\n" + "\n\n".join(parts)
     open(os.path.join(tex, "manual.md"), "w", encoding="utf-8").write(body)
     version = re.search(r'^version = "([^"]+)"', open(os.path.join(ROOT, "Cargo.toml")).read(), re.M).group(1)
-    r = subprocess.run(["pandoc", "manual.md", "-f", "markdown", "-o", "manual.tex", "--standalone", "--top-level-division=chapter",
+    r = subprocess.run(["pandoc", "manual.md", "-f", "markdown-tex_math_dollars", "-o", "manual.tex", "--standalone", "--top-level-division=chapter",
                         "--toc", "--toc-depth=1", "--highlight-style", "tango", "--pdf-engine=xelatex",
                         "--lua-filter", os.path.join(HERE, "assets", "output.lua"),
                         "-H", os.path.join(HERE, "assets", "header.tex"),

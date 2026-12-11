@@ -856,13 +856,63 @@ property now names the function (`TTest::nprop`).
 Not yet: GARCH, exponential smoothing (Holt-Winters), regression with ARIMA
 errors, and missing values in time series.
 
-## Planned: documentation
+## Round fifteen: the user's manual
 
-- **One source for all documentation.** Each function gets one reference
-  page (usage, options, examples) kept in the repo. From it come the HTML
-  documentation site, a complete PDF user's manual, and help inside the
-  notebook (`?Integrate`). Every example is run by CI and its output checked,
-  so the manual can never show an answer Lemma doesn't give.
+The manual lives in `docs/manual`: fifteen guide chapters (`chapters/`) and
+eighteen function-reference pages (`reference/`), in Markdown. `build.py`
+(Python, standard library only) turns them into a website and a PDF:
+
+- **Every example is run.** Each ```` ```lemma ```` block goes through the
+  console; the output shown is Lemma's own, graphics included (exported as
+  SVG). A guide chapter runs in one session, like a notebook; each reference
+  example runs in a session of its own. Block classes mark the exceptions:
+  `noeval` (shown, not run), `nocheck` (random or timing output), `noweb`
+  (needs a file the web version lacks), `messages` (expects a message) and
+  `unevaluated` (an unevaluated result is the point).
+- **Outputs are locked.** `examples.lock.json` records every output, and
+  `build.py check` (in CI) fails if one changes, if an example sends an
+  unexpected message or comes back unevaluated, or if any name in `Names[]`
+  lacks a reference entry. `build.py update` accepts the changes.
+- **Pages.** Pandoc makes one HTML page per chapter with a side menu,
+  client-side search, an A to Z list of functions, and inline names linked to
+  their entries; each example has a **Try it** link that opens it in the web
+  version (`#lnb=` in the address carries the notebook). The PDF is set with
+  XeLaTeX in TeX Gyre Pagella, justified, with internal links.
+- The Web workflow builds both and publishes them at `/lemma/manual/`.
+
+`Names[]` and `Names["patt"]` were added to list the built-in and defined
+symbols (696 built-ins).
+
+Writing an example for every function was an audit of the whole system.
+These gaps were found and fixed along the way (each covered by
+`kernel/tests/manual.rs`):
+
+- Sin/Cos/Tan/Cot/Sec/Csc of a multiple of Degree are exact when the angle is a multiple of 15 degrees (Sin[30 Degree] = 1/2); others stay, as in Mathematica
+- Floor[x, a] and Ceiling[x, a] (multiples of a)
+- RandomInteger, RandomReal and RandomChoice take dimensions {m, n, ...}
+- RandomChoice[weights -> list, n] draws in proportion to the weights
+- Zeta at negative integers (Zeta[-1] = -1/12); Gamma at negative half-integers and Factorial at half-integers ((1/2)! = Sqrt[Pi]/2)
+- NextPrime[n, k] (the k-th prime after n); GCD and LCM of fractions
+- ExpandAll expands denominators too, as Mathematica does
+- FindRoot solves systems: FindRoot[{eqns}, {{x, x0}, {y, y0}}] (Newton's method with the exact Jacobian and step halving)
+- D of a Piecewise function differentiates each piece
+- Arithmetic on series: sums, products, powers and quotients of SeriesData (s^2, 1/s, s + O[x]^3), and O[x] is a series
+- NIntegrate does multiple integrals: NIntegrate[f, {x, a, b}, {y, c, d}], inner limits may depend on x
+- Total[list, n] and Total[list, Infinity]; Differences[list, n]; Subsets[list, k], Subsets[list, {k}] and {kmin, kmax}
+- Subsets of four or more elements now come in Mathematica's order ({a, b}, {a, c}, {a, d}, {b, c}, ...); before, {b, c} came before {a, d}
+- assoc[key] = value changes or adds a key of an association held in a variable
+- CharacterRange["a", "f"] evaluates to the list of characters (it still works in string patterns)
+- Unevaluated[expr] as an argument passes expr unevaluated (Length[Unevaluated[1 + 2]] is 2), and comes back if nothing applies
+- Replace[expr, rules, levelspec] (n, {n}, {m, n}, Infinity, All)
+- Two definitions with the same left side but different conditions (f[x_] := a /; x > 0 and f[x_] := b /; x < 0) are both kept; the second used to replace the first
+- Operator forms MatchQ[patt], FreeQ[patt] and StringMatchQ[patt]
+- FileNames[patt, dir] lists files in another folder
+- Exact quantiles and medians of exponential, uniform and t distributions (Median[ExponentialDistribution[2]] = Log[2]/2)
+- IndependenceTest[v1, v2] (Mathematica's form) as well as IndependenceTest[{v1, v2}]
+- LinearModelFit takes IncludeConstantBasis -> False (a fit through the origin, with the uncentered R², as in Mathematica)
+- NestWhileList
+- First and Last of an association give values, as in Mathematica (they gave rules)
+- ToUpperCase, ToLowerCase, StringLength, StringReverse and Characters are Listable
 
 ## The web version
 

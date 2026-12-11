@@ -134,7 +134,7 @@ BetaRegularized[0.5, 2, 3]
 ## The error function
 
 ### Erf, Erfc
-`Erf[x]` is the error function, (2/√π)∫₀ˣ e^(-t²) dt, and `Erfc[x]` is
+`Erf[x]` is the error function, 2/√π times the integral of e^(−t²) from 0 to x, and `Erfc[x]` is
 `1 - Erf[x]`, computed directly so that it stays accurate for large x.
 
 ```lemma
@@ -157,7 +157,7 @@ The last line is the familiar 1.96 of a 95% normal interval.
 ## Zeta function, Bernoulli and harmonic numbers
 
 ### Zeta
-`Zeta[s]` is the Riemann zeta function, the sum of 1/kˢ. It is exact at even
+`Zeta[s]` is the Riemann zeta function, the sum of 1/k^s over the positive integers k. It is exact at even
 positive integers and at zero and the negative integers.
 
 ```lemma
@@ -177,7 +177,7 @@ Table[BernoulliB[n], {n, 0, 8}]
 
 ### HarmonicNumber
 `HarmonicNumber[n]` is 1 + 1/2 + … + 1/n; `HarmonicNumber[n, r]` is the sum
-of 1/kʳ.
+of 1/k^r.
 
 ```lemma
 HarmonicNumber[10]

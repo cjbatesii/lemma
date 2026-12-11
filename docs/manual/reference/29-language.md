@@ -57,7 +57,7 @@ LeafCount[1 + a + b^2]
 ```
 
 ### Depth of an expression
-See [Depth](06-lists.html#ref-Depth).
+See [Depth](26-lists.html#ref-Depth).
 
 ## Assignments
 
@@ -326,11 +326,14 @@ Nest[f, x, 3]
 NestList[#^2 &, 2, 3]
 ```
 
-### NestWhile
-`NestWhile[f, x, test]` applies f as long as test is `True`.
+### NestWhile, NestWhileList
+`NestWhile[f, x, test]` applies f as long as test is `True` of the latest
+value; `NestWhileList` gives every value along the way. A fourth argument
+limits the number of steps.
 
 ```lemma
 NestWhile[#/2 &, 96, EvenQ]
+NestWhileList[#/2 &, 96, EvenQ]
 ```
 
 ### FixedPoint, FixedPointList

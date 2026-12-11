@@ -91,7 +91,7 @@ Apart[(x^3 + 1)/(x^2 - 4)]
 ```
 
 ### Numerators and denominators
-See [Numerator, Denominator](01-numbers.html#ref-Numerator).
+See [Numerator, Denominator](21-numbers.html#ref-Numerator).
 
 ## Polynomial structure
 

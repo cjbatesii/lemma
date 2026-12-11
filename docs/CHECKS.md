@@ -11,6 +11,7 @@ what it found.
 | Every push | `cargo test` on Linux and Windows | Regressions in anything a test covers |
 | Every push | Cross-checks against NumPy, SciPy, pandas, SymPy, Python's datetime, openpyxl and sqlite3, including the million-row retail analysis (`validation/run_all.py`) | Wrong answers |
 | Every push | Clippy, Rust's linter; correctness lints fail the build | Code that is very likely a bug |
+| Every push | The manual's 594 examples run and compared with their recorded outputs; every built-in must be documented (`docs/manual/build.py check`) | Changed answers, and documentation that has gone out of date |
 | Weekly, and when dependencies change | `cargo audit` against the RustSec advisory database | Dependencies with known vulnerabilities |
 | Weekly | Fuzzing (`validation/fuzz.py`), with a fresh random seed each week | Inputs that crash or hang the kernel |
 | Weekly | Dependabot | Outdated dependencies, proposed as pull requests |
@@ -48,6 +49,31 @@ notebook can abort it.
   memory, never to the disk.
 
 ## Review log
+
+### 11 December 2026, round fifteen (the user's manual)
+
+Writing the manual meant running an example of every one of the 696
+built-in functions, 594 examples in all, and reading each output against
+what Mathematica gives. It found 26 groups of gaps and wrong answers, all fixed and
+listed in the reference ("Round fifteen"), with regression tests in
+`kernel/tests/manual.rs`. The ones that gave wrong answers rather than no
+answer:
+
+| Finding | Severity | Status |
+|---|---|---|
+| A second conditional definition with the same pattern (`f[x_] := a /; x > 0`, then `f[x_] := b /; x < 0`) silently replaced the first. | Bug (wrong answer) | Fixed: both are kept |
+| `Subsets` of four or more elements came out of order ({b, c} before {a, d}). | Bug (wrong order) | Fixed, and `Subsets[list, {k}]` added |
+| `First` and `Last` of an association gave rules, not values. | Bug (incompatibility) | Fixed |
+| `ExpandAll` left denominators unexpanded. | Bug (incompatibility) | Fixed |
+| `D` of a `Piecewise` function differentiated its conditions as well as its pieces. | Bug (wrong answer) | Fixed |
+| `NextPrime[n, k]` ignored k. | Bug (wrong answer) | Fixed |
+
+The manual's own checks now run on every push (a new CI job): every
+example's output must match the lock file, no example may send an unexpected
+message or come back unevaluated, and every name in `Names[]` must have a
+reference entry. After the fixes: all tests pass, clippy is clean, the
+cross-checks show 0 differences, and the fuzzer finds no crashes in 3,573
+cases (seed 1515).
 
 ### 2 December 2026, first review
 

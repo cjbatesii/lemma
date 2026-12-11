@@ -28,6 +28,17 @@ jobs:
       - name: Build
         working-directory: notebook
         run: trunk build --release --public-url ./
+      # the user's manual (HTML pages and the PDF) is served at /manual/
+      - name: Install the manual's tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends pandoc texlive-xetex texlive-latex-extra \
+            fonts-texgyre fonts-dejavu librsvg2-bin
+      - name: Build the manual
+        run: |
+          cargo build --release -p lemma-console --locked
+          python3 docs/manual/build.py all
+          cp -r docs/manual/_build/site notebook/dist/manual
       - uses: actions/upload-artifact@v4
         with:
           name: lemma-web

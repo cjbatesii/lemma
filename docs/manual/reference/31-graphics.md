@@ -94,10 +94,10 @@ ParametricPlot3D[{Cos[t], Sin[t], t/5}, {t, 0, 6 Pi}]
 
 ### Charts of data
 Charts of data are described with the data functions:
-[DateListPlot](14-data.html#ref-DateListPlot),
-[Histogram](15-statistics.html#ref-Histogram),
-[BarChart](15-statistics.html#ref-BarChart) and
-[BoxWhiskerChart](15-statistics.html#ref-BoxWhiskerChart).
+[DateListPlot](34-data.html#ref-DateListPlot),
+[Histogram](35-statistics.html#ref-Histogram),
+[BarChart](35-statistics.html#ref-BarChart) and
+[BoxWhiskerChart](35-statistics.html#ref-BoxWhiskerChart).
 
 ## Combining graphics
 
@@ -137,7 +137,7 @@ Graphics[{Red, Disk[{0, 0}, 1], Blue, Thick, Circle[{1, 0}, 1], {Green, Point[{0
 y}]`. Point, Line and Polygon also take a list of several.
 
 ```lemma
-Graphics[{Rectangle[{0, 0}, {2, 1}], Red, Arrow[{{0, 0}, {2, 1}}], Black, Text["corner", {2.1, 1.1}],
+Graphics[{LightGray, Rectangle[{0, 0}, {2, 1}], Red, Arrow[{{0, 0}, {2, 1}}], Black, Text["corner", {2.1, 1.1}],
   Blue, Polygon[{{0, 1}, {0.5, 1.5}, {1, 1}}], Green, Line[{{0, -0.5}, {1, -0.2}, {2, -0.5}}]}]
 Graphics[Polygon[{{0, 0}, {1, 0}, {0.5, 1}}, VertexColors -> {Red, Green, Blue}]]
 ```
@@ -332,4 +332,4 @@ Plot3D[x y, {x, -1, 1}, {y, -1, 1}, Mesh -> None, BoxRatios -> {1, 1, 0.5}, Boxe
 
 `Export["name.svg", g]` writes a graphic as an SVG file, which opens in any
 browser and scales without blurring; in the notebook, right-click a graphic to
-save it or copy it as SVG text. See [Export](14-data.html#ref-Export).
+save it or copy it as SVG text. See [Export](34-data.html#ref-Export).

@@ -17,7 +17,7 @@ StandardForm[x^2/3 + Sqrt[y]]
 ```
 
 ### TraditionalForm
-Textbook notation in the notebook: sin²(x), |x|, tan⁻¹(x), binomial
+Textbook notation in the notebook: sin²(x), |x|, tan^−1^(x), binomial
 coefficients and conjugate bars. The console shows it as text.
 
 ```lemma
@@ -58,9 +58,9 @@ TableForm[{{"x", "x^2"}, {1, 1}, {2, 4}, {3, 9}}]
 ```
 
 ### Other forms
-See [FullForm](09-language.html#ref-FullForm), which shows the internal form;
-[HoldForm](09-language.html#ref-HoldForm), which shows an expression without
-evaluating it; and [Style](11-graphics.html#ref-Style), for styled text in
+See [FullForm](29-language.html#ref-FullForm), which shows the internal form;
+[HoldForm](29-language.html#ref-HoldForm), which shows an expression without
+evaluating it; and [Style](31-graphics.html#ref-Style), for styled text in
 graphics.
 
 ```lemma

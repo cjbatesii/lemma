@@ -12,8 +12,9 @@ reference** describes every built-in function, with an example of each.
 Every example in the manual was run by Lemma when the manual was built, and
 the output shown is the output it gave. The build checks the examples again
 on every change to Lemma, so they cannot quietly go out of date. A **Try it**
-link above an example opens it, with the examples before it on the same page,
-in the web version.
+link beside an example opens it in the web version; in a guide chapter it
+brings the chapter's earlier examples too, since an example may build on
+them.
 
 The whole manual is also available as a [PDF](Lemma-Manual.pdf). Press `/`
 to search.

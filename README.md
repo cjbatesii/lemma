@@ -15,6 +15,13 @@ math underneath: exact arithmetic, algebra, calculus, differential equations
 and linear algebra. Results are cross-checked against NumPy, SciPy, pandas,
 statsmodels, scikit-learn and SymPy on every commit.
 
+**[Read the manual](https://cjbatesii.github.io/lemma/manual/)** (or
+[as one PDF](https://cjbatesii.github.io/lemma/manual/Lemma-Manual.pdf)): a
+fifteen-chapter guide, from a first calculation to forecasting, and a
+reference entry for every one of Lemma's 696 built-in functions. All 594
+examples in it are run by Lemma on every commit, and the build fails if any
+output changes or any function is undocumented.
+
 ![Loading and summarizing a dataset in the Lemma notebook](docs/images/data.png)
 
 ## A worked analysis: what predicts diabetes progression?
@@ -229,6 +236,10 @@ cargo run --release -p lemma -- examples/data-analysis.lnb
 
 `cargo run --release -p lemma-console` gives a text prompt instead.
 
+The [manual](https://cjbatesii.github.io/lemma/manual/) starts with
+[Getting started](https://cjbatesii.github.io/lemma/manual/01-getting-started.html);
+each example in it has a **Try it** link that opens it in the web version.
+
 A few lines to try:
 
 ```
@@ -277,7 +288,7 @@ Clippy, Rust's linter, runs on every push, and any warning fails the build.
 
 ## How it's built
 
-About 38,000 lines of Rust in three crates, with no computer-algebra or
+About 42,000 lines of Rust in three crates, with no computer-algebra or
 statistics libraries underneath: the parser, pattern matcher, evaluator,
 polynomial algebra, statistics, date arithmetic and plotting are all written
 here. The only mathematical dependency is `dashu` for big-integer arithmetic;
@@ -298,6 +309,8 @@ notebook/     the notebook window (egui)
 console/      a text front end
 validation/   cross-checks against NumPy, SciPy, pandas, statsmodels, scikit-learn, SymPy, openpyxl and sqlite3
 examples/     sample notebooks, data, and a script with a package (examples/scripts)
+docs/manual/  the user's manual: guide chapters, function reference, and build.py,
+              which runs every example and makes the web pages and the PDF
 ```
 
 Lemma is developed by [@cjbatesii](https://github.com/cjbatesii), who sets
