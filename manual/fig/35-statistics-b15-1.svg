@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="235" viewBox="0 0 400 235" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<path d="M19.16 117.47L379.9 117.47" fill="none" stroke="#737378" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M112.82 117.47L112.82 112.97" fill="none" stroke="#737378" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="112.82" y="120.47" font-size="11" fill="#404045" text-anchor="middle" dy="0.8em">π/2</text>
+<path d="M199.53 117.47L199.53 112.97" fill="none" stroke="#737378" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="199.53" y="120.47" font-size="11" fill="#404045" text-anchor="middle" dy="0.8em">π</text>
+<path d="M286.25 117.47L286.25 112.97" fill="none" stroke="#737378" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="286.25" y="120.47" font-size="11" fill="#404045" text-anchor="middle" dy="0.8em">3π/2</text>
+<path d="M26.1 6L26.1 228.95" fill="none" stroke="#737378" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M26.1 220.69L30.6 220.69" fill="none" stroke="#737378" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="22.1" y="220.69" font-size="11" fill="#404045" text-anchor="end" dy="0.35em">-1</text>
+<path d="M26.1 117.47L30.6 117.47" fill="none" stroke="#737378" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M26.1 14.25L30.6 14.25" fill="none" stroke="#737378" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="22.1" y="14.25" font-size="11" fill="#404045" text-anchor="end" dy="0.35em">1</text>
+<path d="M26.1 117.47L33.66 103.39L39.76 92.2L47.4 78.62L54.27 67.05L61.44 55.81L68.72 45.47L75.27 37.21L81.4 30.51L85.06 27.02L88.72 23.92L92.51 21.16L96.29 18.84L99.74 17.13L101.47 16.42L103.2 15.81L104.79 15.34L106.37 14.95L107.96 14.65L109.55 14.43L111.55 14.28L113.55 14.26L115.55 14.37L117.55 14.63L119.27 14.95L120.99 15.38L122.71 15.9L124.43 16.52L126.38 17.35L128.32 18.29L132.22 20.56L136.03 23.24L139.84 26.38L146.37 32.73L153.68 41.26L160.4 50.27L167.97 61.62L174.82 72.79L182.02 85.27L187.69 95.5L194.45 107.98L201.75 121.61L209.01 135.11L215.53 146.97L222.79 159.69L230.16 171.85L239.01 185.16L245.8 194.2L252.38 201.87L259.61 208.91L263.02 211.7L266.44 214.12L270.19 216.36L272.07 217.31L273.95 218.14L275.83 218.86L277.71 219.46L279.6 219.95L281.48 220.31L283.24 220.54L284.99 220.67L286.74 220.69L288.49 220.61L289.85 220.47L291.21 220.28L292.57 220.02L293.93 219.7L295.78 219.16L297.64 218.51L299.49 217.74L301.35 216.86L304.79 214.93L308.23 212.62L311.96 209.7L315.69 206.36L322.23 199.54L329.03 191.21L336.66 180.57L344.98 167.58L351.48 156.63L358.82 143.63L365.48 131.42L372.96 117.47" fill="none" stroke="#4578c7" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

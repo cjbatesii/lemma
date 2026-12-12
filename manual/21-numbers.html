@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numbers and arithmetic - Lemma manual</title>
+<link rel="stylesheet" href="style.css">
+<style>html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Lemma <span>manual</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search the manual" autocomplete="off"><div id="hits"></div></div>
+  <a class="webapp" href="../">Open the web version</a>
+</header>
+<div class="wrap">
+<nav class="side">
+<div class="navhead">Guide</div><ul>
+<li><a href="01-getting-started.html">Getting started</a></li>
+<li><a href="02-the-language.html">The language</a></li>
+<li><a href="03-numbers.html">Numbers</a></li>
+<li><a href="04-algebra.html">Algebra</a></li>
+<li><a href="05-calculus.html">Calculus</a></li>
+<li><a href="06-graphics.html">Graphics</a></li>
+<li><a href="07-linear-algebra.html">Linear algebra</a></li>
+<li><a href="08-differential-equations.html">Differential equations</a></li>
+<li><a href="09-output.html">Output and formatting</a></li>
+<li><a href="10-data.html">Working with data</a></li>
+<li><a href="11-statistics.html">Statistics and inference</a></li>
+<li><a href="12-programming.html">Programming</a></li>
+<li><a href="13-modeling.html">Modeling and forecasting</a></li>
+<li><a href="14-differences.html">Lemma and Mathematica</a></li>
+<li><a href="15-worked-analyses.html">Worked analyses</a></li>
+</ul>
+<div class="navhead">Function reference</div><ul>
+<li><a class="here" href="21-numbers.html">Numbers and arithmetic</a></li>
+<li><a href="22-functions.html">Elementary and special functions</a></li>
+<li><a href="23-number-theory.html">Number theory</a></li>
+<li><a href="24-algebra.html">Algebra</a></li>
+<li><a href="25-calculus.html">Calculus</a></li>
+<li><a href="26-lists.html">Lists</a></li>
+<li><a href="27-associations.html">Associations and datasets</a></li>
+<li><a href="28-strings.html">Strings and text</a></li>
+<li><a href="29-language.html">The language</a></li>
+<li><a href="30-programming.html">Programming</a></li>
+<li><a href="31-graphics.html">Graphics</a></li>
+<li><a href="32-linear-algebra.html">Linear algebra</a></li>
+<li><a href="33-output.html">Output forms</a></li>
+<li><a href="34-data.html">Data: files, dates and databases</a></li>
+<li><a href="35-statistics.html">Descriptive statistics and charts</a></li>
+<li><a href="36-probability.html">Probability and statistical inference</a></li>
+<li><a href="37-models.html">Models, classifiers and clusters</a></li>
+<li><a href="38-time-series.html">Time series and forecasting</a></li>
+</ul>
+<div class="navhead">More</div><ul><li><a href="functions.html">All functions, A to Z</a></li><li><a href="Lemma-Manual.pdf">The whole manual as a PDF</a></li><li><a href="../">The web version</a></li><li><a href="https://github.com/cjbatesii/lemma">Source on GitHub</a></li></ul>
+</nav>
+<main>
+<h1 class="title">Numbers and arithmetic</h1>
+<details class="toc" open><summary>On this page</summary><ul>
+<li><a href="#arithmetic" id="toc-arithmetic">Arithmetic</a></li>
+<li><a href="#number-types" id="toc-number-types">Number types</a></li>
+<li><a href="#constants" id="toc-constants">Constants</a></li>
+<li><a href="#rounding-and-remainders"
+id="toc-rounding-and-remainders">Rounding and remainders</a></li>
+<li><a href="#complex-numbers" id="toc-complex-numbers">Complex
+numbers</a></li>
+<li><a href="#tests-on-numbers" id="toc-tests-on-numbers">Tests on
+numbers</a></li>
+<li><a href="#random-numbers" id="toc-random-numbers">Random
+numbers</a></li>
+</ul></details>
+<p>Lemma computes exactly whenever its inputs are exact: integers of any
+size, fractions, radicals and symbolic constants stay as they are. A
+number with a decimal point is a machine real (about 16 significant
+digits), and anything combined with one becomes a machine real too.
+<code>N</code> turns an exact result into a decimal.</p>
+<h2 id="arithmetic">Arithmetic</h2>
+<h3 id="ref-Plus">Plus</h3>
+<p><code>a + b + ...</code> or <code>Plus[a, b, ...]</code> adds. Exact
+numbers give exact sums, and like terms are collected.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%221%2F2%20%2B%201%2F3%5Cn2%20x%20%2B%203%20x%20%2B%20y%5Cn%7B1%2C%202%2C%203%7D%20%2B%2010%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span><span class="sc">/</span><span class="dv">2</span> <span class="sc">+</span> <span class="dv">1</span><span class="sc">/</span><span class="dv">3</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span> <span class="fu">x</span> <span class="sc">+</span> <span class="dv">3</span> <span class="fu">x</span> <span class="sc">+</span> <span class="fu">y</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">}</span> <span class="sc">+</span> <span class="dv">10</span></span></code></pre></div>
+<pre class="output"><code>5/6
+5 x + y
+{11, 12, 13}</code></pre>
+<h3 id="ref-Subtract">Subtract</h3>
+<p><code>a - b</code> is <code>Plus[a, Times[-1, b]]</code>;
+<code>Subtract[a, b]</code> is the same.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Subtract%5B10%2C%204%5D%5Cnx%20-%20x%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Subtract</span><span class="op">[</span><span class="dv">10</span><span class="op">,</span> <span class="dv">4</span><span class="op">]</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">x</span> <span class="sc">-</span> <span class="fu">x</span></span></code></pre></div>
+<pre class="output"><code>6
+0</code></pre>
+<h3 id="ref-Minus">Minus</h3>
+<p><code>-a</code> is <code>Times[-1, a]</code>. <code>Minus[a]</code>
+gives the same.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Minus%5B5%5D%5Cn-%28x%20-%20y%29%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Minus</span><span class="op">[</span><span class="dv">5</span><span class="op">]</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="sc">-</span>(<span class="fu">x</span> <span class="sc">-</span> <span class="fu">y</span>)</span></code></pre></div>
+<pre class="output"><code>-5
+-x + y</code></pre>
+<h3 id="ref-Times">Times</h3>
+<p><code>a b</code> (a space), <code>a*b</code> or
+<code>Times[a, b, ...]</code> multiplies. Powers of the same base
+combine.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%223%20x%20x%5E2%5Cn2%2F3%20%2A%209%2F4%5Cn%7B1%2C%202%2C%203%7D%20%7B4%2C%205%2C%206%7D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dv">3</span> <span class="fu">x</span> <span class="fu">x</span><span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span><span class="sc">/</span><span class="dv">3</span> <span class="sc">*</span> <span class="dv">9</span><span class="sc">/</span><span class="dv">4</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">}</span> <span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">6</span><span class="op">}</span></span></code></pre></div>
+<pre class="output"><code>3 x^3
+3/2
+{4, 10, 18}</code></pre>
+<h3 id="ref-Divide">Divide</h3>
+<p><code>a/b</code> is <code>Times[a, Power[b, -1]]</code>. Dividing
+integers gives an exact fraction in lowest terms.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Divide%5B12%2C%2018%5D%5Cnx%5E5%2Fx%5E2%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Divide</span><span class="op">[</span><span class="dv">12</span><span class="op">,</span> <span class="dv">18</span><span class="op">]</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">x</span><span class="sc">^</span><span class="dv">5</span><span class="sc">/</span><span class="fu">x</span><span class="sc">^</span><span class="dv">2</span></span></code></pre></div>
+<pre class="output"><code>2/3
+x^3</code></pre>
+<h3 id="ref-Power">Power</h3>
+<p><code>a^b</code> or <code>Power[a, b]</code>. Integer powers of exact
+numbers are exact; roots of integers are simplified as far as they go
+(<code>(-8)^(1/3)</code> stays as it is, where Mathematica writes
+<code>2 (-1)^(1/3)</code>); <code>0^-1</code> is
+<code>ComplexInfinity</code>, with a message.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%222%5E100%5Cn8%5E%281%2F3%29%5Cn4%5E%28-1%2F2%29%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span><span class="sc">^</span><span class="dv">100</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="dv">8</span><span class="sc">^</span>(<span class="dv">1</span><span class="sc">/</span><span class="dv">3</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="dv">4</span><span class="sc">^</span>(<span class="sc">-</span><span class="dv">1</span><span class="sc">/</span><span class="dv">2</span>)</span></code></pre></div>
+<pre class="output"><code>1267650600228229401496703205376
+2
+1/2</code></pre>
+<h3 id="ref-Sqrt">Sqrt</h3>
+<p><code>Sqrt[x]</code> is <code>x^(1/2)</code>. Square factors come out
+of integers, and the square root of a negative number is imaginary.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Sqrt%5B72%5D%5CnSqrt%5B-4%5D%5CnSqrt%5B2.0%5D%5CnSqrt%5Bx%5E2%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Sqrt</span><span class="op">[</span><span class="dv">72</span><span class="op">]</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Sqrt</span><span class="op">[</span><span class="sc">-</span><span class="dv">4</span><span class="op">]</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Sqrt</span><span class="op">[</span><span class="fl">2.0</span><span class="op">]</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Sqrt</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="dv">2</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>6 Sqrt[2]
+2 I
+1.41421
+Sqrt[x^2]</code></pre>
+<p><code>Sqrt[x^2]</code> stays as it is, since it is <code>-x</code>
+when <code>x</code> is negative.</p>
+<h3 id="ref-Abs">Abs, Sign</h3>
+<p><span id="ref-Sign"></span> <code>Abs[x]</code> is the absolute value
+(the modulus, for complex numbers). <code>Sign[x]</code> is -1, 0 or 1
+for real numbers and <code>x/Abs[x]</code> for complex ones.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Abs%5B-7%2F2%5D%5CnAbs%5B3%20%2B%204%20I%5D%5CnSign%5B%7B-2.5%2C%200%2C%203%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Abs</span><span class="op">[</span><span class="sc">-</span><span class="dv">7</span><span class="sc">/</span><span class="dv">2</span><span class="op">]</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Abs</span><span class="op">[</span><span class="dv">3</span> <span class="sc">+</span> <span class="dv">4</span> <span class="fu">I</span><span class="op">]</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Sign</span><span class="op">[{</span><span class="sc">-</span><span class="fl">2.5</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">3</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>7/2
+5
+{-1, 0, 1}</code></pre>
+<h2 id="number-types">Number types</h2>
+<h3 id="ref-Integer">Integer, Rational, Real, Complex</h3>
+<p><span id="ref-Rational"></span><span id="ref-Real"></span><span
+id="ref-Complex"></span> The heads of the four kinds of number. They are
+used in patterns, such as <code>x_Integer</code>, and returned by
+<code>Head</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Head%20%2F%40%20%7B3%2C%203%2F4%2C%200.75%2C%201%20%2B%202%20I%7D%5Cnf%5Bn_Integer%5D%20%3A%3D%20%5C%22an%20integer%5C%22%3B%20f%5Bx_Real%5D%20%3A%3D%20%5C%22a%20real%5C%22%5Cn%7Bf%5B2%5D%2C%20f%5B2.0%5D%2C%20f%5Bx%5D%7D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Head</span> <span class="sc">/</span>@ <span class="op">{</span><span class="dv">3</span><span class="op">,</span> <span class="dv">3</span><span class="sc">/</span><span class="dv">4</span><span class="op">,</span> <span class="fl">0.75</span><span class="op">,</span> <span class="dv">1</span> <span class="sc">+</span> <span class="dv">2</span> <span class="fu">I</span><span class="op">}</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">f</span><span class="op">[</span><span class="at">n_</span>Integer<span class="op">]</span> <span class="ex">:=</span> <span class="st">&quot;an integer&quot;</span>; <span class="fu">f</span><span class="op">[</span><span class="at">x_</span>Real<span class="op">]</span> <span class="ex">:=</span> <span class="st">&quot;a real&quot;</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="op">{</span><span class="fu">f</span><span class="op">[</span><span class="dv">2</span><span class="op">],</span> <span class="fu">f</span><span class="op">[</span><span class="fl">2.0</span><span class="op">],</span> <span class="fu">f</span><span class="op">[</span><span class="fu">x</span><span class="op">]}</span></span></code></pre></div>
+<pre class="output"><code>{Integer, Rational, Real, Complex}
+{an integer, a real, f[x]}</code></pre>
+<h3 id="ref-Numerator">Numerator, Denominator</h3>
+<p><span id="ref-Denominator"></span> The top and bottom of a fraction,
+including a fraction of expressions.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Numerator%5B6%2F8%5D%5CnDenominator%5B%28x%20%2B%201%29%2F%28x%20-%201%29%5E2%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Numerator</span><span class="op">[</span><span class="dv">6</span><span class="sc">/</span><span class="dv">8</span><span class="op">]</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Denominator</span><span class="op">[</span>(<span class="fu">x</span> <span class="sc">+</span> <span class="dv">1</span>)<span class="sc">/</span>(<span class="fu">x</span> <span class="sc">-</span> <span class="dv">1</span>)<span class="sc">^</span><span class="dv">2</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>3
+(-1 + x)^2</code></pre>
+<h3 id="ref-N">N</h3>
+<p><code>N[expr]</code> gives a machine-precision decimal approximation.
+The console and the notebook show six significant digits;
+<code>InputForm</code> shows them all.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22N%5BPi%5D%5CnN%5BSqrt%5B2%5D%20%2B%201%2F3%5D%5CnN%5B%7B1%2F7%2C%20E%2C%20Zeta%5B3%5D%7D%5D%5CnInputForm%5BN%5B1%2F7%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">N</span><span class="op">[</span><span class="fu">Pi</span><span class="op">]</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">N</span><span class="op">[</span><span class="fu">Sqrt</span><span class="op">[</span><span class="dv">2</span><span class="op">]</span> <span class="sc">+</span> <span class="dv">1</span><span class="sc">/</span><span class="dv">3</span><span class="op">]</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">N</span><span class="op">[{</span><span class="dv">1</span><span class="sc">/</span><span class="dv">7</span><span class="op">,</span> <span class="fu">E</span><span class="op">,</span> <span class="fu">Zeta</span><span class="op">[</span><span class="dv">3</span><span class="op">]}]</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="fu">InputForm</span><span class="op">[</span><span class="fu">N</span><span class="op">[</span><span class="dv">1</span><span class="sc">/</span><span class="dv">7</span><span class="op">]]</span></span></code></pre></div>
+<pre class="output"><code>3.14159
+1.74755
+{0.142857, 2.71828, 1.20206}
+0.14285714285714285</code></pre>
+<p>Lemma does not do arbitrary-precision arithmetic:
+<code>N[expr, n]</code> with more than machine precision gives the
+machine result with an <code>N::prec</code> message.</p>
+<h3 id="ref-Chop">Chop</h3>
+<p><code>Chop[expr]</code> replaces machine numbers closer to zero than
+10^-10 with exact 0; <code>Chop[expr, tol]</code> uses another
+tolerance. Useful for tidying the small rounding errors of numerical
+results.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Chop%5B%7B1.0%2C%202.0%2A%5E-15%2C%203.5%7D%5D%5CnChop%5BExp%5BI%20Pi%20%2B%200.0%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Chop</span><span class="op">[{</span><span class="fl">1.0</span><span class="op">,</span> <span class="fl">2.0</span><span class="sc">*^-</span><span class="dv">15</span><span class="op">,</span> <span class="fl">3.5</span><span class="op">}]</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Chop</span><span class="op">[</span><span class="fu">Exp</span><span class="op">[</span><span class="fu">I</span> <span class="fu">Pi</span> <span class="sc">+</span> <span class="fl">0.0</span><span class="op">]]</span></span></code></pre></div>
+<pre class="output"><code>{1., 0, 3.5}
+-1.</code></pre>
+<h2 id="constants">Constants</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Name</th>
+<th>Value</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span id="ref-Pi"></span><code>Pi</code></td>
+<td>π = 3.14159…</td>
+<td>ratio of a circle’s circumference to its diameter</td>
+</tr>
+<tr>
+<td><span id="ref-E"></span><code>E</code></td>
+<td>e = 2.71828…</td>
+<td>base of natural logarithms</td>
+</tr>
+<tr>
+<td><span id="ref-I"></span><code>I</code></td>
+<td>i</td>
+<td>the imaginary unit, <code>I^2 == -1</code></td>
+</tr>
+<tr>
+<td><span id="ref-Degree"></span><code>Degree</code></td>
+<td>π/180</td>
+<td>one degree in radians, so <code>30 Degree</code> is π/6</td>
+</tr>
+<tr>
+<td><span id="ref-GoldenRatio"></span><code>GoldenRatio</code></td>
+<td>(1 + √5)/2 = 1.61803…</td>
+<td></td>
+</tr>
+<tr>
+<td><span id="ref-EulerGamma"></span><code>EulerGamma</code></td>
+<td>γ = 0.577216…</td>
+<td>Euler’s constant</td>
+</tr>
+<tr>
+<td><span id="ref-Catalan"></span><code>Catalan</code></td>
+<td>0.915966…</td>
+<td>Catalan’s constant</td>
+</tr>
+<tr>
+<td><span id="ref-Infinity"></span><code>Infinity</code></td>
+<td>∞</td>
+<td>positive infinity; <code>-Infinity</code> is negative</td>
+</tr>
+<tr>
+<td><span
+id="ref-ComplexInfinity"></span><code>ComplexInfinity</code></td>
+<td></td>
+<td>an infinite quantity of unknown direction, such as
+<code>1/0</code></td>
+</tr>
+<tr>
+<td><span id="ref-Indeterminate"></span><code>Indeterminate</code></td>
+<td></td>
+<td>a result that has no value, such as <code>0/0</code></td>
+</tr>
+</tbody>
+</table>
+<p>The constants are exact: they stay as symbols until <code>N</code>
+gives them a value.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Sin%5B30%20Degree%5D%5CnN%5B%7BPi%2C%20E%2C%20GoldenRatio%2C%20EulerGamma%2C%20Catalan%7D%5D%5CnI%5E2%5CnInfinity%20-%205%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Sin</span><span class="op">[</span><span class="dv">30</span> <span class="fu">Degree</span><span class="op">]</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">N</span><span class="op">[{</span><span class="fu">Pi</span><span class="op">,</span> <span class="fu">E</span><span class="op">,</span> <span class="fu">GoldenRatio</span><span class="op">,</span> <span class="fu">EulerGamma</span><span class="op">,</span> <span class="fu">Catalan</span><span class="op">}]</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="fu">I</span><span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Infinity</span> <span class="sc">-</span> <span class="dv">5</span></span></code></pre></div>
+<pre class="output"><code>1/2
+{3.14159, 2.71828, 1.61803, 0.577216, 0.915966}
+-1
+Infinity</code></pre>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%221%2F0%5Cn0%2F0%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span><span class="sc">/</span><span class="dv">0</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="dv">0</span><span class="sc">/</span><span class="dv">0</span></span></code></pre></div>
+<pre class="output"><code>Power::infy: Infinite expression 1/0 encountered.
+ComplexInfinity
+Power::infy: Infinite expression 1/0 encountered.
+Infinity::indet: Indeterminate expression 0 Infinity encountered.
+Indeterminate</code></pre>
+<h2 id="rounding-and-remainders">Rounding and remainders</h2>
+<h3 id="ref-Round">Round, Floor, Ceiling</h3>
+<p><span id="ref-Floor"></span><span id="ref-Ceiling"></span>
+<code>Round[x]</code> is the nearest integer (halves go to the even
+neighbour, as in Mathematica). <code>Floor[x]</code> rounds down and
+<code>Ceiling[x]</code> rounds up. With a second argument they round to
+a multiple of it.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Round%5B%7B2.5%2C%203.5%2C%20-2.5%2C%202.6%7D%5D%5CnFloor%5B-7%2F2%5D%5CnCeiling%5B7%2F2%5D%5CnRound%5B123.456%2C%200.1%5D%5CnFloor%5B17%2C%205%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Round</span><span class="op">[{</span><span class="fl">2.5</span><span class="op">,</span> <span class="fl">3.5</span><span class="op">,</span> <span class="sc">-</span><span class="fl">2.5</span><span class="op">,</span> <span class="fl">2.6</span><span class="op">}]</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Floor</span><span class="op">[</span><span class="sc">-</span><span class="dv">7</span><span class="sc">/</span><span class="dv">2</span><span class="op">]</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Ceiling</span><span class="op">[</span><span class="dv">7</span><span class="sc">/</span><span class="dv">2</span><span class="op">]</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Round</span><span class="op">[</span><span class="fl">123.456</span><span class="op">,</span> <span class="fl">0.1</span><span class="op">]</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="fu">Floor</span><span class="op">[</span><span class="dv">17</span><span class="op">,</span> <span class="dv">5</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{2, 4, -2, 3}
+-4
+4
+123.5
+15</code></pre>
+<h3 id="ref-IntegerPart">IntegerPart, FractionalPart</h3>
+<p><span id="ref-FractionalPart"></span> The integer part keeps the sign
+and drops the fraction (rounds toward zero); the fractional part is what
+is left.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22IntegerPart%5B%7B-7%2F2%2C%202.75%7D%5D%5CnFractionalPart%5B%7B-7%2F2%2C%202.75%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb31"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">IntegerPart</span><span class="op">[{</span><span class="sc">-</span><span class="dv">7</span><span class="sc">/</span><span class="dv">2</span><span class="op">,</span> <span class="fl">2.75</span><span class="op">}]</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="fu">FractionalPart</span><span class="op">[{</span><span class="sc">-</span><span class="dv">7</span><span class="sc">/</span><span class="dv">2</span><span class="op">,</span> <span class="fl">2.75</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>{-3, 2}
+{-1/2, 0.75}</code></pre>
+<h3 id="ref-Mod">Mod, Quotient</h3>
+<p><span id="ref-Quotient"></span> <code>Mod[m, n]</code> is the
+remainder on dividing m by n, with the sign of n.
+<code>Quotient[m, n]</code> is the integer part of m/n, rounded down, so
+<code>m == n Quotient[m, n] + Mod[m, n]</code>.
+<code>Mod[m, n, d]</code> gives a result between d and d + n - 1.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Mod%5B17%2C%205%5D%5CnMod%5B-17%2C%205%5D%5CnQuotient%5B-17%2C%205%5D%5CnMod%5B10%2C%203%2C%201%5D%5CnMod%5B7.5%2C%202%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb33"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Mod</span><span class="op">[</span><span class="dv">17</span><span class="op">,</span> <span class="dv">5</span><span class="op">]</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Mod</span><span class="op">[</span><span class="sc">-</span><span class="dv">17</span><span class="op">,</span> <span class="dv">5</span><span class="op">]</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Quotient</span><span class="op">[</span><span class="sc">-</span><span class="dv">17</span><span class="op">,</span> <span class="dv">5</span><span class="op">]</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Mod</span><span class="op">[</span><span class="dv">10</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">1</span><span class="op">]</span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a><span class="fu">Mod</span><span class="op">[</span><span class="fl">7.5</span><span class="op">,</span> <span class="dv">2</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>2
+3
+-4
+1
+1.5</code></pre>
+<h3 id="ref-Max">Max, Min</h3>
+<p><span id="ref-Min"></span> The largest and smallest of their
+arguments, which may be lists, at any depth. <code>Max[]</code> is
+<code>-Infinity</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Max%5B3%2C%207%2C%202%5D%5CnMin%5B%7B4%2C%201%7D%2C%20%7B9%2C%200.5%7D%5D%5CnMax%5Bx%2C%203%2C%205%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb35"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Max</span><span class="op">[</span><span class="dv">3</span><span class="op">,</span> <span class="dv">7</span><span class="op">,</span> <span class="dv">2</span><span class="op">]</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Min</span><span class="op">[{</span><span class="dv">4</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="op">{</span><span class="dv">9</span><span class="op">,</span> <span class="fl">0.5</span><span class="op">}]</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Max</span><span class="op">[</span><span class="fu">x</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">5</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>7
+0.5
+Max[5, x]</code></pre>
+<h2 id="complex-numbers">Complex numbers</h2>
+<h3 id="ref-Re">Re, Im, Arg, Conjugate</h3>
+<p><span id="ref-Im"></span><span id="ref-Arg"></span><span
+id="ref-Conjugate"></span> The real part, imaginary part, argument
+(angle, between -π and π) and complex conjugate. They evaluate for real
+symbolic constants too.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22z%20%3D%203%20%2B%204%20I%3B%5Cn%7BRe%5Bz%5D%2C%20Im%5Bz%5D%2C%20Abs%5Bz%5D%2C%20Arg%5Bz%5D%2C%20Conjugate%5Bz%5D%7D%5CnArg%5B-1%5D%5Cn%281%20%2B%20I%29%5E8%5CnSqrt%5B-2.0%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb37"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">z</span> <span class="ex">=</span> <span class="dv">3</span> <span class="sc">+</span> <span class="dv">4</span> <span class="fu">I</span>;</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="op">{</span><span class="fu">Re</span><span class="op">[</span><span class="fu">z</span><span class="op">],</span> <span class="fu">Im</span><span class="op">[</span><span class="fu">z</span><span class="op">],</span> <span class="fu">Abs</span><span class="op">[</span><span class="fu">z</span><span class="op">],</span> <span class="fu">Arg</span><span class="op">[</span><span class="fu">z</span><span class="op">],</span> <span class="fu">Conjugate</span><span class="op">[</span><span class="fu">z</span><span class="op">]}</span></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Arg</span><span class="op">[</span><span class="sc">-</span><span class="dv">1</span><span class="op">]</span></span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>(<span class="dv">1</span> <span class="sc">+</span> <span class="fu">I</span>)<span class="sc">^</span><span class="dv">8</span></span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a><span class="fu">Sqrt</span><span class="op">[</span><span class="sc">-</span><span class="fl">2.0</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{3, 4, 5, ArcTan[4/3], 3 - 4 I}
+Pi
+16
+0. + 1.41421 I</code></pre>
+<h2 id="tests-on-numbers">Tests on numbers</h2>
+<h3 id="ref-IntegerQ">IntegerQ, EvenQ, OddQ</h3>
+<p><span id="ref-EvenQ"></span><span id="ref-OddQ"></span>
+<code>True</code> if the argument is an integer, an even integer or an
+odd integer. They test what the expression is now, not what it might
+become, so <code>IntegerQ[n]</code> is <code>False</code> for a symbol
+<code>n</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22IntegerQ%20%2F%40%20%7B4%2C%204.0%2C%204%2F2%2C%20n%7D%5CnSelect%5BRange%5B10%5D%2C%20EvenQ%5D%5CnOddQ%5B7%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb39"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">IntegerQ</span> <span class="sc">/</span>@ <span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="fl">4.0</span><span class="op">,</span> <span class="dv">4</span><span class="sc">/</span><span class="dv">2</span><span class="op">,</span> <span class="fu">n</span><span class="op">}</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Select</span><span class="op">[</span><span class="fu">Range</span><span class="op">[</span><span class="dv">10</span><span class="op">],</span> <span class="fu">EvenQ</span><span class="op">]</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a><span class="fu">OddQ</span><span class="op">[</span><span class="dv">7</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{True, False, True, False}
+{2, 4, 6, 8, 10}
+True</code></pre>
+<h3 id="ref-NumberQ">NumberQ, NumericQ</h3>
+<p><span id="ref-NumericQ"></span> <code>NumberQ[x]</code> is
+<code>True</code> for an explicit number. <code>NumericQ[x]</code> is
+also <code>True</code> for anything that <code>N</code> would turn into
+a number, such as <code>Pi</code> or <code>Sqrt[2]</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22%7BNumberQ%5BPi%5D%2C%20NumericQ%5BPi%5D%2C%20NumericQ%5BSin%5B1%5D%20%2B%20E%5D%2C%20NumericQ%5Bx%20%2B%201%5D%7D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb41"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="op">{</span><span class="fu">NumberQ</span><span class="op">[</span><span class="fu">Pi</span><span class="op">],</span> <span class="fu">NumericQ</span><span class="op">[</span><span class="fu">Pi</span><span class="op">],</span> <span class="fu">NumericQ</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="sc">+</span> <span class="fu">E</span><span class="op">],</span> <span class="fu">NumericQ</span><span class="op">[</span><span class="fu">x</span> <span class="sc">+</span> <span class="dv">1</span><span class="op">]}</span></span></code></pre></div>
+<pre class="output"><code>{False, True, True, False}</code></pre>
+<h3 id="ref-Positive">Positive, Negative, NonNegative, NonPositive</h3>
+<p><span id="ref-Negative"></span><span
+id="ref-NonNegative"></span><span id="ref-NonPositive"></span> Signs of
+numbers and numeric expressions; they stay unevaluated for symbols.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22%7BPositive%5BPi%20-%203%5D%2C%20Negative%5B-1%2F2%5D%2C%20NonNegative%5B0%5D%2C%20NonPositive%5B2%5D%7D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb43"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="op">{</span><span class="fu">Positive</span><span class="op">[</span><span class="fu">Pi</span> <span class="sc">-</span> <span class="dv">3</span><span class="op">],</span> <span class="fu">Negative</span><span class="op">[</span><span class="sc">-</span><span class="dv">1</span><span class="sc">/</span><span class="dv">2</span><span class="op">],</span> <span class="fu">NonNegative</span><span class="op">[</span><span class="dv">0</span><span class="op">],</span> <span class="fu">NonPositive</span><span class="op">[</span><span class="dv">2</span><span class="op">]}</span></span></code></pre></div>
+<pre class="output"><code>{True, True, True, False}</code></pre>
+<h3 id="ref-Boole">Boole</h3>
+<p><code>Boole[True]</code> is 1 and <code>Boole[False]</code> is 0,
+which turns conditions into counts.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Boole%5B%7BTrue%2C%20False%2C%20True%7D%5D%5CnTotal%5BBoole%5BPrimeQ%5BRange%5B100%5D%5D%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb45"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Boole</span><span class="op">[{</span><span class="cn">True</span><span class="op">,</span> <span class="cn">False</span><span class="op">,</span> <span class="cn">True</span><span class="op">}]</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Total</span><span class="op">[</span><span class="fu">Boole</span><span class="op">[</span><span class="fu">PrimeQ</span><span class="op">[</span><span class="fu">Range</span><span class="op">[</span><span class="dv">100</span><span class="op">]]]]</span></span></code></pre></div>
+<pre class="output"><code>{1, 0, 1}
+25</code></pre>
+<h2 id="random-numbers">Random numbers</h2>
+<h3 id="ref-RandomInteger">RandomInteger, RandomReal</h3>
+<p><span id="ref-RandomReal"></span> <code>RandomInteger[n]</code> is an
+integer from 0 to n, <code>RandomInteger[{a, b}]</code> one from a to b;
+<code>RandomReal[]</code> is a real between 0 and 1,
+<code>RandomReal[{a, b}]</code> one between a and b. A second argument
+asks for n of them, or an array of the given dimensions.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22RandomInteger%5B%7B1%2C%206%7D%2C%2010%5D%5CnRandomReal%5B%7B0%2C%201%7D%2C%20%7B2%2C%203%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb47"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">RandomInteger</span><span class="op">[{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">6</span><span class="op">},</span> <span class="dv">10</span><span class="op">]</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="fu">RandomReal</span><span class="op">[{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>{1, 3, 6, 1, 6, 6, 5, 5, 4, 5}
+{{0.38613, 0.455416, 0.0567602}, {0.922492, 0.718806, 0.109268}}</code></pre>
+<h3 id="ref-SeedRandom">SeedRandom</h3>
+<p><code>SeedRandom[n]</code> starts the random number generator from a
+fixed seed, so the numbers that follow are the same every time. (They
+are not the numbers Mathematica would give for the same seed.)</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22SeedRandom%5B42%5D%3B%20a%20%3D%20RandomInteger%5B100%2C%205%5D%3B%5CnSeedRandom%5B42%5D%3B%20b%20%3D%20RandomInteger%5B100%2C%205%5D%3B%5Cna%20%3D%3D%20b%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb49"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">SeedRandom</span><span class="op">[</span><span class="dv">42</span><span class="op">]</span>; <span class="fu">a</span> <span class="ex">=</span> <span class="fu">RandomInteger</span><span class="op">[</span><span class="dv">100</span><span class="op">,</span> <span class="dv">5</span><span class="op">]</span>;</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="fu">SeedRandom</span><span class="op">[</span><span class="dv">42</span><span class="op">]</span>; <span class="fu">b</span> <span class="ex">=</span> <span class="fu">RandomInteger</span><span class="op">[</span><span class="dv">100</span><span class="op">,</span> <span class="dv">5</span><span class="op">]</span>;</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a><span class="fu">a</span> <span class="ex">==</span> <span class="fu">b</span></span></code></pre></div>
+<pre class="output"><code>True</code></pre>
+<h3 id="ref-RandomChoice">RandomChoice, RandomSample</h3>
+<p><span id="ref-RandomSample"></span>
+<code>RandomChoice[list, n]</code> picks n elements with replacement
+(the same one can come up again); <code>RandomSample[list, n]</code>
+picks n different elements, and <code>RandomSample[list]</code> shuffles
+the whole list. <code>RandomChoice[weights -&gt; list, n]</code> picks
+in proportion to the weights.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22RandomChoice%5B%7B%5C%22heads%5C%22%2C%20%5C%22tails%5C%22%7D%2C%208%5D%5CnRandomSample%5BRange%5B10%5D%5D%5CnRandomChoice%5B%7B0.9%2C%200.1%7D%20-%3E%20%7B%5C%22ok%5C%22%2C%20%5C%22defect%5C%22%7D%2C%2010%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb51"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">RandomChoice</span><span class="op">[{</span><span class="st">&quot;heads&quot;</span><span class="op">,</span> <span class="st">&quot;tails&quot;</span><span class="op">},</span> <span class="dv">8</span><span class="op">]</span></span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a><span class="fu">RandomSample</span><span class="op">[</span><span class="fu">Range</span><span class="op">[</span><span class="dv">10</span><span class="op">]]</span></span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a><span class="fu">RandomChoice</span><span class="op">[{</span><span class="fl">0.9</span><span class="op">,</span> <span class="fl">0.1</span><span class="op">}</span> <span class="ot">-&gt;</span> <span class="op">{</span><span class="st">&quot;ok&quot;</span><span class="op">,</span> <span class="st">&quot;defect&quot;</span><span class="op">},</span> <span class="dv">10</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{tails, tails, heads, tails, tails, heads, heads, heads}
+{5, 1, 9, 10, 7, 6, 2, 3, 4, 8}
+{ok, ok, ok, ok, ok, defect, ok, ok, ok, ok}</code></pre>
+<nav class="pager"><a href="15-worked-analyses.html">&larr; Worked analyses</a><a href="22-functions.html">Elementary and special functions &rarr;</a></nav>
+</main>
+</div>
+<script src="search.js"></script>
+</body>
+</html>

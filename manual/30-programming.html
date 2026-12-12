@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programming - Lemma manual</title>
+<link rel="stylesheet" href="style.css">
+<style>html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Lemma <span>manual</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search the manual" autocomplete="off"><div id="hits"></div></div>
+  <a class="webapp" href="../">Open the web version</a>
+</header>
+<div class="wrap">
+<nav class="side">
+<div class="navhead">Guide</div><ul>
+<li><a href="01-getting-started.html">Getting started</a></li>
+<li><a href="02-the-language.html">The language</a></li>
+<li><a href="03-numbers.html">Numbers</a></li>
+<li><a href="04-algebra.html">Algebra</a></li>
+<li><a href="05-calculus.html">Calculus</a></li>
+<li><a href="06-graphics.html">Graphics</a></li>
+<li><a href="07-linear-algebra.html">Linear algebra</a></li>
+<li><a href="08-differential-equations.html">Differential equations</a></li>
+<li><a href="09-output.html">Output and formatting</a></li>
+<li><a href="10-data.html">Working with data</a></li>
+<li><a href="11-statistics.html">Statistics and inference</a></li>
+<li><a href="12-programming.html">Programming</a></li>
+<li><a href="13-modeling.html">Modeling and forecasting</a></li>
+<li><a href="14-differences.html">Lemma and Mathematica</a></li>
+<li><a href="15-worked-analyses.html">Worked analyses</a></li>
+</ul>
+<div class="navhead">Function reference</div><ul>
+<li><a href="21-numbers.html">Numbers and arithmetic</a></li>
+<li><a href="22-functions.html">Elementary and special functions</a></li>
+<li><a href="23-number-theory.html">Number theory</a></li>
+<li><a href="24-algebra.html">Algebra</a></li>
+<li><a href="25-calculus.html">Calculus</a></li>
+<li><a href="26-lists.html">Lists</a></li>
+<li><a href="27-associations.html">Associations and datasets</a></li>
+<li><a href="28-strings.html">Strings and text</a></li>
+<li><a href="29-language.html">The language</a></li>
+<li><a class="here" href="30-programming.html">Programming</a></li>
+<li><a href="31-graphics.html">Graphics</a></li>
+<li><a href="32-linear-algebra.html">Linear algebra</a></li>
+<li><a href="33-output.html">Output forms</a></li>
+<li><a href="34-data.html">Data: files, dates and databases</a></li>
+<li><a href="35-statistics.html">Descriptive statistics and charts</a></li>
+<li><a href="36-probability.html">Probability and statistical inference</a></li>
+<li><a href="37-models.html">Models, classifiers and clusters</a></li>
+<li><a href="38-time-series.html">Time series and forecasting</a></li>
+</ul>
+<div class="navhead">More</div><ul><li><a href="functions.html">All functions, A to Z</a></li><li><a href="Lemma-Manual.pdf">The whole manual as a PDF</a></li><li><a href="../">The web version</a></li><li><a href="https://github.com/cjbatesii/lemma">Source on GitHub</a></li></ul>
+</nav>
+<main>
+<h1 class="title">Programming</h1>
+<details class="toc" open><summary>On this page</summary><ul>
+<li><a href="#conditionals" id="toc-conditionals">Conditionals</a></li>
+<li><a href="#loops" id="toc-loops">Loops</a></li>
+<li><a href="#variables" id="toc-variables">Variables</a></li>
+<li><a href="#collecting-results" id="toc-collecting-results">Collecting
+results</a></li>
+<li><a href="#output-and-messages" id="toc-output-and-messages">Output
+and messages</a></li>
+<li><a href="#options-for-your-own-functions"
+id="toc-options-for-your-own-functions">Options for your own
+functions</a></li>
+<li><a href="#information-about-symbols"
+id="toc-information-about-symbols">Information about symbols</a></li>
+<li><a href="#debugging-and-timing"
+id="toc-debugging-and-timing">Debugging and timing</a></li>
+<li><a href="#files-and-packages" id="toc-files-and-packages">Files and
+packages</a></li>
+<li><a href="#interactive-results"
+id="toc-interactive-results">Interactive results</a></li>
+</ul></details>
+<h2 id="conditionals">Conditionals</h2>
+<h3 id="ref-If">If</h3>
+<p><code>If[test, then, else]</code> evaluates <code>then</code> if the
+test is <code>True</code> and <code>else</code> if it is
+<code>False</code>; <code>If[test, then, else, other]</code> evaluates
+<code>other</code> if the test is neither. With only <code>then</code>,
+a false test gives <code>Null</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22If%5B1%20%3C%202%2C%20%5C%22yes%5C%22%2C%20%5C%22no%5C%22%5D%5CnIf%5Bx%20%3E%200%2C%201%2C%20-1%5D%5CnIf%5Bx%20%3E%200%2C%201%2C%20-1%2C%200%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">If</span><span class="op">[</span><span class="dv">1</span> &lt; <span class="dv">2</span><span class="op">,</span> <span class="st">&quot;yes&quot;</span><span class="op">,</span> <span class="st">&quot;no&quot;</span><span class="op">]</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">If</span><span class="op">[</span><span class="fu">x</span> &gt; <span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="sc">-</span><span class="dv">1</span><span class="op">]</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">If</span><span class="op">[</span><span class="fu">x</span> &gt; <span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="sc">-</span><span class="dv">1</span><span class="op">,</span> <span class="dv">0</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>yes
+If[x &gt; 0, 1, -1]
+0</code></pre>
+<h3 id="ref-Which">Which</h3>
+<p><code>Which[test1, value1, test2, value2, ...]</code> gives the value
+for the first test that is <code>True</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22sign%5Bx_%5D%20%3A%3D%20Which%5Bx%20%3C%200%2C%20-1%2C%20x%20%3D%3D%200%2C%200%2C%20True%2C%201%5D%5Cnsign%20%2F%40%20%7B-5%2C%200%2C%202%7D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sign</span><span class="op">[</span><span class="at">x_</span><span class="op">]</span> <span class="ex">:=</span> <span class="fu">Which</span><span class="op">[</span><span class="fu">x</span> &lt; <span class="dv">0</span><span class="op">,</span> <span class="sc">-</span><span class="dv">1</span><span class="op">,</span> <span class="fu">x</span> <span class="ex">==</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="cn">True</span><span class="op">,</span> <span class="dv">1</span><span class="op">]</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sign</span> <span class="sc">/</span>@ <span class="op">{</span><span class="sc">-</span><span class="dv">5</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">2</span><span class="op">}</span></span></code></pre></div>
+<pre class="output"><code>{-1, 0, 1}</code></pre>
+<h3 id="ref-Switch">Switch</h3>
+<p><code>Switch[expr, form1, value1, form2, value2, ...]</code> gives
+the value for the first pattern that expr matches.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22kind%5Bx_%5D%20%3A%3D%20Switch%5Bx%2C%20_Integer%2C%20%5C%22integer%5C%22%2C%20_String%2C%20%5C%22text%5C%22%2C%20_%2C%20%5C%22other%5C%22%5D%5Cnkind%20%2F%40%20%7B3%2C%20%5C%22a%5C%22%2C%202.5%7D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>kind<span class="op">[</span><span class="at">x_</span><span class="op">]</span> <span class="ex">:=</span> <span class="fu">Switch</span><span class="op">[</span><span class="fu">x</span><span class="op">,</span> _Integer<span class="op">,</span> <span class="st">&quot;integer&quot;</span><span class="op">,</span> _String<span class="op">,</span> <span class="st">&quot;text&quot;</span><span class="op">,</span> _<span class="op">,</span> <span class="st">&quot;other&quot;</span><span class="op">]</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>kind <span class="sc">/</span>@ <span class="op">{</span><span class="dv">3</span><span class="op">,</span> <span class="st">&quot;a&quot;</span><span class="op">,</span> <span class="fl">2.5</span><span class="op">}</span></span></code></pre></div>
+<pre class="output"><code>{integer, text, other}</code></pre>
+<h2 id="loops">Loops</h2>
+<h3 id="ref-Do">Do</h3>
+<p><code>Do[body, {i, ...}]</code> evaluates the body for each value of
+the iterator (the same iterators as <code>Table</code>), and gives
+<code>Null</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Do%5BPrint%5Bi%5E2%5D%2C%20%7Bi%2C%203%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Do</span><span class="op">[</span><span class="fu">Print</span><span class="op">[</span><span class="fu">i</span><span class="sc">^</span><span class="dv">2</span><span class="op">],</span> <span class="op">{</span><span class="fu">i</span><span class="op">,</span> <span class="dv">3</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>1
+4
+9</code></pre>
+<h3 id="ref-While">While</h3>
+<p><code>While[test, body]</code> evaluates the body as long as the test
+is <code>True</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22n%20%3D%201%3B%20While%5Bn%20%3C%20100%2C%20n%20%3D%202%20n%5D%3B%20n%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">n</span> <span class="ex">=</span> <span class="dv">1</span>; <span class="fu">While</span><span class="op">[</span><span class="fu">n</span> &lt; <span class="dv">100</span><span class="op">,</span> <span class="fu">n</span> <span class="ex">=</span> <span class="dv">2</span> <span class="fu">n</span><span class="op">]</span>; <span class="fu">n</span></span></code></pre></div>
+<pre class="output"><code>128</code></pre>
+<h3 id="ref-For">For</h3>
+<p><code>For[start, test, incr, body]</code>, as in C.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22For%5Bi%20%3D%200%2C%20i%20%3C%203%2C%20i%2B%2B%2C%20Print%5Bi%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">For</span><span class="op">[</span><span class="fu">i</span> <span class="ex">=</span> <span class="dv">0</span><span class="op">,</span> <span class="fu">i</span> &lt; <span class="dv">3</span><span class="op">,</span> <span class="fu">i</span><span class="sc">++</span><span class="op">,</span> <span class="fu">Print</span><span class="op">[</span><span class="fu">i</span><span class="op">]]</span></span></code></pre></div>
+<pre class="output"><code>0
+1
+2</code></pre>
+<h3 id="ref-Break">Break, Continue</h3>
+<p><span id="ref-Continue"></span> <code>Break[]</code> leaves the
+innermost loop; <code>Continue[]</code> goes on to its next step.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Do%5BIf%5Bi%20%3D%3D%203%2C%20Break%5B%5D%5D%3B%20Print%5Bi%5D%2C%20%7Bi%2C%205%7D%5D%5CnDo%5BIf%5BOddQ%5Bi%5D%2C%20Continue%5B%5D%5D%3B%20Print%5Bi%5D%2C%20%7Bi%2C%204%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Do</span><span class="op">[</span><span class="fu">If</span><span class="op">[</span><span class="fu">i</span> <span class="ex">==</span> <span class="dv">3</span><span class="op">,</span> <span class="fu">Break</span><span class="op">[]]</span>; <span class="fu">Print</span><span class="op">[</span><span class="fu">i</span><span class="op">],</span> <span class="op">{</span><span class="fu">i</span><span class="op">,</span> <span class="dv">5</span><span class="op">}]</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Do</span><span class="op">[</span><span class="fu">If</span><span class="op">[</span><span class="fu">OddQ</span><span class="op">[</span><span class="fu">i</span><span class="op">],</span> <span class="fu">Continue</span><span class="op">[]]</span>; <span class="fu">Print</span><span class="op">[</span><span class="fu">i</span><span class="op">],</span> <span class="op">{</span><span class="fu">i</span><span class="op">,</span> <span class="dv">4</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>1
+2
+2
+4</code></pre>
+<h3 id="ref-Return">Return</h3>
+<p><code>Return[x]</code> leaves the function being evaluated, with
+value x.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22firstNeg%5Bl_%5D%20%3A%3D%20%28Do%5BIf%5Bx%20%3C%200%2C%20Return%5Bx%5D%5D%2C%20%7Bx%2C%20l%7D%5D%3B%20None%29%5Cn%7BfirstNeg%5B%7B3%2C%20-2%2C%20-5%7D%5D%2C%20firstNeg%5B%7B1%2C%202%7D%5D%7D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>firstNeg<span class="op">[</span><span class="at">l_</span><span class="op">]</span> <span class="ex">:=</span> (<span class="fu">Do</span><span class="op">[</span><span class="fu">If</span><span class="op">[</span><span class="fu">x</span> &lt; <span class="dv">0</span><span class="op">,</span> <span class="fu">Return</span><span class="op">[</span><span class="fu">x</span><span class="op">]],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="fu">l</span><span class="op">}]</span>; <span class="cn">None</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="op">{</span>firstNeg<span class="op">[{</span><span class="dv">3</span><span class="op">,</span> <span class="sc">-</span><span class="dv">2</span><span class="op">,</span> <span class="sc">-</span><span class="dv">5</span><span class="op">}],</span> firstNeg<span class="op">[{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">}]}</span></span></code></pre></div>
+<pre class="output"><code>{-2, None}</code></pre>
+<h3 id="ref-Catch">Catch, Throw</h3>
+<p><span id="ref-Throw"></span> <code>Throw[x]</code> jumps out to the
+nearest enclosing <code>Catch</code>, which gives x.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Catch%5BDo%5BIf%5Bi%5E2%20%3E%2050%2C%20Throw%5Bi%5D%5D%2C%20%7Bi%2C%20100%7D%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Catch</span><span class="op">[</span><span class="fu">Do</span><span class="op">[</span><span class="fu">If</span><span class="op">[</span><span class="fu">i</span><span class="sc">^</span><span class="dv">2</span> &gt; <span class="dv">50</span><span class="op">,</span> <span class="fu">Throw</span><span class="op">[</span><span class="fu">i</span><span class="op">]],</span> <span class="op">{</span><span class="fu">i</span><span class="op">,</span> <span class="dv">100</span><span class="op">}]]</span></span></code></pre></div>
+<pre class="output"><code>8</code></pre>
+<h2 id="variables">Variables</h2>
+<h3 id="ref-Module">Module</h3>
+<p><code>Module[{x, y = 1, ...}, body]</code> gives the body its own
+local variables, which nothing outside can see or change.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22x%20%3D%20%5C%22global%5C%22%3B%5CnModule%5B%7Bx%20%3D%202%7D%2C%20x%5E2%5D%5Cnx%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">x</span> <span class="ex">=</span> <span class="st">&quot;global&quot;</span>;</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Module</span><span class="op">[{</span><span class="fu">x</span> <span class="ex">=</span> <span class="dv">2</span><span class="op">},</span> <span class="fu">x</span><span class="sc">^</span><span class="dv">2</span><span class="op">]</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">x</span></span></code></pre></div>
+<pre class="output"><code>4
+global</code></pre>
+<h3 id="ref-Block">Block</h3>
+<p><code>Block[{x = value}, body]</code> gives a global variable a
+temporary value while the body runs; functions called from the body see
+it.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22area%20%3A%3D%20r%5E2%20Pi%5CnBlock%5B%7Br%20%3D%202%7D%2C%20area%5D%5Cnarea%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>area <span class="ex">:=</span> <span class="fu">r</span><span class="sc">^</span><span class="dv">2</span> <span class="fu">Pi</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Block</span><span class="op">[{</span><span class="fu">r</span> <span class="ex">=</span> <span class="dv">2</span><span class="op">},</span> area<span class="op">]</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>area</span></code></pre></div>
+<pre class="output"><code>4 Pi
+Pi r^2</code></pre>
+<h3 id="ref-With">With</h3>
+<p><code>With[{c = value}, body]</code> puts the value into the body in
+place of c before it is evaluated; c is a constant, not a variable.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22With%5B%7Bc%20%3D%205%7D%2C%20Hold%5Bc%20%2B%201%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">With</span><span class="op">[{</span><span class="fu">c</span> <span class="ex">=</span> <span class="dv">5</span><span class="op">},</span> <span class="fu">Hold</span><span class="op">[</span><span class="fu">c</span> <span class="sc">+</span> <span class="dv">1</span><span class="op">]]</span></span></code></pre></div>
+<pre class="output"><code>Hold[5 + 1]</code></pre>
+<h3 id="ref-Increment">Increment, Decrement, PreIncrement,
+PreDecrement</h3>
+<p><span id="ref-Decrement"></span><span
+id="ref-PreIncrement"></span><span id="ref-PreDecrement"></span>
+<code>n++</code> adds 1 to n and gives the old value; <code>++n</code>
+adds 1 and gives the new value. <code>n--</code> and <code>--n</code>
+subtract.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22n%20%3D%205%3B%5Cn%7Bn%2B%2B%2C%20n%2C%20%2B%2Bn%2C%20n--%2C%20--n%7D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">n</span> <span class="ex">=</span> <span class="dv">5</span>;</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="op">{</span><span class="fu">n</span><span class="sc">++</span><span class="op">,</span> <span class="fu">n</span><span class="op">,</span> <span class="sc">++</span><span class="fu">n</span><span class="op">,</span> <span class="fu">n</span><span class="sc">--</span><span class="op">,</span> <span class="sc">--</span><span class="fu">n</span><span class="op">}</span></span></code></pre></div>
+<pre class="output"><code>{5, 6, 7, 7, 5}</code></pre>
+<h3 id="ref-AddTo">AddTo, SubtractFrom, TimesBy, DivideBy</h3>
+<p><span id="ref-SubtractFrom"></span><span
+id="ref-TimesBy"></span><span id="ref-DivideBy"></span>
+<code>n += d</code>, <code>n -= d</code>, <code>n *= d</code> and
+<code>n /= d</code> change n and give its new value.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22n%20%3D%2010%3B%5Cn%7Bn%20%2B%3D%205%2C%20n%20-%3D%203%2C%20n%20%2A%3D%202%2C%20n%20%2F%3D%208%7D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">n</span> <span class="ex">=</span> <span class="dv">10</span>;</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="op">{</span><span class="fu">n</span> <span class="sc">+</span><span class="ex">=</span> <span class="dv">5</span><span class="op">,</span> <span class="fu">n</span> <span class="sc">-</span><span class="ex">=</span> <span class="dv">3</span><span class="op">,</span> <span class="fu">n</span> <span class="sc">*</span><span class="ex">=</span> <span class="dv">2</span><span class="op">,</span> <span class="fu">n</span> <span class="sc">/</span><span class="ex">=</span> <span class="dv">8</span><span class="op">}</span></span></code></pre></div>
+<pre class="output"><code>{15, 12, 24, 3}</code></pre>
+<h2 id="collecting-results">Collecting results</h2>
+<h3 id="ref-Reap">Reap, Sow</h3>
+<p><span id="ref-Sow"></span> <code>Sow[x]</code> sends x to the nearest
+enclosing <code>Reap</code>, which gives the body’s value and a list of
+what was sown. <code>Sow[x, tag]</code> files it under a tag, and
+<code>Reap[body, patt, f]</code> applies f to each tag and its
+values.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Reap%5BDo%5BIf%5BPrimeQ%5Bi%5D%2C%20Sow%5Bi%5D%5D%2C%20%7Bi%2C%2020%7D%5D%5D%5CnReap%5BDo%5BSow%5Bn%2C%20If%5BPrimeQ%5Bn%5D%2C%20%5C%22prime%5C%22%2C%20%5C%22other%5C%22%5D%5D%2C%20%7Bn%2C%2010%7D%5D%2C%20_%2C%20Rule%5D%5B%5B2%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Reap</span><span class="op">[</span><span class="fu">Do</span><span class="op">[</span><span class="fu">If</span><span class="op">[</span><span class="fu">PrimeQ</span><span class="op">[</span><span class="fu">i</span><span class="op">],</span> <span class="fu">Sow</span><span class="op">[</span><span class="fu">i</span><span class="op">]],</span> <span class="op">{</span><span class="fu">i</span><span class="op">,</span> <span class="dv">20</span><span class="op">}]]</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Reap</span><span class="op">[</span><span class="fu">Do</span><span class="op">[</span><span class="fu">Sow</span><span class="op">[</span><span class="fu">n</span><span class="op">,</span> <span class="fu">If</span><span class="op">[</span><span class="fu">PrimeQ</span><span class="op">[</span><span class="fu">n</span><span class="op">],</span> <span class="st">&quot;prime&quot;</span><span class="op">,</span> <span class="st">&quot;other&quot;</span><span class="op">]],</span> <span class="op">{</span><span class="fu">n</span><span class="op">,</span> <span class="dv">10</span><span class="op">}],</span> _<span class="op">,</span> <span class="fu">Rule</span><span class="op">][[</span><span class="dv">2</span><span class="op">]]</span></span></code></pre></div>
+<pre class="output"><code>{Null, {{2, 3, 5, 7, 11, 13, 17, 19}}}
+{other -&gt; {1, 4, 6, 8, 9, 10}, prime -&gt; {2, 3, 5, 7}}</code></pre>
+<h2 id="output-and-messages">Output and messages</h2>
+<h3 id="ref-Print">Print</h3>
+<p>Prints its arguments, joined, as a line of output. In the notebook it
+appears at once, even while a long loop is still running.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Print%5B%5C%22x%20%3D%20%5C%22%2C%203%2C%20%5C%22%2C%20y%20%3D%20%5C%22%2C%201%2F2%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb31"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Print</span><span class="op">[</span><span class="st">&quot;x = &quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="st">&quot;, y = &quot;</span><span class="op">,</span> <span class="dv">1</span><span class="sc">/</span><span class="dv">2</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>x = 3, y = 1/2</code></pre>
+<h3 id="ref-Echo">Echo</h3>
+<p><code>Echo[x]</code> prints x (with <code>&gt;&gt;</code> in front)
+and gives x, so it can be put inside an expression to see an
+intermediate value.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%221%20%2B%20Echo%5B2%20%2B%203%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb33"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">+</span> Echo<span class="op">[</span><span class="dv">2</span> <span class="sc">+</span> <span class="dv">3</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>&gt;&gt; 5
+6</code></pre>
+<h3 id="ref-Message">Message, MessageName</h3>
+<p><span id="ref-MessageName"></span> <code>f::tag = "text"</code>
+defines a message, and <code>Message[f::tag, x, ...]</code> shows it,
+with <code>`1`</code> in the text replaced by the first argument,
+<code>`2`</code> by the second, and so on. <code>f::usage</code> is the
+message shown by <code>?f</code>. <code>f::tag</code> is
+<code>MessageName[f, "tag"]</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22check%3A%3Aneg%20%3D%20%5C%22The%20value%20%601%60%20is%20negative.%5C%22%3B%5CnsafeSqrt%5Bx_%5D%20%3A%3D%20If%5Bx%20%3C%200%2C%20Message%5Bcheck%3A%3Aneg%2C%20x%5D%3B%20Null%2C%20Sqrt%5Bx%5D%5D%5CnsafeSqrt%5B-4%5D%5Cncheck%3A%3Aneg%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb35"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">check</span>::neg <span class="ex">=</span> <span class="st">&quot;The value `1` is negative.&quot;</span>;</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>safeSqrt<span class="op">[</span><span class="at">x_</span><span class="op">]</span> <span class="ex">:=</span> <span class="fu">If</span><span class="op">[</span><span class="fu">x</span> &lt; <span class="dv">0</span><span class="op">,</span> <span class="fu">Message</span><span class="op">[</span><span class="fu">check</span>::neg<span class="op">,</span> <span class="fu">x</span><span class="op">]</span>; <span class="cn">Null</span><span class="op">,</span> <span class="fu">Sqrt</span><span class="op">[</span><span class="fu">x</span><span class="op">]]</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>safeSqrt<span class="op">[</span><span class="sc">-</span><span class="dv">4</span><span class="op">]</span></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a><span class="fu">check</span>::neg</span></code></pre></div>
+<pre class="output"><code>check::neg: The value -4 is negative.
+The value `1` is negative.</code></pre>
+<h3 id="ref-Quiet">Quiet</h3>
+<p><code>Quiet[expr]</code> evaluates expr without showing its
+messages.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Quiet%5B1%2F0%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb37"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Quiet</span><span class="op">[</span><span class="dv">1</span><span class="sc">/</span><span class="dv">0</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>ComplexInfinity</code></pre>
+<h2 id="options-for-your-own-functions">Options for your own
+functions</h2>
+<h3 id="ref-Options">Options, OptionsPattern, OptionValue</h3>
+<p><span id="ref-OptionsPattern"></span><span
+id="ref-OptionValue"></span>
+<code>Options[f] = {name -&gt; default, ...}</code> gives f options. A
+definition with <code>OptionsPattern[]</code> among its arguments
+accepts them, and <code>OptionValue[name]</code> in its body is the
+value given in the call, or the default.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Options%5Bgreet%5D%20%3D%20%7BPunctuation%20-%3E%20%5C%22%21%5C%22%7D%3B%5Cngreet%5Bwho_%2C%20OptionsPattern%5B%5D%5D%20%3A%3D%20%5C%22Hello%2C%20%5C%22%20%3C%3E%20who%20%3C%3E%20OptionValue%5BPunctuation%5D%5Cngreet%5B%5C%22Ann%5C%22%5D%5Cngreet%5B%5C%22Bo%5C%22%2C%20Punctuation%20-%3E%20%5C%22%3F%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb39"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Options</span><span class="op">[</span>greet<span class="op">]</span> <span class="ex">=</span> <span class="op">{</span>Punctuation <span class="ot">-&gt;</span> <span class="st">&quot;!&quot;</span><span class="op">}</span>;</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>greet<span class="op">[</span><span class="at">who_</span><span class="op">,</span> <span class="fu">OptionsPattern</span><span class="op">[]]</span> <span class="ex">:=</span> <span class="st">&quot;Hello, &quot;</span> &lt;&gt; who &lt;&gt; <span class="fu">OptionValue</span><span class="op">[</span>Punctuation<span class="op">]</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>greet<span class="op">[</span><span class="st">&quot;Ann&quot;</span><span class="op">]</span></span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>greet<span class="op">[</span><span class="st">&quot;Bo&quot;</span><span class="op">,</span> Punctuation <span class="ot">-&gt;</span> <span class="st">&quot;?&quot;</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>Hello, Ann!
+Hello, Bo?</code></pre>
+<h3 id="ref-SetOptions">SetOptions</h3>
+<p>Changes the defaults stored in <code>Options[f]</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Options%5Bgreet%5D%20%3D%20%7BPunctuation%20-%3E%20%5C%22%21%5C%22%7D%3B%5CnSetOptions%5Bgreet%2C%20Punctuation%20-%3E%20%5C%22.%5C%22%5D%3B%5CnOptions%5Bgreet%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb41"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Options</span><span class="op">[</span>greet<span class="op">]</span> <span class="ex">=</span> <span class="op">{</span>Punctuation <span class="ot">-&gt;</span> <span class="st">&quot;!&quot;</span><span class="op">}</span>;</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="fu">SetOptions</span><span class="op">[</span>greet<span class="op">,</span> Punctuation <span class="ot">-&gt;</span> <span class="st">&quot;.&quot;</span><span class="op">]</span>;</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Options</span><span class="op">[</span>greet<span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{Punctuation -&gt; .}</code></pre>
+<h2 id="information-about-symbols">Information about symbols</h2>
+<h3 id="ref-Information">Information, Definition</h3>
+<p><span id="ref-Definition"></span> <code>?f</code> or
+<code>Information[f]</code> shows f’s usage message, then its
+definitions, options and attributes; <code>Definition[f]</code> shows
+the definitions.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22sq%3A%3Ausage%20%3D%20%5C%22sq%5Bx%5D%20gives%20the%20square%20of%20x.%5C%22%3B%5Cnsq%5Bx_%5D%20%3A%3D%20x%5E2%5Cn%3Fsq%5CnDefinition%5Bsq%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb43"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>sq::usage <span class="ex">=</span> <span class="st">&quot;sq[x] gives the square of x.&quot;</span>;</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>sq<span class="op">[</span><span class="at">x_</span><span class="op">]</span> <span class="ex">:=</span> <span class="fu">x</span><span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>?sq</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Definition</span><span class="op">[</span>sq<span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>sq[x] gives the square of x.
+sq[x_] := x^2
+sq[x_] := x^2</code></pre>
+<h3 id="ref-Names">Names</h3>
+<p><code>Names[]</code> lists every built-in and defined symbol;
+<code>Names["patt"]</code> those whose names match a string pattern,
+where <code>*</code> stands for any characters.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Names%5B%5C%22Plot%2A%5C%22%5D%5CnLength%5BNames%5B%5D%5D%20%3E%20600%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb45"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Names</span><span class="op">[</span><span class="st">&quot;Plot*&quot;</span><span class="op">]</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Length</span><span class="op">[</span><span class="fu">Names</span><span class="op">[]]</span> &gt; <span class="dv">600</span></span></code></pre></div>
+<pre class="output"><code>{Plot, Plot3D, PlotLabel, PlotLegends, PlotPoints, PlotRange, PlotRangePadding, PlotStyle}
+True</code></pre>
+<h2 id="debugging-and-timing">Debugging and timing</h2>
+<h3 id="ref-Trace">Trace</h3>
+<p><code>Trace[expr]</code> lists every step of an evaluation, with the
+steps of argument evaluations nested inside;
+<code>Trace[expr, form]</code> keeps only the steps that match form.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Trace%5B1%20%2B%202%20x%20%2F.%20x%20-%3E%203%5D%5Cnfact%5B0%5D%20%3D%201%3B%20fact%5Bn_%5D%20%3A%3D%20n%20fact%5Bn%20-%201%5D%3B%5CnTrace%5Bfact%5B3%5D%2C%20fact%5B_%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb47"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Trace</span><span class="op">[</span><span class="dv">1</span> <span class="sc">+</span> <span class="dv">2</span> <span class="fu">x</span> <span class="ot">/.</span> <span class="fu">x</span> <span class="ot">-&gt;</span> <span class="dv">3</span><span class="op">]</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>fact<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="ex">=</span> <span class="dv">1</span>; fact<span class="op">[</span><span class="at">n_</span><span class="op">]</span> <span class="ex">:=</span> <span class="fu">n</span> fact<span class="op">[</span><span class="fu">n</span> <span class="sc">-</span> <span class="dv">1</span><span class="op">]</span>;</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Trace</span><span class="op">[</span>fact<span class="op">[</span><span class="dv">3</span><span class="op">],</span> fact<span class="op">[</span>_<span class="op">]]</span></span></code></pre></div>
+<pre class="output"><code>{1 + 2 x /. x -&gt; 3, 1 + 2 3, {2 3, 6}, 1 + 6, 7}
+{fact[3], {fact[2], {fact[1], {fact[0]}}}}</code></pre>
+<h3 id="ref-Timing">Timing, AbsoluteTiming</h3>
+<p><span id="ref-AbsoluteTiming"></span> <code>Timing[expr]</code> gives
+<code>{seconds of CPU time, result}</code>; <code>AbsoluteTiming</code>
+the time on the clock.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Timing%5BTotal%5BRange%5B10%5E6%5D%5D%5D%5CnAbsoluteTiming%5BLength%5BSelect%5BRange%5B10%5E5%5D%2C%20PrimeQ%5D%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb49"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Timing</span><span class="op">[</span><span class="fu">Total</span><span class="op">[</span><span class="fu">Range</span><span class="op">[</span><span class="dv">10</span><span class="sc">^</span><span class="dv">6</span><span class="op">]]]</span></span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="fu">AbsoluteTiming</span><span class="op">[</span><span class="fu">Length</span><span class="op">[</span><span class="fu">Select</span><span class="op">[</span><span class="fu">Range</span><span class="op">[</span><span class="dv">10</span><span class="sc">^</span><span class="dv">5</span><span class="op">],</span> <span class="fu">PrimeQ</span><span class="op">]]]</span></span></code></pre></div>
+<pre class="output"><code>{0.0979578, 500000500000}
+{0.0395683, 9592}</code></pre>
+<h2 id="files-and-packages">Files and packages</h2>
+<h3 id="ref-Get">Get</h3>
+<p><code>Get["file.wl"]</code>, or <code>&lt;&lt; file.wl</code>, reads
+a file of Lemma code and evaluates it, giving the last result. A
+relative name is looked for in the current directory.</p>
+<h3 id="ref-Needs">Needs</h3>
+<p><code>Needs["Pkg</code>Sub<code>"]</code> loads the package file
+<code>Pkg/Sub.wl</code> if it has not been loaded already;
+<code>Needs["Pkg</code>Sub<code>", "path/to/file.wl"]</code> names the
+file.</p>
+<div class="sourceCode" id="cb51"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">SetDirectory</span><span class="op">[</span><span class="st">&quot;scripts&quot;</span><span class="op">]</span>;</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Needs</span><span class="op">[</span><span class="st">&quot;Stats`Tools`&quot;</span><span class="op">]</span></span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>summary<span class="op">[{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">7</span><span class="op">,</span> <span class="dv">9</span><span class="op">}]</span></span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a><span class="fu">SetDirectory</span><span class="op">[</span><span class="st">&quot;..&quot;</span><span class="op">]</span>;</span></code></pre></div>
+<pre class="output"><code>&lt;|n -&gt; 8, mean -&gt; 5., sd -&gt; 2.14, min -&gt; 2, max -&gt; 9|&gt;</code></pre>
+<h3 id="ref-BeginPackage">BeginPackage, Begin, End, EndPackage</h3>
+<p><span id="ref-Begin"></span><span id="ref-End"></span><span
+id="ref-EndPackage"></span> A package file starts with
+<code>BeginPackage["Name</code>“]<code>, declares its public functions (with usage messages), puts its private helpers between</code>Begin[“<code>Private</code>”]<code>and</code>End[]<code>, and finishes with</code>EndPackage[]<code>, as in Mathematica. Lemma has one global context: the package is recorded in</code>$Packages`,
+but private helpers are visible everywhere, so give them distinct
+names.</p>
+<div class="sourceCode" id="cb53"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">BeginPackage</span><span class="op">[</span><span class="st">&quot;Stats`Tools`&quot;</span><span class="op">]</span></span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>zscores::usage <span class="ex">=</span> <span class="st">&quot;zscores[list] standardizes a list.&quot;</span></span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Begin</span><span class="op">[</span><span class="st">&quot;`Private`&quot;</span><span class="op">]</span></span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>zscores<span class="op">[</span><span class="at">x_</span>List<span class="op">]</span> <span class="ex">:=</span> (<span class="fu">x</span> <span class="sc">-</span> <span class="fu">Mean</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span>)<span class="sc">/</span><span class="fu">StandardDeviation</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span></span>
+<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a><span class="fu">End</span><span class="op">[]</span></span>
+<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a><span class="fu">EndPackage</span><span class="op">[]</span></span></code></pre></div>
+<h3 id="ref-Context">Context, $Context, $Packages</h3>
+<p><span id="ref-SContext"></span><span id="ref-SPackages"></span>
+<code>Context[]</code> and <code>$Context</code> give the current
+context (always <code>Global`</code> outside a package);
+<code>$Packages</code> lists the packages loaded.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22%24Context%5Cn%24Packages%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb54"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="va">$Context</span></span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a><span class="va">$Packages</span></span></code></pre></div>
+<pre class="output"><code>Global`
+{}</code></pre>
+<h3 id="ref-Directory">Directory, SetDirectory, FileNames</h3>
+<p><span id="ref-SetDirectory"></span><span id="ref-FileNames"></span>
+<code>Directory[]</code> is the folder that relative file names are read
+from and written to; <code>SetDirectory[dir]</code> changes it.
+<code>FileNames["*.csv"]</code> lists the files there that match, and
+<code>FileNames["*.csv", "data"]</code> those in the folder
+<code>data</code>.</p>
+<div class="sourceCode" id="cb56"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">FileNames</span><span class="op">[</span><span class="st">&quot;*.lnb&quot;</span><span class="op">]</span> <span class="sc">//</span> <span class="fu">Length</span></span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a><span class="fu">FileNames</span><span class="op">[</span><span class="st">&quot;*.csv&quot;</span><span class="op">,</span> <span class="st">&quot;data&quot;</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>14
+{data/co2.csv, data/diabetes.csv}</code></pre>
+<h3 id="ref-SScriptCommandLine">$ScriptCommandLine, Exit, Quit</h3>
+<p><span id="ref-Exit"></span><span id="ref-Quit"></span> When a file is
+run as a script, <code>lemma-console script.wl a b</code>,
+<code>$ScriptCommandLine</code> is <code>{"script.wl", "a", "b"}</code>.
+<code>Exit[n]</code> (or <code>Quit[n]</code>) ends the program with
+exit code n.</p>
+<div class="sourceCode" id="cb58"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="fu">If</span><span class="op">[</span><span class="fu">Length</span><span class="op">[</span><span class="va">$ScriptCommandLine</span><span class="op">]</span> &lt; <span class="dv">2</span><span class="op">,</span> <span class="fu">Print</span><span class="op">[</span><span class="st">&quot;usage: analyze.wl file.csv&quot;</span><span class="op">]</span>; <span class="fu">Exit</span><span class="op">[</span><span class="dv">1</span><span class="op">]]</span></span></code></pre></div>
+<h2 id="interactive-results">Interactive results</h2>
+<h3 id="ref-Manipulate">Manipulate</h3>
+<p><code>Manipulate[expr, {u, min, max}]</code> shows expr with a slider
+for u; moving the slider evaluates expr again with the new value.
+<code>{{u, init, "label"}, min, max, step}</code> sets the starting
+value, a label and a step, and <code>{u, {a, b, c}}</code> gives buttons
+for a choice of values. It works in the notebook (desktop and web); the
+console shows the expression for the starting values.</p>
+<div class="sourceCode" id="cb59"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Manipulate</span><span class="op">[</span><span class="fu">Plot</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">a</span> <span class="fu">x</span> <span class="sc">+</span> <span class="fu">b</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">6</span><span class="op">}],</span> <span class="op">{</span><span class="fu">a</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">4</span><span class="op">},</span> <span class="op">{{</span><span class="fu">b</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="st">&quot;phase&quot;</span><span class="op">},</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">2</span> <span class="fu">Pi</span><span class="op">}]</span></span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Manipulate</span><span class="op">[</span><span class="fu">Expand</span><span class="op">[</span>(<span class="fu">x</span> <span class="sc">+</span> <span class="dv">1</span>)<span class="sc">^</span><span class="fu">n</span><span class="op">],</span> <span class="op">{</span><span class="fu">n</span><span class="op">,</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">5</span><span class="op">}}]</span></span></code></pre></div>
+<nav class="pager"><a href="29-language.html">&larr; The language</a><a href="31-graphics.html">Graphics &rarr;</a></nav>
+</main>
+</div>
+<script src="search.js"></script>
+</body>
+</html>

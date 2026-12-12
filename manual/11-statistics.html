@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statistics and inference - Lemma manual</title>
+<link rel="stylesheet" href="style.css">
+<style>html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Lemma <span>manual</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search the manual" autocomplete="off"><div id="hits"></div></div>
+  <a class="webapp" href="../">Open the web version</a>
+</header>
+<div class="wrap">
+<nav class="side">
+<div class="navhead">Guide</div><ul>
+<li><a href="01-getting-started.html">Getting started</a></li>
+<li><a href="02-the-language.html">The language</a></li>
+<li><a href="03-numbers.html">Numbers</a></li>
+<li><a href="04-algebra.html">Algebra</a></li>
+<li><a href="05-calculus.html">Calculus</a></li>
+<li><a href="06-graphics.html">Graphics</a></li>
+<li><a href="07-linear-algebra.html">Linear algebra</a></li>
+<li><a href="08-differential-equations.html">Differential equations</a></li>
+<li><a href="09-output.html">Output and formatting</a></li>
+<li><a href="10-data.html">Working with data</a></li>
+<li><a class="here" href="11-statistics.html">Statistics and inference</a></li>
+<li><a href="12-programming.html">Programming</a></li>
+<li><a href="13-modeling.html">Modeling and forecasting</a></li>
+<li><a href="14-differences.html">Lemma and Mathematica</a></li>
+<li><a href="15-worked-analyses.html">Worked analyses</a></li>
+</ul>
+<div class="navhead">Function reference</div><ul>
+<li><a href="21-numbers.html">Numbers and arithmetic</a></li>
+<li><a href="22-functions.html">Elementary and special functions</a></li>
+<li><a href="23-number-theory.html">Number theory</a></li>
+<li><a href="24-algebra.html">Algebra</a></li>
+<li><a href="25-calculus.html">Calculus</a></li>
+<li><a href="26-lists.html">Lists</a></li>
+<li><a href="27-associations.html">Associations and datasets</a></li>
+<li><a href="28-strings.html">Strings and text</a></li>
+<li><a href="29-language.html">The language</a></li>
+<li><a href="30-programming.html">Programming</a></li>
+<li><a href="31-graphics.html">Graphics</a></li>
+<li><a href="32-linear-algebra.html">Linear algebra</a></li>
+<li><a href="33-output.html">Output forms</a></li>
+<li><a href="34-data.html">Data: files, dates and databases</a></li>
+<li><a href="35-statistics.html">Descriptive statistics and charts</a></li>
+<li><a href="36-probability.html">Probability and statistical inference</a></li>
+<li><a href="37-models.html">Models, classifiers and clusters</a></li>
+<li><a href="38-time-series.html">Time series and forecasting</a></li>
+</ul>
+<div class="navhead">More</div><ul><li><a href="functions.html">All functions, A to Z</a></li><li><a href="Lemma-Manual.pdf">The whole manual as a PDF</a></li><li><a href="../">The web version</a></li><li><a href="https://github.com/cjbatesii/lemma">Source on GitHub</a></li></ul>
+</nav>
+<main>
+<h1 class="title">Statistics and inference</h1>
+<details class="toc" open><summary>On this page</summary><ul>
+<li><a href="#describing-a-sample"
+id="toc-describing-a-sample">Describing a sample</a></li>
+<li><a href="#probability-distributions"
+id="toc-probability-distributions">Probability distributions</a></li>
+<li><a href="#confidence-intervals"
+id="toc-confidence-intervals">Confidence intervals</a></li>
+<li><a href="#comparing-two-groups"
+id="toc-comparing-two-groups">Comparing two groups</a></li>
+<li><a href="#comparing-several-groups"
+id="toc-comparing-several-groups">Comparing several groups</a></li>
+<li><a href="#testing-independence"
+id="toc-testing-independence">Testing independence</a></li>
+<li><a href="#one-sided-tests-and-other-options"
+id="toc-one-sided-tests-and-other-options">One-sided tests and other
+options</a></li>
+<li><a href="#simulation" id="toc-simulation">Simulation</a></li>
+</ul></details>
+<p>This chapter describes a sample, then asks whether what it shows is
+real or could be chance. It uses the diabetes data from the chapter on
+data: for 442 patients, measurements taken at the start of a study, and
+<code>progression</code>, a measure of how far the disease advanced over
+the following year.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22ds%20%3D%20Import%5B%5C%22data%2Fdiabetes.csv%5C%22%2C%20%5C%22Dataset%5C%22%5D%3B%5Cnprog%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cnbmi%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22bmi%5C%22%5D%5D%5D%3B%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>ds <span class="ex">=</span> <span class="fu">Import</span><span class="op">[</span><span class="st">&quot;data/diabetes.csv&quot;</span><span class="op">,</span> <span class="st">&quot;Dataset&quot;</span><span class="op">]</span>;</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>prog <span class="ex">=</span> <span class="fu">N</span><span class="op">[</span><span class="fu">Normal</span><span class="op">[</span>ds<span class="op">[</span><span class="cn">All</span><span class="op">,</span> <span class="st">&quot;progression&quot;</span><span class="op">]]]</span>;</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>bmi <span class="ex">=</span> <span class="fu">N</span><span class="op">[</span><span class="fu">Normal</span><span class="op">[</span>ds<span class="op">[</span><span class="cn">All</span><span class="op">,</span> <span class="st">&quot;bmi&quot;</span><span class="op">]]]</span>;</span></code></pre></div>
+<h2 id="describing-a-sample">Describing a sample</h2>
+<p>The center and spread:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22ds%20%3D%20Import%5B%5C%22data%2Fdiabetes.csv%5C%22%2C%20%5C%22Dataset%5C%22%5D%3B%5Cnprog%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cnbmi%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22bmi%5C%22%5D%5D%5D%3B%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22%7BMean%5Bprog%5D%2C%20Median%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%7D%5CnQuartiles%5Bprog%5D%5CnMinMax%5Bprog%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="op">{</span><span class="fu">Mean</span><span class="op">[</span>prog<span class="op">],</span> <span class="fu">Median</span><span class="op">[</span>prog<span class="op">],</span> <span class="fu">StandardDeviation</span><span class="op">[</span>prog<span class="op">]}</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Quartiles</span><span class="op">[</span>prog<span class="op">]</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>MinMax<span class="op">[</span>prog<span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{152.133, 140.5, 77.093}
+{87., 140.5, 212.}
+{25., 346.}</code></pre>
+<p>The mean is above the median, and the skewness is positive: the
+distribution has a longer tail on the high side. A histogram and a box
+plot show it:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22ds%20%3D%20Import%5B%5C%22data%2Fdiabetes.csv%5C%22%2C%20%5C%22Dataset%5C%22%5D%3B%5Cnprog%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cnbmi%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22bmi%5C%22%5D%5D%5D%3B%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22%7BMean%5Bprog%5D%2C%20Median%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%7D%5CnQuartiles%5Bprog%5D%5CnMinMax%5Bprog%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Skewness%5Bprog%5D%5CnHistogram%5Bprog%2C%20%7B0%2C%20360%2C%2020%7D%2C%20AxesLabel%20-%3E%20%7B%5C%22progression%5C%22%2C%20%5C%22patients%5C%22%7D%5D%5CnBoxWhiskerChart%5Bprog%2C%20%5C%22Outliers%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Skewness</span><span class="op">[</span>prog<span class="op">]</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Histogram</span><span class="op">[</span>prog<span class="op">,</span> <span class="op">{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">360</span><span class="op">,</span> <span class="dv">20</span><span class="op">},</span> <span class="fu">AxesLabel</span> <span class="ot">-&gt;</span> <span class="op">{</span><span class="st">&quot;progression&quot;</span><span class="op">,</span> <span class="st">&quot;patients&quot;</span><span class="op">}]</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">BoxWhiskerChart</span><span class="op">[</span>prog<span class="op">,</span> <span class="st">&quot;Outliers&quot;</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>0.439066</code></pre>
+<p><img src="fig/11-statistics-10.svg" class="figure" /></p>
+<p><img src="fig/11-statistics-11.svg" class="figure" /></p>
+<p>Relationships between variables: <code>Correlation</code> of two
+columns, or of a whole matrix of them at once:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22ds%20%3D%20Import%5B%5C%22data%2Fdiabetes.csv%5C%22%2C%20%5C%22Dataset%5C%22%5D%3B%5Cnprog%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cnbmi%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22bmi%5C%22%5D%5D%5D%3B%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22%7BMean%5Bprog%5D%2C%20Median%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%7D%5CnQuartiles%5Bprog%5D%5CnMinMax%5Bprog%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Skewness%5Bprog%5D%5CnHistogram%5Bprog%2C%20%7B0%2C%20360%2C%2020%7D%2C%20AxesLabel%20-%3E%20%7B%5C%22progression%5C%22%2C%20%5C%22patients%5C%22%7D%5D%5CnBoxWhiskerChart%5Bprog%2C%20%5C%22Outliers%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Correlation%5Bbmi%2C%20prog%5D%5Cncols%20%3D%20%7B%5C%22age%5C%22%2C%20%5C%22bmi%5C%22%2C%20%5C%22bp%5C%22%2C%20%5C%22ltg%5C%22%2C%20%5C%22progression%5C%22%7D%3B%5Cnm%20%3D%20N%5BNormal%5Bds%5BAll%2C%20cols%5D%5D%20%2F.%20a_Association%20%3A%3E%20Values%5Ba%5D%5D%3B%5CnCorrelation%5Bm%5D%20%2F%2F%20MatrixForm%5CnMatrixPlot%5BCorrelation%5Bm%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Correlation</span><span class="op">[</span>bmi<span class="op">,</span> prog<span class="op">]</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>cols <span class="ex">=</span> <span class="op">{</span><span class="st">&quot;age&quot;</span><span class="op">,</span> <span class="st">&quot;bmi&quot;</span><span class="op">,</span> <span class="st">&quot;bp&quot;</span><span class="op">,</span> <span class="st">&quot;ltg&quot;</span><span class="op">,</span> <span class="st">&quot;progression&quot;</span><span class="op">}</span>;</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">m</span> <span class="ex">=</span> <span class="fu">N</span><span class="op">[</span><span class="fu">Normal</span><span class="op">[</span>ds<span class="op">[</span><span class="cn">All</span><span class="op">,</span> cols<span class="op">]]</span> <span class="ot">/.</span> <span class="at">a_</span>Association :&gt; Values<span class="op">[</span><span class="fu">a</span><span class="op">]]</span>;</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Correlation</span><span class="op">[</span><span class="fu">m</span><span class="op">]</span> <span class="sc">//</span> <span class="fu">MatrixForm</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="fu">MatrixPlot</span><span class="op">[</span><span class="fu">Correlation</span><span class="op">[</span><span class="fu">m</span><span class="op">]]</span></span></code></pre></div>
+<pre class="output"><code>0.58645
+┌       1.   0.185085   0.335428   0.270774   0.187889 ┐
+│ 0.185085         1.   0.395411   0.446157    0.58645 │
+│ 0.335428   0.395411         1.    0.39348   0.441482 │
+│ 0.270774   0.446157    0.39348         1.   0.565883 │
+└ 0.187889    0.58645   0.441482   0.565883         1. ┘</code></pre>
+<p><img src="fig/11-statistics-17.svg" class="figure" /></p>
+<p>BMI and <code>ltg</code> (a blood serum measurement) are the most
+strongly correlated with progression.</p>
+<h2 id="probability-distributions">Probability distributions</h2>
+<p>Distributions are expressions with properties. The normal
+distribution with the sample’s mean and standard deviation:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22ds%20%3D%20Import%5B%5C%22data%2Fdiabetes.csv%5C%22%2C%20%5C%22Dataset%5C%22%5D%3B%5Cnprog%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cnbmi%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22bmi%5C%22%5D%5D%5D%3B%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22%7BMean%5Bprog%5D%2C%20Median%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%7D%5CnQuartiles%5Bprog%5D%5CnMinMax%5Bprog%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Skewness%5Bprog%5D%5CnHistogram%5Bprog%2C%20%7B0%2C%20360%2C%2020%7D%2C%20AxesLabel%20-%3E%20%7B%5C%22progression%5C%22%2C%20%5C%22patients%5C%22%7D%5D%5CnBoxWhiskerChart%5Bprog%2C%20%5C%22Outliers%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Correlation%5Bbmi%2C%20prog%5D%5Cncols%20%3D%20%7B%5C%22age%5C%22%2C%20%5C%22bmi%5C%22%2C%20%5C%22bp%5C%22%2C%20%5C%22ltg%5C%22%2C%20%5C%22progression%5C%22%7D%3B%5Cnm%20%3D%20N%5BNormal%5Bds%5BAll%2C%20cols%5D%5D%20%2F.%20a_Association%20%3A%3E%20Values%5Ba%5D%5D%3B%5CnCorrelation%5Bm%5D%20%2F%2F%20MatrixForm%5CnMatrixPlot%5BCorrelation%5Bm%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22d%20%3D%20NormalDistribution%5BMean%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%5D%3B%5CnCDF%5Bd%2C%20100%5D%5CnCount%5Bprog%2C%20x_%20%2F%3B%20x%20%3C%3D%20100%5D%2FLength%5Bprog%5D%20%2F%2F%20N%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">d</span> <span class="ex">=</span> <span class="fu">NormalDistribution</span><span class="op">[</span><span class="fu">Mean</span><span class="op">[</span>prog<span class="op">],</span> <span class="fu">StandardDeviation</span><span class="op">[</span>prog<span class="op">]]</span>;</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">CDF</span><span class="op">[</span><span class="fu">d</span><span class="op">,</span> <span class="dv">100</span><span class="op">]</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Count</span><span class="op">[</span>prog<span class="op">,</span> <span class="at">x_</span> <span class="sc">/</span>; <span class="fu">x</span> &lt;<span class="ex">=</span> <span class="dv">100</span><span class="op">]</span><span class="sc">/</span><span class="fu">Length</span><span class="op">[</span>prog<span class="op">]</span> <span class="sc">//</span> <span class="fu">N</span></span></code></pre></div>
+<pre class="output"><code>0.249444
+0.334842</code></pre>
+<p>The normal model puts 25% of patients at 100 or below, but 33% of
+them are: the data are skewed, with more patients at the low end than a
+normal curve allows. Overlaying the density on a density histogram shows
+where it fits and where it does not:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22ds%20%3D%20Import%5B%5C%22data%2Fdiabetes.csv%5C%22%2C%20%5C%22Dataset%5C%22%5D%3B%5Cnprog%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cnbmi%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22bmi%5C%22%5D%5D%5D%3B%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22%7BMean%5Bprog%5D%2C%20Median%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%7D%5CnQuartiles%5Bprog%5D%5CnMinMax%5Bprog%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Skewness%5Bprog%5D%5CnHistogram%5Bprog%2C%20%7B0%2C%20360%2C%2020%7D%2C%20AxesLabel%20-%3E%20%7B%5C%22progression%5C%22%2C%20%5C%22patients%5C%22%7D%5D%5CnBoxWhiskerChart%5Bprog%2C%20%5C%22Outliers%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Correlation%5Bbmi%2C%20prog%5D%5Cncols%20%3D%20%7B%5C%22age%5C%22%2C%20%5C%22bmi%5C%22%2C%20%5C%22bp%5C%22%2C%20%5C%22ltg%5C%22%2C%20%5C%22progression%5C%22%7D%3B%5Cnm%20%3D%20N%5BNormal%5Bds%5BAll%2C%20cols%5D%5D%20%2F.%20a_Association%20%3A%3E%20Values%5Ba%5D%5D%3B%5CnCorrelation%5Bm%5D%20%2F%2F%20MatrixForm%5CnMatrixPlot%5BCorrelation%5Bm%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22d%20%3D%20NormalDistribution%5BMean%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%5D%3B%5CnCDF%5Bd%2C%20100%5D%5CnCount%5Bprog%2C%20x_%20%2F%3B%20x%20%3C%3D%20100%5D%2FLength%5Bprog%5D%20%2F%2F%20N%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Show%5BHistogram%5Bprog%2C%20%7B0%2C%20360%2C%2020%7D%2C%20%5C%22PDF%5C%22%5D%2C%20Plot%5BPDF%5Bd%2C%20x%5D%2C%20%7Bx%2C%200%2C%20360%7D%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Show</span><span class="op">[</span><span class="fu">Histogram</span><span class="op">[</span>prog<span class="op">,</span> <span class="op">{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">360</span><span class="op">,</span> <span class="dv">20</span><span class="op">},</span> <span class="st">&quot;PDF&quot;</span><span class="op">],</span> <span class="fu">Plot</span><span class="op">[</span><span class="fu">PDF</span><span class="op">[</span><span class="fu">d</span><span class="op">,</span> <span class="fu">x</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">360</span><span class="op">}]]</span></span></code></pre></div>
+<p><img src="fig/11-statistics-23.svg" class="figure" /></p>
+<p><code>InverseCDF</code> gives critical values, the numbers behind
+tests and intervals:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22ds%20%3D%20Import%5B%5C%22data%2Fdiabetes.csv%5C%22%2C%20%5C%22Dataset%5C%22%5D%3B%5Cnprog%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cnbmi%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22bmi%5C%22%5D%5D%5D%3B%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22%7BMean%5Bprog%5D%2C%20Median%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%7D%5CnQuartiles%5Bprog%5D%5CnMinMax%5Bprog%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Skewness%5Bprog%5D%5CnHistogram%5Bprog%2C%20%7B0%2C%20360%2C%2020%7D%2C%20AxesLabel%20-%3E%20%7B%5C%22progression%5C%22%2C%20%5C%22patients%5C%22%7D%5D%5CnBoxWhiskerChart%5Bprog%2C%20%5C%22Outliers%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Correlation%5Bbmi%2C%20prog%5D%5Cncols%20%3D%20%7B%5C%22age%5C%22%2C%20%5C%22bmi%5C%22%2C%20%5C%22bp%5C%22%2C%20%5C%22ltg%5C%22%2C%20%5C%22progression%5C%22%7D%3B%5Cnm%20%3D%20N%5BNormal%5Bds%5BAll%2C%20cols%5D%5D%20%2F.%20a_Association%20%3A%3E%20Values%5Ba%5D%5D%3B%5CnCorrelation%5Bm%5D%20%2F%2F%20MatrixForm%5CnMatrixPlot%5BCorrelation%5Bm%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22d%20%3D%20NormalDistribution%5BMean%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%5D%3B%5CnCDF%5Bd%2C%20100%5D%5CnCount%5Bprog%2C%20x_%20%2F%3B%20x%20%3C%3D%20100%5D%2FLength%5Bprog%5D%20%2F%2F%20N%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Show%5BHistogram%5Bprog%2C%20%7B0%2C%20360%2C%2020%7D%2C%20%5C%22PDF%5C%22%5D%2C%20Plot%5BPDF%5Bd%2C%20x%5D%2C%20%7Bx%2C%200%2C%20360%7D%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22InverseCDF%5BNormalDistribution%5B0%2C%201%5D%2C%200.975%5D%5CnInverseCDF%5BStudentTDistribution%5B20%5D%2C%200.975%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">InverseCDF</span><span class="op">[</span><span class="fu">NormalDistribution</span><span class="op">[</span><span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">],</span> <span class="fl">0.975</span><span class="op">]</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">InverseCDF</span><span class="op">[</span><span class="fu">StudentTDistribution</span><span class="op">[</span><span class="dv">20</span><span class="op">],</span> <span class="fl">0.975</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>1.95996
+2.08596</code></pre>
+<h2 id="confidence-intervals">Confidence intervals</h2>
+<p>A 95% confidence interval for the mean progression, from the t
+distribution:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22ds%20%3D%20Import%5B%5C%22data%2Fdiabetes.csv%5C%22%2C%20%5C%22Dataset%5C%22%5D%3B%5Cnprog%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cnbmi%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22bmi%5C%22%5D%5D%5D%3B%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22%7BMean%5Bprog%5D%2C%20Median%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%7D%5CnQuartiles%5Bprog%5D%5CnMinMax%5Bprog%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Skewness%5Bprog%5D%5CnHistogram%5Bprog%2C%20%7B0%2C%20360%2C%2020%7D%2C%20AxesLabel%20-%3E%20%7B%5C%22progression%5C%22%2C%20%5C%22patients%5C%22%7D%5D%5CnBoxWhiskerChart%5Bprog%2C%20%5C%22Outliers%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Correlation%5Bbmi%2C%20prog%5D%5Cncols%20%3D%20%7B%5C%22age%5C%22%2C%20%5C%22bmi%5C%22%2C%20%5C%22bp%5C%22%2C%20%5C%22ltg%5C%22%2C%20%5C%22progression%5C%22%7D%3B%5Cnm%20%3D%20N%5BNormal%5Bds%5BAll%2C%20cols%5D%5D%20%2F.%20a_Association%20%3A%3E%20Values%5Ba%5D%5D%3B%5CnCorrelation%5Bm%5D%20%2F%2F%20MatrixForm%5CnMatrixPlot%5BCorrelation%5Bm%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22d%20%3D%20NormalDistribution%5BMean%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%5D%3B%5CnCDF%5Bd%2C%20100%5D%5CnCount%5Bprog%2C%20x_%20%2F%3B%20x%20%3C%3D%20100%5D%2FLength%5Bprog%5D%20%2F%2F%20N%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Show%5BHistogram%5Bprog%2C%20%7B0%2C%20360%2C%2020%7D%2C%20%5C%22PDF%5C%22%5D%2C%20Plot%5BPDF%5Bd%2C%20x%5D%2C%20%7Bx%2C%200%2C%20360%7D%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22InverseCDF%5BNormalDistribution%5B0%2C%201%5D%2C%200.975%5D%5CnInverseCDF%5BStudentTDistribution%5B20%5D%2C%200.975%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22MeanCI%5Bprog%5D%5CnMeanCI%5Bprog%2C%20ConfidenceLevel%20-%3E%200.99%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>MeanCI<span class="op">[</span>prog<span class="op">]</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>MeanCI<span class="op">[</span>prog<span class="op">,</span> <span class="fu">ConfidenceLevel</span> <span class="ot">-&gt;</span> <span class="fl">0.99</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{144.927, 159.34}
+{142.647, 161.62}</code></pre>
+<h2 id="comparing-two-groups">Comparing two groups</h2>
+<p>Men and women (coded 1 and 2 in <code>sex</code>) differ in mean
+progression by about seven points. Is that more than chance would
+produce?</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22ds%20%3D%20Import%5B%5C%22data%2Fdiabetes.csv%5C%22%2C%20%5C%22Dataset%5C%22%5D%3B%5Cnprog%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cnbmi%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22bmi%5C%22%5D%5D%5D%3B%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22%7BMean%5Bprog%5D%2C%20Median%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%7D%5CnQuartiles%5Bprog%5D%5CnMinMax%5Bprog%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Skewness%5Bprog%5D%5CnHistogram%5Bprog%2C%20%7B0%2C%20360%2C%2020%7D%2C%20AxesLabel%20-%3E%20%7B%5C%22progression%5C%22%2C%20%5C%22patients%5C%22%7D%5D%5CnBoxWhiskerChart%5Bprog%2C%20%5C%22Outliers%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Correlation%5Bbmi%2C%20prog%5D%5Cncols%20%3D%20%7B%5C%22age%5C%22%2C%20%5C%22bmi%5C%22%2C%20%5C%22bp%5C%22%2C%20%5C%22ltg%5C%22%2C%20%5C%22progression%5C%22%7D%3B%5Cnm%20%3D%20N%5BNormal%5Bds%5BAll%2C%20cols%5D%5D%20%2F.%20a_Association%20%3A%3E%20Values%5Ba%5D%5D%3B%5CnCorrelation%5Bm%5D%20%2F%2F%20MatrixForm%5CnMatrixPlot%5BCorrelation%5Bm%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22d%20%3D%20NormalDistribution%5BMean%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%5D%3B%5CnCDF%5Bd%2C%20100%5D%5CnCount%5Bprog%2C%20x_%20%2F%3B%20x%20%3C%3D%20100%5D%2FLength%5Bprog%5D%20%2F%2F%20N%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Show%5BHistogram%5Bprog%2C%20%7B0%2C%20360%2C%2020%7D%2C%20%5C%22PDF%5C%22%5D%2C%20Plot%5BPDF%5Bd%2C%20x%5D%2C%20%7Bx%2C%200%2C%20360%7D%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22InverseCDF%5BNormalDistribution%5B0%2C%201%5D%2C%200.975%5D%5CnInverseCDF%5BStudentTDistribution%5B20%5D%2C%200.975%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22MeanCI%5Bprog%5D%5CnMeanCI%5Bprog%2C%20ConfidenceLevel%20-%3E%200.99%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22men%20%3D%20N%5BNormal%5Bds%5BSelect%5B%23sex%20%3D%3D%201%20%26%5D%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cnwomen%20%3D%20N%5BNormal%5Bds%5BSelect%5B%23sex%20%3D%3D%202%20%26%5D%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cn%7BMean%5Bmen%5D%2C%20Mean%5Bwomen%5D%7D%5CnTTest%5B%7Bmen%2C%20women%7D%2C%200%2C%20%5C%22TestDataTable%5C%22%5D%5CnTTest%5B%7Bmen%2C%20women%7D%2C%200%2C%20%5C%22TestConclusion%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>men <span class="ex">=</span> <span class="fu">N</span><span class="op">[</span><span class="fu">Normal</span><span class="op">[</span>ds<span class="op">[</span><span class="fu">Select</span><span class="op">[</span>#sex <span class="ex">==</span> <span class="dv">1</span> &amp;<span class="op">],</span> <span class="st">&quot;progression&quot;</span><span class="op">]]]</span>;</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>women <span class="ex">=</span> <span class="fu">N</span><span class="op">[</span><span class="fu">Normal</span><span class="op">[</span>ds<span class="op">[</span><span class="fu">Select</span><span class="op">[</span>#sex <span class="ex">==</span> <span class="dv">2</span> &amp;<span class="op">],</span> <span class="st">&quot;progression&quot;</span><span class="op">]]]</span>;</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="op">{</span><span class="fu">Mean</span><span class="op">[</span>men<span class="op">],</span> <span class="fu">Mean</span><span class="op">[</span>women<span class="op">]}</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">TTest</span><span class="op">[{</span>men<span class="op">,</span> women<span class="op">},</span> <span class="dv">0</span><span class="op">,</span> <span class="st">&quot;TestDataTable&quot;</span><span class="op">]</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="fu">TTest</span><span class="op">[{</span>men<span class="op">,</span> women<span class="op">},</span> <span class="dv">0</span><span class="op">,</span> <span class="st">&quot;TestConclusion&quot;</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{149.021, 155.667}
+         Statistic   P-Value
+T test   -0.902222   0.367445
+The null hypothesis that the mean difference of the populations is equal to 0 is not rejected at the 5 percent level based on the T test.</code></pre>
+<p>With p = 0.37, a difference this size would turn up by chance in more
+than a third of samples: there is no evidence that the sexes differ.
+Welch’s test, used by default, does not assume the two groups have equal
+variances. The confidence interval for the difference says the same,
+since it includes zero:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22ds%20%3D%20Import%5B%5C%22data%2Fdiabetes.csv%5C%22%2C%20%5C%22Dataset%5C%22%5D%3B%5Cnprog%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cnbmi%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22bmi%5C%22%5D%5D%5D%3B%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22%7BMean%5Bprog%5D%2C%20Median%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%7D%5CnQuartiles%5Bprog%5D%5CnMinMax%5Bprog%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Skewness%5Bprog%5D%5CnHistogram%5Bprog%2C%20%7B0%2C%20360%2C%2020%7D%2C%20AxesLabel%20-%3E%20%7B%5C%22progression%5C%22%2C%20%5C%22patients%5C%22%7D%5D%5CnBoxWhiskerChart%5Bprog%2C%20%5C%22Outliers%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Correlation%5Bbmi%2C%20prog%5D%5Cncols%20%3D%20%7B%5C%22age%5C%22%2C%20%5C%22bmi%5C%22%2C%20%5C%22bp%5C%22%2C%20%5C%22ltg%5C%22%2C%20%5C%22progression%5C%22%7D%3B%5Cnm%20%3D%20N%5BNormal%5Bds%5BAll%2C%20cols%5D%5D%20%2F.%20a_Association%20%3A%3E%20Values%5Ba%5D%5D%3B%5CnCorrelation%5Bm%5D%20%2F%2F%20MatrixForm%5CnMatrixPlot%5BCorrelation%5Bm%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22d%20%3D%20NormalDistribution%5BMean%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%5D%3B%5CnCDF%5Bd%2C%20100%5D%5CnCount%5Bprog%2C%20x_%20%2F%3B%20x%20%3C%3D%20100%5D%2FLength%5Bprog%5D%20%2F%2F%20N%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Show%5BHistogram%5Bprog%2C%20%7B0%2C%20360%2C%2020%7D%2C%20%5C%22PDF%5C%22%5D%2C%20Plot%5BPDF%5Bd%2C%20x%5D%2C%20%7Bx%2C%200%2C%20360%7D%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22InverseCDF%5BNormalDistribution%5B0%2C%201%5D%2C%200.975%5D%5CnInverseCDF%5BStudentTDistribution%5B20%5D%2C%200.975%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22MeanCI%5Bprog%5D%5CnMeanCI%5Bprog%2C%20ConfidenceLevel%20-%3E%200.99%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22men%20%3D%20N%5BNormal%5Bds%5BSelect%5B%23sex%20%3D%3D%201%20%26%5D%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cnwomen%20%3D%20N%5BNormal%5Bds%5BSelect%5B%23sex%20%3D%3D%202%20%26%5D%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cn%7BMean%5Bmen%5D%2C%20Mean%5Bwomen%5D%7D%5CnTTest%5B%7Bmen%2C%20women%7D%2C%200%2C%20%5C%22TestDataTable%5C%22%5D%5CnTTest%5B%7Bmen%2C%20women%7D%2C%200%2C%20%5C%22TestConclusion%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22MeanDifferenceCI%5Bmen%2C%20women%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>MeanDifferenceCI<span class="op">[</span>men<span class="op">,</span> women<span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{-21.1225, 7.83172}</code></pre>
+<h2 id="comparing-several-groups">Comparing several groups</h2>
+<p>Patients grouped by BMI band differ much more. One-way analysis of
+variance asks whether all the group means could be equal:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22ds%20%3D%20Import%5B%5C%22data%2Fdiabetes.csv%5C%22%2C%20%5C%22Dataset%5C%22%5D%3B%5Cnprog%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cnbmi%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22bmi%5C%22%5D%5D%5D%3B%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22%7BMean%5Bprog%5D%2C%20Median%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%7D%5CnQuartiles%5Bprog%5D%5CnMinMax%5Bprog%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Skewness%5Bprog%5D%5CnHistogram%5Bprog%2C%20%7B0%2C%20360%2C%2020%7D%2C%20AxesLabel%20-%3E%20%7B%5C%22progression%5C%22%2C%20%5C%22patients%5C%22%7D%5D%5CnBoxWhiskerChart%5Bprog%2C%20%5C%22Outliers%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Correlation%5Bbmi%2C%20prog%5D%5Cncols%20%3D%20%7B%5C%22age%5C%22%2C%20%5C%22bmi%5C%22%2C%20%5C%22bp%5C%22%2C%20%5C%22ltg%5C%22%2C%20%5C%22progression%5C%22%7D%3B%5Cnm%20%3D%20N%5BNormal%5Bds%5BAll%2C%20cols%5D%5D%20%2F.%20a_Association%20%3A%3E%20Values%5Ba%5D%5D%3B%5CnCorrelation%5Bm%5D%20%2F%2F%20MatrixForm%5CnMatrixPlot%5BCorrelation%5Bm%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22d%20%3D%20NormalDistribution%5BMean%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%5D%3B%5CnCDF%5Bd%2C%20100%5D%5CnCount%5Bprog%2C%20x_%20%2F%3B%20x%20%3C%3D%20100%5D%2FLength%5Bprog%5D%20%2F%2F%20N%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Show%5BHistogram%5Bprog%2C%20%7B0%2C%20360%2C%2020%7D%2C%20%5C%22PDF%5C%22%5D%2C%20Plot%5BPDF%5Bd%2C%20x%5D%2C%20%7Bx%2C%200%2C%20360%7D%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22InverseCDF%5BNormalDistribution%5B0%2C%201%5D%2C%200.975%5D%5CnInverseCDF%5BStudentTDistribution%5B20%5D%2C%200.975%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22MeanCI%5Bprog%5D%5CnMeanCI%5Bprog%2C%20ConfidenceLevel%20-%3E%200.99%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22men%20%3D%20N%5BNormal%5Bds%5BSelect%5B%23sex%20%3D%3D%201%20%26%5D%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cnwomen%20%3D%20N%5BNormal%5Bds%5BSelect%5B%23sex%20%3D%3D%202%20%26%5D%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cn%7BMean%5Bmen%5D%2C%20Mean%5Bwomen%5D%7D%5CnTTest%5B%7Bmen%2C%20women%7D%2C%200%2C%20%5C%22TestDataTable%5C%22%5D%5CnTTest%5B%7Bmen%2C%20women%7D%2C%200%2C%20%5C%22TestConclusion%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22MeanDifferenceCI%5Bmen%2C%20women%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22band%5Bb_%5D%20%3A%3D%20Which%5Bb%20%3C%2025%2C%20%5C%22normal%5C%22%2C%20b%20%3C%2030%2C%20%5C%22overweight%5C%22%2C%20True%2C%20%5C%22obese%5C%22%5D%3B%5Cngroups%20%3D%20Normal%5Bds%5BAll%2C%20%7Bband%5B%23bmi%5D%2C%20N%5B%23progression%5D%7D%20%26%5D%5D%3B%5Cnanova%20%3D%20ANOVA%5Bgroups%5D%3B%5Cnanova%5B%5C%22FRatio%5C%22%5D%5Cnanova%5B%5C%22PValue%5C%22%5D%5Cnanova%5B%5C%22CellMeans%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">band</span><span class="op">[</span><span class="at">b_</span><span class="op">]</span> <span class="ex">:=</span> <span class="fu">Which</span><span class="op">[</span><span class="fu">b</span> &lt; <span class="dv">25</span><span class="op">,</span> <span class="st">&quot;normal&quot;</span><span class="op">,</span> <span class="fu">b</span> &lt; <span class="dv">30</span><span class="op">,</span> <span class="st">&quot;overweight&quot;</span><span class="op">,</span> <span class="cn">True</span><span class="op">,</span> <span class="st">&quot;obese&quot;</span><span class="op">]</span>;</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>groups <span class="ex">=</span> <span class="fu">Normal</span><span class="op">[</span>ds<span class="op">[</span><span class="cn">All</span><span class="op">,</span> <span class="op">{</span><span class="fu">band</span><span class="op">[</span>#bmi<span class="op">],</span> <span class="fu">N</span><span class="op">[</span>#progression<span class="op">]}</span> &amp;<span class="op">]]</span>;</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>anova <span class="ex">=</span> ANOVA<span class="op">[</span>groups<span class="op">]</span>;</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>anova<span class="op">[</span><span class="st">&quot;FRatio&quot;</span><span class="op">]</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>anova<span class="op">[</span><span class="st">&quot;PValue&quot;</span><span class="op">]</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>anova<span class="op">[</span><span class="st">&quot;CellMeans&quot;</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>86.7077
+1.83803*10^-32
+&lt;|All -&gt; 152.133, obese -&gt; 213.343, normal -&gt; 109.266, overweight -&gt; 165.032|&gt;</code></pre>
+<p>The p-value is smaller than 10^−31: progression is very strongly
+related to BMI band, rising from 109 in the normal band to 213 in the
+obese band.</p>
+<h2 id="testing-independence">Testing independence</h2>
+<p>Is high progression (above the median) independent of BMI band? A
+chi-square test on the contingency table answers:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22ds%20%3D%20Import%5B%5C%22data%2Fdiabetes.csv%5C%22%2C%20%5C%22Dataset%5C%22%5D%3B%5Cnprog%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cnbmi%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22bmi%5C%22%5D%5D%5D%3B%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22%7BMean%5Bprog%5D%2C%20Median%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%7D%5CnQuartiles%5Bprog%5D%5CnMinMax%5Bprog%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Skewness%5Bprog%5D%5CnHistogram%5Bprog%2C%20%7B0%2C%20360%2C%2020%7D%2C%20AxesLabel%20-%3E%20%7B%5C%22progression%5C%22%2C%20%5C%22patients%5C%22%7D%5D%5CnBoxWhiskerChart%5Bprog%2C%20%5C%22Outliers%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Correlation%5Bbmi%2C%20prog%5D%5Cncols%20%3D%20%7B%5C%22age%5C%22%2C%20%5C%22bmi%5C%22%2C%20%5C%22bp%5C%22%2C%20%5C%22ltg%5C%22%2C%20%5C%22progression%5C%22%7D%3B%5Cnm%20%3D%20N%5BNormal%5Bds%5BAll%2C%20cols%5D%5D%20%2F.%20a_Association%20%3A%3E%20Values%5Ba%5D%5D%3B%5CnCorrelation%5Bm%5D%20%2F%2F%20MatrixForm%5CnMatrixPlot%5BCorrelation%5Bm%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22d%20%3D%20NormalDistribution%5BMean%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%5D%3B%5CnCDF%5Bd%2C%20100%5D%5CnCount%5Bprog%2C%20x_%20%2F%3B%20x%20%3C%3D%20100%5D%2FLength%5Bprog%5D%20%2F%2F%20N%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Show%5BHistogram%5Bprog%2C%20%7B0%2C%20360%2C%2020%7D%2C%20%5C%22PDF%5C%22%5D%2C%20Plot%5BPDF%5Bd%2C%20x%5D%2C%20%7Bx%2C%200%2C%20360%7D%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22InverseCDF%5BNormalDistribution%5B0%2C%201%5D%2C%200.975%5D%5CnInverseCDF%5BStudentTDistribution%5B20%5D%2C%200.975%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22MeanCI%5Bprog%5D%5CnMeanCI%5Bprog%2C%20ConfidenceLevel%20-%3E%200.99%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22men%20%3D%20N%5BNormal%5Bds%5BSelect%5B%23sex%20%3D%3D%201%20%26%5D%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cnwomen%20%3D%20N%5BNormal%5Bds%5BSelect%5B%23sex%20%3D%3D%202%20%26%5D%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cn%7BMean%5Bmen%5D%2C%20Mean%5Bwomen%5D%7D%5CnTTest%5B%7Bmen%2C%20women%7D%2C%200%2C%20%5C%22TestDataTable%5C%22%5D%5CnTTest%5B%7Bmen%2C%20women%7D%2C%200%2C%20%5C%22TestConclusion%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22MeanDifferenceCI%5Bmen%2C%20women%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22band%5Bb_%5D%20%3A%3D%20Which%5Bb%20%3C%2025%2C%20%5C%22normal%5C%22%2C%20b%20%3C%2030%2C%20%5C%22overweight%5C%22%2C%20True%2C%20%5C%22obese%5C%22%5D%3B%5Cngroups%20%3D%20Normal%5Bds%5BAll%2C%20%7Bband%5B%23bmi%5D%2C%20N%5B%23progression%5D%7D%20%26%5D%5D%3B%5Cnanova%20%3D%20ANOVA%5Bgroups%5D%3B%5Cnanova%5B%5C%22FRatio%5C%22%5D%5Cnanova%5B%5C%22PValue%5C%22%5D%5Cnanova%5B%5C%22CellMeans%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22high%20%3D%20Map%5BIf%5B%23%20%3E%20Median%5Bprog%5D%2C%20%5C%22high%5C%22%2C%20%5C%22low%5C%22%5D%20%26%2C%20prog%5D%3B%5Cnbands%20%3D%20band%20%2F%40%20bmi%3B%5CnIndependenceTest%5Bbands%2C%20high%2C%20%5C%22ContingencyTable%5C%22%5D%5CnIndependenceTest%5Bbands%2C%20high%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>high <span class="ex">=</span> <span class="fu">Map</span><span class="op">[</span><span class="fu">If</span><span class="op">[</span># &gt; <span class="fu">Median</span><span class="op">[</span>prog<span class="op">],</span> <span class="st">&quot;high&quot;</span><span class="op">,</span> <span class="st">&quot;low&quot;</span><span class="op">]</span> &amp;<span class="op">,</span> prog<span class="op">]</span>;</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>bands <span class="ex">=</span> <span class="fu">band</span> <span class="sc">/</span>@ bmi;</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>IndependenceTest<span class="op">[</span>bands<span class="op">,</span> high<span class="op">,</span> <span class="st">&quot;ContingencyTable&quot;</span><span class="op">]</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>IndependenceTest<span class="op">[</span>bands<span class="op">,</span> high<span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>             high   low
+obese        79     20
+normal       49     139
+overweight   93     62
+4.59862*10^-19</code></pre>
+<p>Again, overwhelmingly not independent.</p>
+<h2 id="one-sided-tests-and-other-options">One-sided tests and other
+options</h2>
+<p><code>AlternativeHypothesis</code> makes a test one-sided, and
+<code>SignificanceLevel</code> changes the level used in the conclusion.
+Is mean progression above 140?</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22ds%20%3D%20Import%5B%5C%22data%2Fdiabetes.csv%5C%22%2C%20%5C%22Dataset%5C%22%5D%3B%5Cnprog%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cnbmi%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22bmi%5C%22%5D%5D%5D%3B%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22%7BMean%5Bprog%5D%2C%20Median%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%7D%5CnQuartiles%5Bprog%5D%5CnMinMax%5Bprog%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Skewness%5Bprog%5D%5CnHistogram%5Bprog%2C%20%7B0%2C%20360%2C%2020%7D%2C%20AxesLabel%20-%3E%20%7B%5C%22progression%5C%22%2C%20%5C%22patients%5C%22%7D%5D%5CnBoxWhiskerChart%5Bprog%2C%20%5C%22Outliers%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Correlation%5Bbmi%2C%20prog%5D%5Cncols%20%3D%20%7B%5C%22age%5C%22%2C%20%5C%22bmi%5C%22%2C%20%5C%22bp%5C%22%2C%20%5C%22ltg%5C%22%2C%20%5C%22progression%5C%22%7D%3B%5Cnm%20%3D%20N%5BNormal%5Bds%5BAll%2C%20cols%5D%5D%20%2F.%20a_Association%20%3A%3E%20Values%5Ba%5D%5D%3B%5CnCorrelation%5Bm%5D%20%2F%2F%20MatrixForm%5CnMatrixPlot%5BCorrelation%5Bm%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22d%20%3D%20NormalDistribution%5BMean%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%5D%3B%5CnCDF%5Bd%2C%20100%5D%5CnCount%5Bprog%2C%20x_%20%2F%3B%20x%20%3C%3D%20100%5D%2FLength%5Bprog%5D%20%2F%2F%20N%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Show%5BHistogram%5Bprog%2C%20%7B0%2C%20360%2C%2020%7D%2C%20%5C%22PDF%5C%22%5D%2C%20Plot%5BPDF%5Bd%2C%20x%5D%2C%20%7Bx%2C%200%2C%20360%7D%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22InverseCDF%5BNormalDistribution%5B0%2C%201%5D%2C%200.975%5D%5CnInverseCDF%5BStudentTDistribution%5B20%5D%2C%200.975%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22MeanCI%5Bprog%5D%5CnMeanCI%5Bprog%2C%20ConfidenceLevel%20-%3E%200.99%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22men%20%3D%20N%5BNormal%5Bds%5BSelect%5B%23sex%20%3D%3D%201%20%26%5D%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cnwomen%20%3D%20N%5BNormal%5Bds%5BSelect%5B%23sex%20%3D%3D%202%20%26%5D%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cn%7BMean%5Bmen%5D%2C%20Mean%5Bwomen%5D%7D%5CnTTest%5B%7Bmen%2C%20women%7D%2C%200%2C%20%5C%22TestDataTable%5C%22%5D%5CnTTest%5B%7Bmen%2C%20women%7D%2C%200%2C%20%5C%22TestConclusion%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22MeanDifferenceCI%5Bmen%2C%20women%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22band%5Bb_%5D%20%3A%3D%20Which%5Bb%20%3C%2025%2C%20%5C%22normal%5C%22%2C%20b%20%3C%2030%2C%20%5C%22overweight%5C%22%2C%20True%2C%20%5C%22obese%5C%22%5D%3B%5Cngroups%20%3D%20Normal%5Bds%5BAll%2C%20%7Bband%5B%23bmi%5D%2C%20N%5B%23progression%5D%7D%20%26%5D%5D%3B%5Cnanova%20%3D%20ANOVA%5Bgroups%5D%3B%5Cnanova%5B%5C%22FRatio%5C%22%5D%5Cnanova%5B%5C%22PValue%5C%22%5D%5Cnanova%5B%5C%22CellMeans%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22high%20%3D%20Map%5BIf%5B%23%20%3E%20Median%5Bprog%5D%2C%20%5C%22high%5C%22%2C%20%5C%22low%5C%22%5D%20%26%2C%20prog%5D%3B%5Cnbands%20%3D%20band%20%2F%40%20bmi%3B%5CnIndependenceTest%5Bbands%2C%20high%2C%20%5C%22ContingencyTable%5C%22%5D%5CnIndependenceTest%5Bbands%2C%20high%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22TTest%5Bprog%2C%20140%2C%20AlternativeHypothesis%20-%3E%20%5C%22Greater%5C%22%5D%5CnTTest%5Bprog%2C%20140%2C%20%5C%22TestConclusion%5C%22%2C%20AlternativeHypothesis%20-%3E%20%5C%22Greater%5C%22%2C%20SignificanceLevel%20-%3E%200.01%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">TTest</span><span class="op">[</span>prog<span class="op">,</span> <span class="dv">140</span><span class="op">,</span> <span class="fu">AlternativeHypothesis</span> <span class="ot">-&gt;</span> <span class="st">&quot;Greater&quot;</span><span class="op">]</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">TTest</span><span class="op">[</span>prog<span class="op">,</span> <span class="dv">140</span><span class="op">,</span> <span class="st">&quot;TestConclusion&quot;</span><span class="op">,</span> <span class="fu">AlternativeHypothesis</span> <span class="ot">-&gt;</span> <span class="st">&quot;Greater&quot;</span><span class="op">,</span> <span class="fu">SignificanceLevel</span> <span class="ot">-&gt;</span> <span class="fl">0.01</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>0.000506737
+The null hypothesis that the mean of the population is equal to 140 is rejected at the 1 percent level based on the T test.</code></pre>
+<h2 id="simulation">Simulation</h2>
+<p>Random sampling checks a method by trying it where the answer is
+known. If there were no real difference, how often would a t-test on
+samples of these sizes give p &lt; 0.05? It should be about 5%:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22ds%20%3D%20Import%5B%5C%22data%2Fdiabetes.csv%5C%22%2C%20%5C%22Dataset%5C%22%5D%3B%5Cnprog%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cnbmi%20%3D%20N%5BNormal%5Bds%5BAll%2C%20%5C%22bmi%5C%22%5D%5D%5D%3B%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22%7BMean%5Bprog%5D%2C%20Median%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%7D%5CnQuartiles%5Bprog%5D%5CnMinMax%5Bprog%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Skewness%5Bprog%5D%5CnHistogram%5Bprog%2C%20%7B0%2C%20360%2C%2020%7D%2C%20AxesLabel%20-%3E%20%7B%5C%22progression%5C%22%2C%20%5C%22patients%5C%22%7D%5D%5CnBoxWhiskerChart%5Bprog%2C%20%5C%22Outliers%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Correlation%5Bbmi%2C%20prog%5D%5Cncols%20%3D%20%7B%5C%22age%5C%22%2C%20%5C%22bmi%5C%22%2C%20%5C%22bp%5C%22%2C%20%5C%22ltg%5C%22%2C%20%5C%22progression%5C%22%7D%3B%5Cnm%20%3D%20N%5BNormal%5Bds%5BAll%2C%20cols%5D%5D%20%2F.%20a_Association%20%3A%3E%20Values%5Ba%5D%5D%3B%5CnCorrelation%5Bm%5D%20%2F%2F%20MatrixForm%5CnMatrixPlot%5BCorrelation%5Bm%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22d%20%3D%20NormalDistribution%5BMean%5Bprog%5D%2C%20StandardDeviation%5Bprog%5D%5D%3B%5CnCDF%5Bd%2C%20100%5D%5CnCount%5Bprog%2C%20x_%20%2F%3B%20x%20%3C%3D%20100%5D%2FLength%5Bprog%5D%20%2F%2F%20N%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Show%5BHistogram%5Bprog%2C%20%7B0%2C%20360%2C%2020%7D%2C%20%5C%22PDF%5C%22%5D%2C%20Plot%5BPDF%5Bd%2C%20x%5D%2C%20%7Bx%2C%200%2C%20360%7D%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22InverseCDF%5BNormalDistribution%5B0%2C%201%5D%2C%200.975%5D%5CnInverseCDF%5BStudentTDistribution%5B20%5D%2C%200.975%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22MeanCI%5Bprog%5D%5CnMeanCI%5Bprog%2C%20ConfidenceLevel%20-%3E%200.99%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22men%20%3D%20N%5BNormal%5Bds%5BSelect%5B%23sex%20%3D%3D%201%20%26%5D%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cnwomen%20%3D%20N%5BNormal%5Bds%5BSelect%5B%23sex%20%3D%3D%202%20%26%5D%2C%20%5C%22progression%5C%22%5D%5D%5D%3B%5Cn%7BMean%5Bmen%5D%2C%20Mean%5Bwomen%5D%7D%5CnTTest%5B%7Bmen%2C%20women%7D%2C%200%2C%20%5C%22TestDataTable%5C%22%5D%5CnTTest%5B%7Bmen%2C%20women%7D%2C%200%2C%20%5C%22TestConclusion%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22MeanDifferenceCI%5Bmen%2C%20women%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22band%5Bb_%5D%20%3A%3D%20Which%5Bb%20%3C%2025%2C%20%5C%22normal%5C%22%2C%20b%20%3C%2030%2C%20%5C%22overweight%5C%22%2C%20True%2C%20%5C%22obese%5C%22%5D%3B%5Cngroups%20%3D%20Normal%5Bds%5BAll%2C%20%7Bband%5B%23bmi%5D%2C%20N%5B%23progression%5D%7D%20%26%5D%5D%3B%5Cnanova%20%3D%20ANOVA%5Bgroups%5D%3B%5Cnanova%5B%5C%22FRatio%5C%22%5D%5Cnanova%5B%5C%22PValue%5C%22%5D%5Cnanova%5B%5C%22CellMeans%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22high%20%3D%20Map%5BIf%5B%23%20%3E%20Median%5Bprog%5D%2C%20%5C%22high%5C%22%2C%20%5C%22low%5C%22%5D%20%26%2C%20prog%5D%3B%5Cnbands%20%3D%20band%20%2F%40%20bmi%3B%5CnIndependenceTest%5Bbands%2C%20high%2C%20%5C%22ContingencyTable%5C%22%5D%5CnIndependenceTest%5Bbands%2C%20high%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22TTest%5Bprog%2C%20140%2C%20AlternativeHypothesis%20-%3E%20%5C%22Greater%5C%22%5D%5CnTTest%5Bprog%2C%20140%2C%20%5C%22TestConclusion%5C%22%2C%20AlternativeHypothesis%20-%3E%20%5C%22Greater%5C%22%2C%20SignificanceLevel%20-%3E%200.01%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22SeedRandom%5B11%5D%3B%5Cnpvals%20%3D%20Table%5BTTest%5B%7BRandomVariate%5Bd%2C%20235%5D%2C%20RandomVariate%5Bd%2C%20207%5D%7D%5D%2C%20%7B500%7D%5D%3B%5CnCount%5Bpvals%2C%20p_%20%2F%3B%20p%20%3C%200.05%5D%2F500.%20%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">SeedRandom</span><span class="op">[</span><span class="dv">11</span><span class="op">]</span>;</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>pvals <span class="ex">=</span> <span class="fu">Table</span><span class="op">[</span><span class="fu">TTest</span><span class="op">[{</span><span class="fu">RandomVariate</span><span class="op">[</span><span class="fu">d</span><span class="op">,</span> <span class="dv">235</span><span class="op">],</span> <span class="fu">RandomVariate</span><span class="op">[</span><span class="fu">d</span><span class="op">,</span> <span class="dv">207</span><span class="op">]}],</span> <span class="op">{</span><span class="dv">500</span><span class="op">}]</span>;</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Count</span><span class="op">[</span>pvals<span class="op">,</span> <span class="at">p_</span> <span class="sc">/</span>; <span class="fu">p</span> &lt; <span class="fl">0.05</span><span class="op">]</span><span class="sc">/</span><span class="fl">500.</span> </span></code></pre></div>
+<pre class="output"><code>0.064</code></pre>
+<p>6.4% of the 500 simulated studies came out “significant”, close to
+the 5% the test promises when there is no real difference; with more
+simulations the fraction settles nearer 5%.</p>
+<nav class="pager"><a href="10-data.html">&larr; Working with data</a><a href="12-programming.html">Programming &rarr;</a></nav>
+</main>
+</div>
+<script src="search.js"></script>
+</body>
+</html>

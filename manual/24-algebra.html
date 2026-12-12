@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algebra - Lemma manual</title>
+<link rel="stylesheet" href="style.css">
+<style>html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Lemma <span>manual</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search the manual" autocomplete="off"><div id="hits"></div></div>
+  <a class="webapp" href="../">Open the web version</a>
+</header>
+<div class="wrap">
+<nav class="side">
+<div class="navhead">Guide</div><ul>
+<li><a href="01-getting-started.html">Getting started</a></li>
+<li><a href="02-the-language.html">The language</a></li>
+<li><a href="03-numbers.html">Numbers</a></li>
+<li><a href="04-algebra.html">Algebra</a></li>
+<li><a href="05-calculus.html">Calculus</a></li>
+<li><a href="06-graphics.html">Graphics</a></li>
+<li><a href="07-linear-algebra.html">Linear algebra</a></li>
+<li><a href="08-differential-equations.html">Differential equations</a></li>
+<li><a href="09-output.html">Output and formatting</a></li>
+<li><a href="10-data.html">Working with data</a></li>
+<li><a href="11-statistics.html">Statistics and inference</a></li>
+<li><a href="12-programming.html">Programming</a></li>
+<li><a href="13-modeling.html">Modeling and forecasting</a></li>
+<li><a href="14-differences.html">Lemma and Mathematica</a></li>
+<li><a href="15-worked-analyses.html">Worked analyses</a></li>
+</ul>
+<div class="navhead">Function reference</div><ul>
+<li><a href="21-numbers.html">Numbers and arithmetic</a></li>
+<li><a href="22-functions.html">Elementary and special functions</a></li>
+<li><a href="23-number-theory.html">Number theory</a></li>
+<li><a class="here" href="24-algebra.html">Algebra</a></li>
+<li><a href="25-calculus.html">Calculus</a></li>
+<li><a href="26-lists.html">Lists</a></li>
+<li><a href="27-associations.html">Associations and datasets</a></li>
+<li><a href="28-strings.html">Strings and text</a></li>
+<li><a href="29-language.html">The language</a></li>
+<li><a href="30-programming.html">Programming</a></li>
+<li><a href="31-graphics.html">Graphics</a></li>
+<li><a href="32-linear-algebra.html">Linear algebra</a></li>
+<li><a href="33-output.html">Output forms</a></li>
+<li><a href="34-data.html">Data: files, dates and databases</a></li>
+<li><a href="35-statistics.html">Descriptive statistics and charts</a></li>
+<li><a href="36-probability.html">Probability and statistical inference</a></li>
+<li><a href="37-models.html">Models, classifiers and clusters</a></li>
+<li><a href="38-time-series.html">Time series and forecasting</a></li>
+</ul>
+<div class="navhead">More</div><ul><li><a href="functions.html">All functions, A to Z</a></li><li><a href="Lemma-Manual.pdf">The whole manual as a PDF</a></li><li><a href="../">The web version</a></li><li><a href="https://github.com/cjbatesii/lemma">Source on GitHub</a></li></ul>
+</nav>
+<main>
+<h1 class="title">Algebra</h1>
+<details class="toc" open><summary>On this page</summary><ul>
+<li><a href="#expanding-and-factoring"
+id="toc-expanding-and-factoring">Expanding and factoring</a></li>
+<li><a href="#rational-functions" id="toc-rational-functions">Rational
+functions</a></li>
+<li><a href="#polynomial-structure"
+id="toc-polynomial-structure">Polynomial structure</a></li>
+<li><a href="#simplifying" id="toc-simplifying">Simplifying</a></li>
+<li><a href="#equations" id="toc-equations">Equations</a></li>
+</ul></details>
+<p>Polynomials and rational functions are worked on exactly, in any
+number of variables. Anything that is not arithmetic, such as
+<code>Sin[x]</code> or <code>Sqrt[2]</code>, is treated as one more
+variable.</p>
+<h2 id="expanding-and-factoring">Expanding and factoring</h2>
+<h3 id="ref-Expand">Expand</h3>
+<p><code>Expand[expr]</code> multiplies out products and positive
+integer powers in the numerator. Lists, equations and other containers
+are expanded element by element.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Expand%5B%28x%20%2B%20y%29%5E3%5D%5CnExpand%5B%28x%20%2B%201%29%2F%28x%20-%201%29%5E2%5D%5CnExpand%5B%7B%28a%20%2B%20b%29%5E2%2C%20%28x%20-%201%29%20%28x%20%2B%201%29%20%3D%3D%200%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Expand</span><span class="op">[</span>(<span class="fu">x</span> <span class="sc">+</span> <span class="fu">y</span>)<span class="sc">^</span><span class="dv">3</span><span class="op">]</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Expand</span><span class="op">[</span>(<span class="fu">x</span> <span class="sc">+</span> <span class="dv">1</span>)<span class="sc">/</span>(<span class="fu">x</span> <span class="sc">-</span> <span class="dv">1</span>)<span class="sc">^</span><span class="dv">2</span><span class="op">]</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Expand</span><span class="op">[{</span>(<span class="fu">a</span> <span class="sc">+</span> <span class="fu">b</span>)<span class="sc">^</span><span class="dv">2</span><span class="op">,</span> (<span class="fu">x</span> <span class="sc">-</span> <span class="dv">1</span>) (<span class="fu">x</span> <span class="sc">+</span> <span class="dv">1</span>) <span class="ex">==</span> <span class="dv">0</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>x^3 + 3 x^2 y + 3 x y^2 + y^3
+1/(-1 + x)^2 + x/(-1 + x)^2
+{a^2 + 2 a b + b^2, -1 + x^2 == 0}</code></pre>
+<h3 id="ref-ExpandAll">ExpandAll</h3>
+<p><code>ExpandAll[expr]</code> expands everywhere: denominators and the
+arguments of functions too.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22ExpandAll%5B%28x%20%2B%201%29%2F%28x%20-%201%29%5E2%5D%5CnExpandAll%5BSin%5B%28x%20%2B%201%29%5E2%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ExpandAll</span><span class="op">[</span>(<span class="fu">x</span> <span class="sc">+</span> <span class="dv">1</span>)<span class="sc">/</span>(<span class="fu">x</span> <span class="sc">-</span> <span class="dv">1</span>)<span class="sc">^</span><span class="dv">2</span><span class="op">]</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ExpandAll</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span>(<span class="fu">x</span> <span class="sc">+</span> <span class="dv">1</span>)<span class="sc">^</span><span class="dv">2</span><span class="op">]]</span></span></code></pre></div>
+<pre class="output"><code>1/(1 - 2 x + x^2) + x/(1 - 2 x + x^2)
+Sin[1 + 2 x + x^2]</code></pre>
+<h3 id="ref-Factor">Factor</h3>
+<p><code>Factor[poly]</code> factors a polynomial over the integers, in
+any number of variables, and a rational function’s numerator and
+denominator. For one variable it uses the Zassenhaus method (factoring
+modulo a prime, Hensel lifting and recombination); for several,
+Kronecker substitution.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Factor%5Bx%5E6%20-%201%5D%5CnFactor%5Bx%5E2%20y%20-%20y%5E3%5D%5CnFactor%5B%28x%5E2%20-%201%29%2F%28x%5E2%20%2B%202%20x%20%2B%201%29%5D%5CnFactor%5BSin%5Bx%5D%5E2%20-%201%5D%5CnFactor%5Bx%5E4%20%2B%201%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Factor</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="dv">6</span> <span class="sc">-</span> <span class="dv">1</span><span class="op">]</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Factor</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="fu">y</span> <span class="sc">-</span> <span class="fu">y</span><span class="sc">^</span><span class="dv">3</span><span class="op">]</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Factor</span><span class="op">[</span>(<span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="dv">1</span>)<span class="sc">/</span>(<span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="dv">2</span> <span class="fu">x</span> <span class="sc">+</span> <span class="dv">1</span>)<span class="op">]</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Factor</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="dv">1</span><span class="op">]</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">Factor</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="dv">4</span> <span class="sc">+</span> <span class="dv">1</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>(-1 + x) (1 + x) (1 - x + x^2) (1 + x + x^2)
+(x - y) y (x + y)
+(-1 + x)/(1 + x)
+(-1 + Sin[x]) (1 + Sin[x])
+1 + x^4</code></pre>
+<p><code>x^4 + 1</code> has no factors with integer coefficients, so it
+is returned as it is.</p>
+<h3 id="ref-FactorList">FactorList</h3>
+<p><code>FactorList[poly]</code> gives the factors and their
+multiplicities as a list, the numeric factor first.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22FactorList%5B2%20x%5E3%20-%202%20x%5D%5CnFactorList%5B%28x%20%2B%201%29%5E3%20%28x%20-%202%29%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">FactorList</span><span class="op">[</span><span class="dv">2</span> <span class="fu">x</span><span class="sc">^</span><span class="dv">3</span> <span class="sc">-</span> <span class="dv">2</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">FactorList</span><span class="op">[</span>(<span class="fu">x</span> <span class="sc">+</span> <span class="dv">1</span>)<span class="sc">^</span><span class="dv">3</span> (<span class="fu">x</span> <span class="sc">-</span> <span class="dv">2</span>)<span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{{2, 1}, {x, 1}, {-1 + x, 1}, {1 + x, 1}}
+{{1, 1}, {-2 + x, 1}, {1 + x, 3}}</code></pre>
+<h3 id="ref-Collect">Collect</h3>
+<p><code>Collect[expr, x]</code> gathers the terms with the same power
+of x. With a list of variables it collects by the first, then the second
+within each coefficient.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Collect%5Ba%20x%20%2B%20b%20x%20%2B%20c%20x%5E2%20%2B%20d%20x%5E2%20%2B%20e%2C%20x%5D%5CnCollect%5BExpand%5B%28x%20%2B%20y%20%2B%201%29%5E2%5D%2C%20%7Bx%2C%20y%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Collect</span><span class="op">[</span><span class="fu">a</span> <span class="fu">x</span> <span class="sc">+</span> <span class="fu">b</span> <span class="fu">x</span> <span class="sc">+</span> <span class="fu">c</span> <span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">d</span> <span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">e</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Collect</span><span class="op">[</span><span class="fu">Expand</span><span class="op">[</span>(<span class="fu">x</span> <span class="sc">+</span> <span class="fu">y</span> <span class="sc">+</span> <span class="dv">1</span>)<span class="sc">^</span><span class="dv">2</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="fu">y</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>e + (a + b) x + (c + d) x^2
+1 + x^2 + 2 y + y^2 + x (2 + 2 y)</code></pre>
+<h2 id="rational-functions">Rational functions</h2>
+<h3 id="ref-Together">Together</h3>
+<p><code>Together[expr]</code> puts a sum of fractions over a common
+denominator and cancels common factors.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Together%5B1%2F%28x%20%2B%201%29%20%2B%201%2F%28x%20-%201%29%5D%5CnTogether%5Ba%2Fb%20%2B%20c%2Fd%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Together</span><span class="op">[</span><span class="dv">1</span><span class="sc">/</span>(<span class="fu">x</span> <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">+</span> <span class="dv">1</span><span class="sc">/</span>(<span class="fu">x</span> <span class="sc">-</span> <span class="dv">1</span>)<span class="op">]</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Together</span><span class="op">[</span><span class="fu">a</span><span class="sc">/</span><span class="fu">b</span> <span class="sc">+</span> <span class="fu">c</span><span class="sc">/</span><span class="fu">d</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>(2 x)/((-1 + x) (1 + x))
+(b c + a d)/(b d)</code></pre>
+<h3 id="ref-Cancel">Cancel</h3>
+<p><code>Cancel[expr]</code> divides out factors common to the numerator
+and denominator, term by term.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Cancel%5B%28x%5E2%20-%201%29%2F%28x%20-%201%29%5D%5CnCancel%5B%28x%5E2%20-%20y%5E2%29%2F%28x%20-%20y%29%20%2B%201%2Fx%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Cancel</span><span class="op">[</span>(<span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="dv">1</span>)<span class="sc">/</span>(<span class="fu">x</span> <span class="sc">-</span> <span class="dv">1</span>)<span class="op">]</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Cancel</span><span class="op">[</span>(<span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="fu">y</span><span class="sc">^</span><span class="dv">2</span>)<span class="sc">/</span>(<span class="fu">x</span> <span class="sc">-</span> <span class="fu">y</span>) <span class="sc">+</span> <span class="dv">1</span><span class="sc">/</span><span class="fu">x</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>1 + x
+1/x + x + y</code></pre>
+<h3 id="ref-Apart">Apart</h3>
+<p><code>Apart[expr]</code> writes a rational function as a sum of
+partial fractions, the form that integrates term by term.
+<code>Apart[expr, x]</code> treats x as the variable.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Apart%5B1%2F%28x%5E2%20-%201%29%5D%5CnApart%5B%28x%5E3%20%2B%201%29%2F%28x%5E2%20-%204%29%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Apart</span><span class="op">[</span><span class="dv">1</span><span class="sc">/</span>(<span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="dv">1</span>)<span class="op">]</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Apart</span><span class="op">[</span>(<span class="fu">x</span><span class="sc">^</span><span class="dv">3</span> <span class="sc">+</span> <span class="dv">1</span>)<span class="sc">/</span>(<span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="dv">4</span>)<span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>1/(2 (-1 + x)) - 1/(2 (1 + x))
+x + 9/(4 (-2 + x)) + 7/(4 (2 + x))</code></pre>
+<h3 id="numerators-and-denominators">Numerators and denominators</h3>
+<p>See <a href="21-numbers.html#ref-Numerator">Numerator,
+Denominator</a>.</p>
+<h2 id="polynomial-structure">Polynomial structure</h2>
+<h3 id="ref-Coefficient">Coefficient, CoefficientList</h3>
+<p><span id="ref-CoefficientList"></span>
+<code>Coefficient[poly, x, n]</code> is the coefficient of x^n (n is 1
+if left out). <code>CoefficientList[poly, x]</code> lists all the
+coefficients, constant term first.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Coefficient%5B%28x%20%2B%202%29%5E3%2C%20x%2C%202%5D%5CnCoefficient%5Ba%20x%20%2B%20b%20y%20%2B%20c%20x%20y%2C%20x%5D%5CnCoefficientList%5B1%20%2B%203%20x%20%2B%205%20x%5E3%2C%20x%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Coefficient</span><span class="op">[</span>(<span class="fu">x</span> <span class="sc">+</span> <span class="dv">2</span>)<span class="sc">^</span><span class="dv">3</span><span class="op">,</span> <span class="fu">x</span><span class="op">,</span> <span class="dv">2</span><span class="op">]</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Coefficient</span><span class="op">[</span><span class="fu">a</span> <span class="fu">x</span> <span class="sc">+</span> <span class="fu">b</span> <span class="fu">y</span> <span class="sc">+</span> <span class="fu">c</span> <span class="fu">x</span> <span class="fu">y</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="fu">CoefficientList</span><span class="op">[</span><span class="dv">1</span> <span class="sc">+</span> <span class="dv">3</span> <span class="fu">x</span> <span class="sc">+</span> <span class="dv">5</span> <span class="fu">x</span><span class="sc">^</span><span class="dv">3</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>6
+a + c y
+{1, 3, 0, 5}</code></pre>
+<h3 id="ref-Exponent">Exponent</h3>
+<p><code>Exponent[poly, x]</code> is the highest power of x.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Exponent%5Bx%5E5%20%2B%20x%2C%20x%5D%5CnExponent%5B%28x%5E2%20%2B%201%29%5E3%20y%2C%20x%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Exponent</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="dv">5</span> <span class="sc">+</span> <span class="fu">x</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Exponent</span><span class="op">[</span>(<span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="dv">1</span>)<span class="sc">^</span><span class="dv">3</span> <span class="fu">y</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>5
+6</code></pre>
+<h3 id="ref-Variables">Variables</h3>
+<p><code>Variables[expr]</code> lists the variables of a polynomial,
+counting non-polynomial pieces like <code>Sin[z]</code> as
+variables.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Variables%5Bx%5E2%20%2B%20y%20Sin%5Bz%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Variables</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">y</span> <span class="fu">Sin</span><span class="op">[</span><span class="fu">z</span><span class="op">]]</span></span></code></pre></div>
+<pre class="output"><code>{x, y, Sin[z]}</code></pre>
+<h3 id="ref-PolynomialQ">PolynomialQ</h3>
+<p><code>PolynomialQ[expr, x]</code> is <code>True</code> if expr is a
+polynomial in x (with any coefficients not involving x).</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22PolynomialQ%5Bx%5E2%20%2B%20a%20x%20%2B%201%2C%20x%5D%5CnPolynomialQ%5B1%2Fx%2C%20x%5D%5CnPolynomialQ%5BSin%5By%5D%20x%5E3%2C%20x%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">PolynomialQ</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">a</span> <span class="fu">x</span> <span class="sc">+</span> <span class="dv">1</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">PolynomialQ</span><span class="op">[</span><span class="dv">1</span><span class="sc">/</span><span class="fu">x</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="fu">PolynomialQ</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">y</span><span class="op">]</span> <span class="fu">x</span><span class="sc">^</span><span class="dv">3</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>True
+False
+True</code></pre>
+<h3 id="ref-PolynomialGCD">PolynomialGCD, PolynomialLCM</h3>
+<p><span id="ref-PolynomialLCM"></span> The greatest common divisor and
+least common multiple of polynomials.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22PolynomialGCD%5Bx%5E2%20-%201%2C%20x%5E2%20%2B%202%20x%20%2B%201%5D%5CnPolynomialLCM%5Bx%5E2%20-%201%2C%20x%20%2B%201%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">PolynomialGCD</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="dv">1</span><span class="op">,</span> <span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="dv">2</span> <span class="fu">x</span> <span class="sc">+</span> <span class="dv">1</span><span class="op">]</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">PolynomialLCM</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="dv">1</span><span class="op">,</span> <span class="fu">x</span> <span class="sc">+</span> <span class="dv">1</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>1 + x
+-1 + x^2</code></pre>
+<h3 id="ref-PolynomialQuotient">PolynomialQuotient,
+PolynomialRemainder</h3>
+<p><span id="ref-PolynomialRemainder"></span> Polynomial long division
+in a given variable: <code>p == q d + r</code>, with r of lower degree
+than d.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22PolynomialQuotient%5Bx%5E3%20%2B%201%2C%20x%20-%201%2C%20x%5D%5CnPolynomialRemainder%5Bx%5E3%20%2B%201%2C%20x%20-%201%2C%20x%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">PolynomialQuotient</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="dv">3</span> <span class="sc">+</span> <span class="dv">1</span><span class="op">,</span> <span class="fu">x</span> <span class="sc">-</span> <span class="dv">1</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">PolynomialRemainder</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="dv">3</span> <span class="sc">+</span> <span class="dv">1</span><span class="op">,</span> <span class="fu">x</span> <span class="sc">-</span> <span class="dv">1</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>1 + x + x^2
+2</code></pre>
+<h2 id="simplifying">Simplifying</h2>
+<h3 id="ref-Simplify">Simplify</h3>
+<p><code>Simplify[expr]</code> tries several forms (combined over a
+common denominator, factored, expanded, and a few trigonometric,
+exponential and logarithmic identities) and keeps the simplest, measured
+by the number of pieces in the expression (<code>LeafCount</code>).</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Simplify%5BSin%5Bx%5D%5E2%20%2B%20Cos%5Bx%5D%5E2%5D%5CnSimplify%5B%28x%5E2%20-%201%29%2F%28x%20%2B%201%29%5D%5CnSimplify%5BExp%5B2%20Log%5Bx%5D%5D%5D%5CnSimplify%5B1%2F%28x%20-%201%29%20-%201%2F%28x%20%2B%201%29%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Simplify</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">Cos</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span><span class="sc">^</span><span class="dv">2</span><span class="op">]</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Simplify</span><span class="op">[</span>(<span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="dv">1</span>)<span class="sc">/</span>(<span class="fu">x</span> <span class="sc">+</span> <span class="dv">1</span>)<span class="op">]</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Simplify</span><span class="op">[</span><span class="fu">Exp</span><span class="op">[</span><span class="dv">2</span> <span class="fu">Log</span><span class="op">[</span><span class="fu">x</span><span class="op">]]]</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Simplify</span><span class="op">[</span><span class="dv">1</span><span class="sc">/</span>(<span class="fu">x</span> <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">-</span> <span class="dv">1</span><span class="sc">/</span>(<span class="fu">x</span> <span class="sc">+</span> <span class="dv">1</span>)<span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>1
+-1 + x
+x^2
+2/((-1 + x) (1 + x))</code></pre>
+<p>Lemma has no assumptions mechanism, so
+<code>Simplify[Sqrt[x^2], x &gt; 0]</code> is not supported; this is one
+of the larger differences from Mathematica.</p>
+<h3 id="ref-TrigReduce">TrigReduce</h3>
+<p><code>TrigReduce[expr]</code> rewrites products and powers of sines
+and cosines as sums of sines and cosines of multiple angles.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22TrigReduce%5BSin%5Bx%5D%5E2%5D%5CnTrigReduce%5BSin%5Bx%5D%20Cos%5Bx%5D%5D%5CnTrigReduce%5BCos%5Bx%5D%5E3%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb31"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">TrigReduce</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span><span class="sc">^</span><span class="dv">2</span><span class="op">]</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="fu">TrigReduce</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span> <span class="fu">Cos</span><span class="op">[</span><span class="fu">x</span><span class="op">]]</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="fu">TrigReduce</span><span class="op">[</span><span class="fu">Cos</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span><span class="sc">^</span><span class="dv">3</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>-(-1 + Cos[2 x])/2
+Sin[2 x]/2
+(3 Cos[x] + Cos[3 x])/4</code></pre>
+<h2 id="equations">Equations</h2>
+<h3 id="ref-Solve">Solve</h3>
+<p><code>Solve[eqn, x]</code> solves an equation for x;
+<code>Solve[{eqn1, eqn2, ...}, {x, y, ...}]</code> solves a system. The
+result is a list of rule lists, one for each solution, ready to use with
+<code>/.</code>.</p>
+<p>Polynomial and rational equations are solved completely: factors of
+degree one and two by formula, and pure powers by n-th roots. Factors of
+higher degree come back as <code>Root</code> objects, which
+<code>N</code> evaluates. Systems are solved by elimination. Solutions
+that would make a denominator zero are dropped.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Solve%5Bx%5E2%20-%205%20x%20%2B%206%20%3D%3D%200%2C%20x%5D%5CnSolve%5Ba%20x%5E2%20%2B%20b%20x%20%2B%20c%20%3D%3D%200%2C%20x%5D%5CnSolve%5B%7Bx%20%2B%20y%20%3D%3D%203%2C%20x%20y%20%3D%3D%202%7D%2C%20%7Bx%2C%20y%7D%5D%5CnSolve%5Bx%5E2%20%3D%3D%20-1%2C%20x%5D%5Cnx%5E2%20-%205%20x%20%2F.%20Solve%5Bx%5E2%20-%205%20x%20%2B%206%20%3D%3D%200%2C%20x%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb33"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Solve</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="dv">5</span> <span class="fu">x</span> <span class="sc">+</span> <span class="dv">6</span> <span class="ex">==</span> <span class="dv">0</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Solve</span><span class="op">[</span><span class="fu">a</span> <span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">b</span> <span class="fu">x</span> <span class="sc">+</span> <span class="fu">c</span> <span class="ex">==</span> <span class="dv">0</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Solve</span><span class="op">[{</span><span class="fu">x</span> <span class="sc">+</span> <span class="fu">y</span> <span class="ex">==</span> <span class="dv">3</span><span class="op">,</span> <span class="fu">x</span> <span class="fu">y</span> <span class="ex">==</span> <span class="dv">2</span><span class="op">},</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="fu">y</span><span class="op">}]</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Solve</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="ex">==</span> <span class="sc">-</span><span class="dv">1</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a><span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="dv">5</span> <span class="fu">x</span> <span class="ot">/.</span> <span class="fu">Solve</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="dv">5</span> <span class="fu">x</span> <span class="sc">+</span> <span class="dv">6</span> <span class="ex">==</span> <span class="dv">0</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{{x -&gt; 2}, {x -&gt; 3}}
+{{x -&gt; -(b + Sqrt[b^2 - 4 a c])/(2 a)}, {x -&gt; (-b + Sqrt[b^2 - 4 a c])/(2 a)}}
+{{x -&gt; 2, y -&gt; 1}, {x -&gt; 1, y -&gt; 2}}
+{{x -&gt; -I}, {x -&gt; I}}
+{-6, -6}</code></pre>
+<p>Equations with <code>Log</code>, <code>Exp</code>, powers or
+trigonometric functions are solved by inverting them, which gives one
+solution of each (the principal one), with a warning that others may
+exist:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Solve%5BExp%5Bx%5D%20%3D%3D%205%2C%20x%5D%5CnSolve%5BSin%5Bx%5D%20%3D%3D%201%2F2%2C%20x%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb35"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Solve</span><span class="op">[</span><span class="fu">Exp</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span> <span class="ex">==</span> <span class="dv">5</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Solve</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span> <span class="ex">==</span> <span class="dv">1</span><span class="sc">/</span><span class="dv">2</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>Solve::ifun: Inverse functions are being used by Solve, so some solutions may not be found; use Reduce for complete solution information.
+{{x -&gt; Log[5]}}
+Solve::ifun: Inverse functions are being used by Solve, so some solutions may not be found; use Reduce for complete solution information.
+{{x -&gt; Pi/6}}</code></pre>
+<p><code>Solve</code> does not solve inequalities (<code>Reduce</code>
+is not implemented).</p>
+<h3 id="ref-Root">Root</h3>
+<p><code>Root[f, k]</code> is the k-th root of the polynomial equation
+<code>f[x] == 0</code>, where f is a pure function. Real roots come
+first, in increasing order, then complex ones. <code>Solve</code>
+returns them for factors it cannot solve by radicals, and <code>N</code>
+gives their values.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Solve%5Bx%5E5%20-%20x%20%2B%201%20%3D%3D%200%2C%20x%5D%5B%5B1%5D%5D%5CnN%5BRoot%5B%23%5E5%20-%20%23%20%2B%201%20%26%2C%201%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb37"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Solve</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="dv">5</span> <span class="sc">-</span> <span class="fu">x</span> <span class="sc">+</span> <span class="dv">1</span> <span class="ex">==</span> <span class="dv">0</span><span class="op">,</span> <span class="fu">x</span><span class="op">][[</span><span class="dv">1</span><span class="op">]]</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="fu">N</span><span class="op">[</span><span class="fu">Root</span><span class="op">[</span>#<span class="sc">^</span><span class="dv">5</span> <span class="sc">-</span> # <span class="sc">+</span> <span class="dv">1</span> &amp;<span class="op">,</span> <span class="dv">1</span><span class="op">]]</span></span></code></pre></div>
+<pre class="output"><code>{x -&gt; Root[1 - #1 + #1^5 &amp;, 1]}
+-1.1673</code></pre>
+<h3 id="ref-NSolve">NSolve</h3>
+<p><code>NSolve[eqn, x]</code> gives every root of a polynomial equation
+numerically, complex roots included.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22NSolve%5Bx%5E5%20-%20x%20%2B%201%20%3D%3D%200%2C%20x%5D%5CnNSolve%5Bx%5E3%20%3D%3D%202%2C%20x%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb39"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">NSolve</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="dv">5</span> <span class="sc">-</span> <span class="fu">x</span> <span class="sc">+</span> <span class="dv">1</span> <span class="ex">==</span> <span class="dv">0</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="fu">NSolve</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="dv">3</span> <span class="ex">==</span> <span class="dv">2</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{{x -&gt; -1.1673}, {x -&gt; -0.181232 - 1.08395 I}, {x -&gt; -0.181232 + 1.08395 I}, {x -&gt; 0.764884 - 0.352472 I}, {x -&gt; 0.764884 + 0.352472 I}}
+{{x -&gt; 1.25992}, {x -&gt; -0.629961 - 1.09112 I}, {x -&gt; -0.629961 + 1.09112 I}}</code></pre>
+<h3 id="ref-FindRoot">FindRoot</h3>
+<p><code>FindRoot[eqn, {x, x0}]</code> searches for a root starting from
+x0, by Newton’s method; it works for any equation it can evaluate
+numerically, not just polynomials.
+<code>FindRoot[{eqns}, {{x, x0}, {y, y0}}]</code> solves a system. An
+expression <code>f</code> is taken as <code>f == 0</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22FindRoot%5BCos%5Bx%5D%20%3D%3D%20x%2C%20%7Bx%2C%201%7D%5D%5CnFindRoot%5BExp%5Bx%5D%20-%203%20x%2C%20%7Bx%2C%202%7D%5D%5CnFindRoot%5B%7Bx%5E2%20%2B%20y%5E2%20%3D%3D%204%2C%20y%20%3D%3D%20Exp%5Bx%5D%7D%2C%20%7B%7Bx%2C%201%7D%2C%20%7By%2C%201%7D%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb41"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">FindRoot</span><span class="op">[</span><span class="fu">Cos</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span> <span class="ex">==</span> <span class="fu">x</span><span class="op">,</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">1</span><span class="op">}]</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="fu">FindRoot</span><span class="op">[</span><span class="fu">Exp</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span> <span class="sc">-</span> <span class="dv">3</span> <span class="fu">x</span><span class="op">,</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">2</span><span class="op">}]</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a><span class="fu">FindRoot</span><span class="op">[{</span><span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">y</span><span class="sc">^</span><span class="dv">2</span> <span class="ex">==</span> <span class="dv">4</span><span class="op">,</span> <span class="fu">y</span> <span class="ex">==</span> <span class="fu">Exp</span><span class="op">[</span><span class="fu">x</span><span class="op">]},</span> <span class="op">{{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="op">{</span><span class="fu">y</span><span class="op">,</span> <span class="dv">1</span><span class="op">}}]</span></span></code></pre></div>
+<pre class="output"><code>{x -&gt; 0.739085}
+{x -&gt; 1.51213}
+{x -&gt; 0.639263, y -&gt; 1.89508}</code></pre>
+<nav class="pager"><a href="23-number-theory.html">&larr; Number theory</a><a href="25-calculus.html">Calculus &rarr;</a></nav>
+</main>
+</div>
+<script src="search.js"></script>
+</body>
+</html>

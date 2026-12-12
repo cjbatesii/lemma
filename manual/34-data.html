@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data: files, dates and databases - Lemma manual</title>
+<link rel="stylesheet" href="style.css">
+<style>html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Lemma <span>manual</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search the manual" autocomplete="off"><div id="hits"></div></div>
+  <a class="webapp" href="../">Open the web version</a>
+</header>
+<div class="wrap">
+<nav class="side">
+<div class="navhead">Guide</div><ul>
+<li><a href="01-getting-started.html">Getting started</a></li>
+<li><a href="02-the-language.html">The language</a></li>
+<li><a href="03-numbers.html">Numbers</a></li>
+<li><a href="04-algebra.html">Algebra</a></li>
+<li><a href="05-calculus.html">Calculus</a></li>
+<li><a href="06-graphics.html">Graphics</a></li>
+<li><a href="07-linear-algebra.html">Linear algebra</a></li>
+<li><a href="08-differential-equations.html">Differential equations</a></li>
+<li><a href="09-output.html">Output and formatting</a></li>
+<li><a href="10-data.html">Working with data</a></li>
+<li><a href="11-statistics.html">Statistics and inference</a></li>
+<li><a href="12-programming.html">Programming</a></li>
+<li><a href="13-modeling.html">Modeling and forecasting</a></li>
+<li><a href="14-differences.html">Lemma and Mathematica</a></li>
+<li><a href="15-worked-analyses.html">Worked analyses</a></li>
+</ul>
+<div class="navhead">Function reference</div><ul>
+<li><a href="21-numbers.html">Numbers and arithmetic</a></li>
+<li><a href="22-functions.html">Elementary and special functions</a></li>
+<li><a href="23-number-theory.html">Number theory</a></li>
+<li><a href="24-algebra.html">Algebra</a></li>
+<li><a href="25-calculus.html">Calculus</a></li>
+<li><a href="26-lists.html">Lists</a></li>
+<li><a href="27-associations.html">Associations and datasets</a></li>
+<li><a href="28-strings.html">Strings and text</a></li>
+<li><a href="29-language.html">The language</a></li>
+<li><a href="30-programming.html">Programming</a></li>
+<li><a href="31-graphics.html">Graphics</a></li>
+<li><a href="32-linear-algebra.html">Linear algebra</a></li>
+<li><a href="33-output.html">Output forms</a></li>
+<li><a class="here" href="34-data.html">Data: files, dates and databases</a></li>
+<li><a href="35-statistics.html">Descriptive statistics and charts</a></li>
+<li><a href="36-probability.html">Probability and statistical inference</a></li>
+<li><a href="37-models.html">Models, classifiers and clusters</a></li>
+<li><a href="38-time-series.html">Time series and forecasting</a></li>
+</ul>
+<div class="navhead">More</div><ul><li><a href="functions.html">All functions, A to Z</a></li><li><a href="Lemma-Manual.pdf">The whole manual as a PDF</a></li><li><a href="../">The web version</a></li><li><a href="https://github.com/cjbatesii/lemma">Source on GitHub</a></li></ul>
+</nav>
+<main>
+<h1 class="title">Data: files, dates and databases</h1>
+<details class="toc" open><summary>On this page</summary><ul>
+<li><a href="#files" id="toc-files">Files</a></li>
+<li><a href="#dates" id="toc-dates">Dates</a></li>
+<li><a href="#smoothing-series" id="toc-smoothing-series">Smoothing
+series</a></li>
+<li><a href="#sql-databases" id="toc-sql-databases">SQL
+databases</a></li>
+</ul></details>
+<h2 id="files">Files</h2>
+<h3 id="ref-Import">Import</h3>
+<p><code>Import["file"]</code> reads a file, choosing the format from
+its extension:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Extension</th>
+<th>What comes back</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.csv</code>, <code>.tsv</code></td>
+<td>a list of rows; numbers as numbers, ISO dates
+(<code>2024-03-05</code>) as dates, quoted fields handled, empty cells
+as <code>Missing[]</code></td>
+</tr>
+<tr>
+<td><code>.xlsx</code>, <code>.xls</code>, <code>.xlsb</code>,
+<code>.ods</code></td>
+<td>every sheet’s rows, as a list of sheets</td>
+</tr>
+<tr>
+<td><code>.txt</code> and others</td>
+<td>the text, as one string</td>
+</tr>
+</tbody>
+</table>
+<p><code>Import[file, "Dataset"]</code> uses the first row as column
+names and gives a <code>Dataset</code>. For spreadsheets,
+<code>Import[file, "Sheets"]</code> lists the sheet names,
+<code>Import[file, {"Data", sheet}]</code> reads one sheet (by name or
+number), and <code>Import[file, {"Dataset", sheet}]</code> one sheet as
+a <code>Dataset</code>. Relative file names are read from the current
+directory (the notebook’s folder; see <code>Directory</code>).</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Import</span><span class="op">[</span><span class="st">&quot;data/co2.csv&quot;</span><span class="op">][[</span><span class="dv">1</span> ;; <span class="dv">3</span><span class="op">]]</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>co2 <span class="ex">=</span> <span class="fu">Import</span><span class="op">[</span><span class="st">&quot;data/co2.csv&quot;</span><span class="op">,</span> <span class="st">&quot;Dataset&quot;</span><span class="op">]</span>;</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Length</span><span class="op">[</span>co2<span class="op">]</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>co2<span class="op">[</span><span class="dv">1</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{{date, co2}, {Sat 29 Mar 1958, 316.1}, {Sat 5 Apr 1958, 317.3}}
+2284
+&lt;|date -&gt; Sat 29 Mar 1958, co2 -&gt; 316.1|&gt;</code></pre>
+<p>In the web version the example data is built in, and File &gt; Upload
+Data File adds your own files.</p>
+<h3 id="ref-Export">Export</h3>
+<p><code>Export["file", expr]</code> writes expr in the format the
+extension names, and gives the file name: graphics as <code>.svg</code>;
+lists of rows and datasets as <code>.csv</code>, <code>.tsv</code> or
+<code>.xlsx</code>; anything else as text. An Excel file from a
+<code>Dataset</code> has a bold, frozen header row, and
+<code>Export["file.xlsx", {"Sheet1" -&gt; data1, "Sheet2" -&gt; data2}]</code>
+writes several sheets. Dates go out as Excel dates.</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Export</span><span class="op">[</span><span class="st">&quot;wave.svg&quot;</span><span class="op">,</span> <span class="fu">Plot</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">10</span><span class="op">}]]</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Export</span><span class="op">[</span><span class="st">&quot;summary.csv&quot;</span><span class="op">,</span> <span class="op">{{</span><span class="st">&quot;region&quot;</span><span class="op">,</span> <span class="st">&quot;units&quot;</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;West&quot;</span><span class="op">,</span> <span class="dv">17</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;East&quot;</span><span class="op">,</span> <span class="dv">7</span><span class="op">}}]</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Export</span><span class="op">[</span><span class="st">&quot;report.xlsx&quot;</span><span class="op">,</span> <span class="op">{</span><span class="st">&quot;Summary&quot;</span> <span class="ot">-&gt;</span> summaryTable<span class="op">,</span> <span class="st">&quot;Raw&quot;</span> <span class="ot">-&gt;</span> ds<span class="op">}]</span></span></code></pre></div>
+<h2 id="dates">Dates</h2>
+<p>A date is a <code>DateObject</code>. Dates print as
+<code>Thu 29 Feb 2024</code>, compare with <code>&lt;</code> and
+<code>==</code>, sort, and work with <code>Max</code>, <code>Min</code>,
+<code>GroupBy</code> and <code>DateListPlot</code>. They run from 100
+million years before 1900 to 100 million after.</p>
+<h3 id="ref-DateObject">DateObject</h3>
+<p><code>DateObject[{y, m, d}]</code>, or with hours, minutes and
+seconds <code>{y, m, d, h, min, s}</code>;
+<code>DateObject["text"]</code> reads a date written as
+<code>"2024-03-05"</code>, <code>"3/5/2024"</code> (month first) or
+<code>"March 5, 2024"</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22DateObject%5B%7B2024%2C%202%2C%2029%7D%5D%5CnDateObject%5B%5C%22March%205%2C%202024%5C%22%5D%5CnDateObject%5B%7B2024%2C%201%2C%2031%2C%2014%2C%2030%2C%200%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>DateObject<span class="op">[{</span><span class="dv">2024</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">29</span><span class="op">}]</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>DateObject<span class="op">[</span><span class="st">&quot;March 5, 2024&quot;</span><span class="op">]</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>DateObject<span class="op">[{</span><span class="dv">2024</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">31</span><span class="op">,</span> <span class="dv">14</span><span class="op">,</span> <span class="dv">30</span><span class="op">,</span> <span class="dv">0</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>Thu 29 Feb 2024
+Tue 5 Mar 2024
+Wed 31 Jan 2024 14:30:00</code></pre>
+<h3 id="ref-DateObjectQ">DateObjectQ</h3>
+<p><code>True</code> for a date.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22DateObjectQ%5BDateObject%5B%7B2024%2C%201%2C%201%7D%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>DateObjectQ<span class="op">[</span>DateObject<span class="op">[{</span><span class="dv">2024</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">}]]</span></span></code></pre></div>
+<pre class="output"><code>True</code></pre>
+<h3 id="ref-Now">Now, Today</h3>
+<p><span id="ref-Today"></span> The current date and time, and today’s
+date (at midnight), in the computer’s time zone.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Now%5CnToday%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>Now</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>Today</span></code></pre></div>
+<pre class="output"><code>Sat 12 Dec 2026 00:21:48.067
+Sat 12 Dec 2026</code></pre>
+<h3 id="ref-DatePlus">DatePlus</h3>
+<p><code>DatePlus[date, n]</code> adds n days;
+<code>DatePlus[date, {n, "unit"}]</code> adds n years, months, weeks,
+days, hours, minutes or seconds. Adding a month to 31 January gives the
+last day of February.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22DatePlus%5BDateObject%5B%7B2024%2C%201%2C%2031%7D%5D%2C%20%7B1%2C%20%5C%22Month%5C%22%7D%5D%5CnDatePlus%5BDateObject%5B%7B2024%2C%202%2C%2029%7D%5D%2C%2010%5D%5CnDatePlus%5BDateObject%5B%7B2024%2C%202%2C%2029%7D%5D%2C%20%7B-1%2C%20%5C%22Year%5C%22%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">DatePlus</span><span class="op">[</span>DateObject<span class="op">[{</span><span class="dv">2024</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">31</span><span class="op">}],</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="st">&quot;Month&quot;</span><span class="op">}]</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">DatePlus</span><span class="op">[</span>DateObject<span class="op">[{</span><span class="dv">2024</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">29</span><span class="op">}],</span> <span class="dv">10</span><span class="op">]</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">DatePlus</span><span class="op">[</span>DateObject<span class="op">[{</span><span class="dv">2024</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">29</span><span class="op">}],</span> <span class="op">{</span><span class="sc">-</span><span class="dv">1</span><span class="op">,</span> <span class="st">&quot;Year&quot;</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>Thu 29 Feb 2024
+Sun 10 Mar 2024
+Tue 28 Feb 2023</code></pre>
+<h3 id="ref-DateDifference">DateDifference</h3>
+<p><code>DateDifference[d1, d2]</code> is the number of days from d1 to
+d2; <code>DateDifference[d1, d2, "unit"]</code> in another unit (a
+fraction if need be), and
+<code>DateDifference[d1, d2, {"Year", "Month", "Day"}]</code> in whole
+units, largest first.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22DateDifference%5BDateObject%5B%7B2024%2C%201%2C%201%7D%5D%2C%20DateObject%5B%7B2024%2C%203%2C%201%7D%5D%5D%5CnDateDifference%5BDateObject%5B%7B2000%2C%205%2C%201%7D%5D%2C%20DateObject%5B%7B2024%2C%203%2C%201%7D%5D%2C%20%5C%22Year%5C%22%5D%5CnDateDifference%5BDateObject%5B%7B2000%2C%205%2C%201%7D%5D%2C%20DateObject%5B%7B2024%2C%203%2C%201%7D%5D%2C%20%7B%5C%22Year%5C%22%2C%20%5C%22Month%5C%22%2C%20%5C%22Day%5C%22%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">DateDifference</span><span class="op">[</span>DateObject<span class="op">[{</span><span class="dv">2024</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">}],</span> DateObject<span class="op">[{</span><span class="dv">2024</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">1</span><span class="op">}]]</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">DateDifference</span><span class="op">[</span>DateObject<span class="op">[{</span><span class="dv">2000</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">1</span><span class="op">}],</span> DateObject<span class="op">[{</span><span class="dv">2024</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">1</span><span class="op">}],</span> <span class="st">&quot;Year&quot;</span><span class="op">]</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">DateDifference</span><span class="op">[</span>DateObject<span class="op">[{</span><span class="dv">2000</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">1</span><span class="op">}],</span> DateObject<span class="op">[{</span><span class="dv">2024</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">1</span><span class="op">}],</span> <span class="op">{</span><span class="st">&quot;Year&quot;</span><span class="op">,</span> <span class="st">&quot;Month&quot;</span><span class="op">,</span> <span class="st">&quot;Day&quot;</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>60
+23.8333
+{{23, Year}, {10, Month}, {0, Day}}</code></pre>
+<h3 id="ref-DateRange">DateRange</h3>
+<p><code>DateRange[d1, d2]</code> lists the days from d1 to d2;
+<code>DateRange[d1, d2, {n, "unit"}]</code> in steps.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22DateRange%5BDateObject%5B%7B2024%2C%201%2C%201%7D%5D%2C%20DateObject%5B%7B2024%2C%201%2C%2022%7D%5D%2C%20%7B1%2C%20%5C%22Week%5C%22%7D%5D%5CnDateRange%5BDateObject%5B%7B2024%2C%201%2C%2031%7D%5D%2C%20DateObject%5B%7B2024%2C%205%2C%2031%7D%5D%2C%20%7B1%2C%20%5C%22Month%5C%22%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>DateRange<span class="op">[</span>DateObject<span class="op">[{</span><span class="dv">2024</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">}],</span> DateObject<span class="op">[{</span><span class="dv">2024</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">22</span><span class="op">}],</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="st">&quot;Week&quot;</span><span class="op">}]</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>DateRange<span class="op">[</span>DateObject<span class="op">[{</span><span class="dv">2024</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">31</span><span class="op">}],</span> DateObject<span class="op">[{</span><span class="dv">2024</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">31</span><span class="op">}],</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="st">&quot;Month&quot;</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>{Mon 1 Jan 2024, Mon 8 Jan 2024, Mon 15 Jan 2024, Mon 22 Jan 2024}
+{Wed 31 Jan 2024, Thu 29 Feb 2024, Sun 31 Mar 2024, Tue 30 Apr 2024, Fri 31 May 2024}</code></pre>
+<h3 id="ref-DateValue">DateValue, DateList</h3>
+<p><span id="ref-DateList"></span> <code>DateValue[date, "part"]</code>
+gives one part of a date: <code>"Year"</code>, <code>"Month"</code>,
+<code>"Day"</code>, <code>"Hour"</code>, <code>"Minute"</code>,
+<code>"Second"</code>, <code>"DayName"</code>, <code>"MonthName"</code>,
+<code>"Quarter"</code>, <code>"Week"</code> or <code>"DayOfYear"</code>;
+a list of parts gives a list. <code>DateList[date]</code> is
+<code>{y, m, d, h, min, s}</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22d%20%3D%20DateObject%5B%7B2024%2C%202%2C%2029%7D%5D%3B%5CnDateValue%5Bd%2C%20%5C%22Month%5C%22%5D%5CnDateValue%5Bd%2C%20%7B%5C%22Year%5C%22%2C%20%5C%22Quarter%5C%22%2C%20%5C%22DayOfYear%5C%22%7D%5D%5CnDateList%5Bd%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">d</span> <span class="ex">=</span> DateObject<span class="op">[{</span><span class="dv">2024</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">29</span><span class="op">}]</span>;</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>DateValue<span class="op">[</span><span class="fu">d</span><span class="op">,</span> <span class="st">&quot;Month&quot;</span><span class="op">]</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>DateValue<span class="op">[</span><span class="fu">d</span><span class="op">,</span> <span class="op">{</span><span class="st">&quot;Year&quot;</span><span class="op">,</span> <span class="st">&quot;Quarter&quot;</span><span class="op">,</span> <span class="st">&quot;DayOfYear&quot;</span><span class="op">}]</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="fu">DateList</span><span class="op">[</span><span class="fu">d</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>2
+{2024, 1, 60}
+{2024, 2, 29, 0, 0, 0.}</code></pre>
+<h3 id="ref-DayName">DayName, Monday, Tuesday, Wednesday, Thursday,
+Friday, Saturday, Sunday</h3>
+<p><span id="ref-Monday"></span><span id="ref-Tuesday"></span><span
+id="ref-Wednesday"></span><span id="ref-Thursday"></span><span
+id="ref-Friday"></span><span id="ref-Saturday"></span><span
+id="ref-Sunday"></span> <code>DayName[date]</code> is the day of the
+week, one of the seven symbols.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22DayName%5BDateObject%5B%7B2024%2C%202%2C%2029%7D%5D%5D%5CnDayName%5BDateObject%5B%7B1969%2C%207%2C%2020%7D%5D%5D%20%3D%3D%3D%20Sunday%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>DayName<span class="op">[</span>DateObject<span class="op">[{</span><span class="dv">2024</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">29</span><span class="op">}]]</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>DayName<span class="op">[</span>DateObject<span class="op">[{</span><span class="dv">1969</span><span class="op">,</span> <span class="dv">7</span><span class="op">,</span> <span class="dv">20</span><span class="op">}]]</span> <span class="ex">===</span> Sunday</span></code></pre></div>
+<pre class="output"><code>Thursday
+True</code></pre>
+<h3 id="ref-DateString">DateString</h3>
+<p><code>DateString[date]</code> writes a date as text;
+<code>DateString[date, "ISODate"]</code> as <code>2024-02-29</code>,
+<code>"ISODateTime"</code> with the time, and
+<code>DateString[date, {"elem", ...}]</code> builds the text from parts
+such as <code>"Year"</code>, <code>"Month"</code>, <code>"Day"</code>,
+<code>"MonthName"</code>, <code>"DayName"</code> and literal
+strings.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22d%20%3D%20DateObject%5B%7B2024%2C%202%2C%2029%7D%5D%3B%5CnDateString%5Bd%5D%5CnDateString%5Bd%2C%20%5C%22ISODate%5C%22%5D%5CnDateString%5Bd%2C%20%7B%5C%22MonthName%5C%22%2C%20%5C%22%20%5C%22%2C%20%5C%22Day%5C%22%2C%20%5C%22%2C%20%5C%22%2C%20%5C%22Year%5C%22%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">d</span> <span class="ex">=</span> DateObject<span class="op">[{</span><span class="dv">2024</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">29</span><span class="op">}]</span>;</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">DateString</span><span class="op">[</span><span class="fu">d</span><span class="op">]</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="fu">DateString</span><span class="op">[</span><span class="fu">d</span><span class="op">,</span> <span class="st">&quot;ISODate&quot;</span><span class="op">]</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="fu">DateString</span><span class="op">[</span><span class="fu">d</span><span class="op">,</span> <span class="op">{</span><span class="st">&quot;MonthName&quot;</span><span class="op">,</span> <span class="st">&quot; &quot;</span><span class="op">,</span> <span class="st">&quot;Day&quot;</span><span class="op">,</span> <span class="st">&quot;, &quot;</span><span class="op">,</span> <span class="st">&quot;Year&quot;</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>Thursday 29 February 2024
+2024-02-29
+February 29, 2024</code></pre>
+<h3 id="ref-LeapYearQ">LeapYearQ</h3>
+<p><code>True</code> for a leap year, given as a year or a date.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22LeapYearQ%20%2F%40%20%7B1900%2C%202000%2C%202024%7D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>LeapYearQ <span class="sc">/</span>@ <span class="op">{</span><span class="dv">1900</span><span class="op">,</span> <span class="dv">2000</span><span class="op">,</span> <span class="dv">2024</span><span class="op">}</span></span></code></pre></div>
+<pre class="output"><code>{False, True, True}</code></pre>
+<h3 id="ref-AbsoluteTime">AbsoluteTime, FromAbsoluteTime, UnixTime,
+FromUnixTime</h3>
+<p><span id="ref-FromAbsoluteTime"></span><span
+id="ref-UnixTime"></span><span id="ref-FromUnixTime"></span>
+<code>AbsoluteTime[date]</code> is the number of seconds since the start
+of 1900, as in Mathematica; <code>UnixTime[date]</code> since the start
+of 1970. <code>FromAbsoluteTime</code> and <code>FromUnixTime</code> go
+back to dates.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22AbsoluteTime%5BDateObject%5B%7B2024%2C%202%2C%2029%7D%5D%5D%5CnUnixTime%5BDateObject%5B%7B2024%2C%202%2C%2029%7D%5D%5D%5CnFromUnixTime%5B0%5D%5CnFromAbsoluteTime%5B3.9%2A%5E9%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">AbsoluteTime</span><span class="op">[</span>DateObject<span class="op">[{</span><span class="dv">2024</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">29</span><span class="op">}]]</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>UnixTime<span class="op">[</span>DateObject<span class="op">[{</span><span class="dv">2024</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">29</span><span class="op">}]]</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>FromUnixTime<span class="op">[</span><span class="dv">0</span><span class="op">]</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>FromAbsoluteTime<span class="op">[</span><span class="fl">3.9</span><span class="sc">*^</span><span class="dv">9</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>3918153600
+1709164800
+Thu 1 Jan 1970 00:00:00
+Wed 2 Aug 2023 21:20:00</code></pre>
+<h3 id="ref-DateListPlot">DateListPlot</h3>
+<p><code>DateListPlot[{{date, value}, ...}]</code> plots values against
+dates, with as many date labels on the axis as fit. Several series can
+be given in a list, and <code>Missing[]</code> values leave gaps.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22DateListPlot%5BTable%5B%7BDatePlus%5BDateObject%5B%7B2024%2C%201%2C%201%7D%5D%2C%20%7Bi%2C%20%5C%22Month%5C%22%7D%5D%2C%20Sin%5Bi%2F2.%5D%20%2B%20i%2F10%7D%2C%20%7Bi%2C%200%2C%2023%7D%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">DateListPlot</span><span class="op">[</span><span class="fu">Table</span><span class="op">[{</span><span class="fu">DatePlus</span><span class="op">[</span>DateObject<span class="op">[{</span><span class="dv">2024</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">}],</span> <span class="op">{</span><span class="fu">i</span><span class="op">,</span> <span class="st">&quot;Month&quot;</span><span class="op">}],</span> <span class="fu">Sin</span><span class="op">[</span><span class="fu">i</span><span class="sc">/</span><span class="fl">2.</span><span class="op">]</span> <span class="sc">+</span> <span class="fu">i</span><span class="sc">/</span><span class="dv">10</span><span class="op">},</span> <span class="op">{</span><span class="fu">i</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">23</span><span class="op">}]]</span></span></code></pre></div>
+<p><img src="fig/34-data-b12-1.svg" class="figure" /></p>
+<h2 id="smoothing-series">Smoothing series</h2>
+<h3 id="ref-MovingAverage">MovingAverage</h3>
+<p><code>MovingAverage[list, n]</code> averages each run of n
+consecutive values; the result is n - 1 values shorter.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22MovingAverage%5B%7B1%2C%202%2C%203%2C%204%2C%205%7D%2C%202%5D%5CnMovingAverage%5B%7B1.%2C%205.%2C%203.%2C%208.%2C%206.%2C%209.%7D%2C%203%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">MovingAverage</span><span class="op">[{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">5</span><span class="op">},</span> <span class="dv">2</span><span class="op">]</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">MovingAverage</span><span class="op">[{</span><span class="fl">1.</span><span class="op">,</span> <span class="fl">5.</span><span class="op">,</span> <span class="fl">3.</span><span class="op">,</span> <span class="fl">8.</span><span class="op">,</span> <span class="fl">6.</span><span class="op">,</span> <span class="fl">9.</span><span class="op">},</span> <span class="dv">3</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{3/2, 5/2, 7/2, 9/2}
+{3., 5.33333, 5.66667, 7.66667}</code></pre>
+<h3 id="ref-MovingMedian">MovingMedian</h3>
+<p>The same with medians, which ignore single outliers.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22MovingMedian%5B%7B1%2C%209%2C%202%2C%208%2C%203%7D%2C%203%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">MovingMedian</span><span class="op">[{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">9</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">8</span><span class="op">,</span> <span class="dv">3</span><span class="op">},</span> <span class="dv">3</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{2, 8, 3}</code></pre>
+<h3 id="ref-ExponentialMovingAverage">ExponentialMovingAverage</h3>
+<p><code>ExponentialMovingAverage[list, a]</code> starts at the first
+value and moves a of the way toward each new one: y[i] = y[i-1] + a
+(x[i] - y[i-1]).</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22ExponentialMovingAverage%5B%7B1%2C%202%2C%203%2C%204%7D%2C%200.5%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb31"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ExponentialMovingAverage</span><span class="op">[{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">4</span><span class="op">},</span> <span class="fl">0.5</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{1, 1.5, 2.25, 3.125}</code></pre>
+<h2 id="sql-databases">SQL databases</h2>
+<p>Lemma reads and writes SQLite databases with Mathematica’s
+DatabaseLink functions (in the desktop version; the web version has no
+database).</p>
+<h3 id="ref-OpenSQLConnection">OpenSQLConnection, JDBC,
+SQLConnection</h3>
+<p><span id="ref-JDBC"></span><span id="ref-SQLConnection"></span>
+<code>OpenSQLConnection[JDBC["SQLite", "file.db"]]</code> opens a
+database file (and creates it if it does not exist);
+<code>JDBC["SQLite(Memory)"]</code> makes a database in memory. The
+result is an <code>SQLConnection</code>, used by the other
+functions.</p>
+<h3 id="ref-SQLExecute">SQLExecute</h3>
+<p><code>SQLExecute[conn, "sql"]</code> runs a statement and gives the
+rows a query returns, or the number of rows a change affected.
+<code>`1`</code>, <code>`2`</code>, … in the SQL are filled from a list
+of values given next, which are passed to SQLite separately from the
+query, so a value can never change what the query does.
+<code>"ShowColumnHeadings" -&gt; True</code> adds the column names as a
+first row, and <code>"Dataset"</code> as the last argument gives a
+<code>Dataset</code>. <code>NULL</code> comes back as <code>Null</code>
+(<code>Missing[]</code> in a <code>Dataset</code>), and ISO date text as
+dates.</p>
+<h3 id="ref-SQLInsert">SQLInsert</h3>
+<p><code>SQLInsert[conn, "table", {"col1", ...}, {{v1, ...}, ...}]</code>
+inserts rows; <code>SQLInsert[conn, "table", ds]</code> inserts a whole
+<code>Dataset</code>.</p>
+<h3 id="ref-SQLTableNames">SQLTableNames, SQLColumnNames</h3>
+<p><span id="ref-SQLColumnNames"></span> The tables in the database, and
+the <code>{table, column}</code> pairs of a table.</p>
+<h3 id="ref-CloseSQLConnection">CloseSQLConnection, SQLConnections</h3>
+<p><span id="ref-SQLConnections"></span> Close a connection; list the
+open ones.</p>
+<div class="sourceCode" id="cb33"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>conn <span class="ex">=</span> OpenSQLConnection<span class="op">[</span>JDBC<span class="op">[</span><span class="st">&quot;SQLite(Memory)&quot;</span><span class="op">]]</span>;</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>SQLExecute<span class="op">[</span>conn<span class="op">,</span> <span class="st">&quot;CREATE TABLE sales (region TEXT, units INTEGER)&quot;</span><span class="op">]</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>SQLInsert<span class="op">[</span>conn<span class="op">,</span> <span class="st">&quot;sales&quot;</span><span class="op">,</span> <span class="op">{</span><span class="st">&quot;region&quot;</span><span class="op">,</span> <span class="st">&quot;units&quot;</span><span class="op">},</span> <span class="op">{{</span><span class="st">&quot;West&quot;</span><span class="op">,</span> <span class="dv">12</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;East&quot;</span><span class="op">,</span> <span class="dv">7</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;West&quot;</span><span class="op">,</span> <span class="dv">5</span><span class="op">}}]</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>SQLExecute<span class="op">[</span>conn<span class="op">,</span> <span class="st">&quot;SELECT region, SUM(units) FROM sales GROUP BY region&quot;</span><span class="op">]</span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>SQLExecute<span class="op">[</span>conn<span class="op">,</span> <span class="st">&quot;SELECT * FROM sales WHERE units &gt; `1`&quot;</span><span class="op">,</span> <span class="op">{</span><span class="dv">6</span><span class="op">}]</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>SQLExecute<span class="op">[</span>conn<span class="op">,</span> <span class="st">&quot;SELECT * FROM sales&quot;</span><span class="op">,</span> <span class="st">&quot;Dataset&quot;</span><span class="op">]</span></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>SQLTableNames<span class="op">[</span>conn<span class="op">]</span></span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>SQLColumnNames<span class="op">[</span>conn<span class="op">,</span> <span class="st">&quot;sales&quot;</span><span class="op">]</span></span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>CloseSQLConnection<span class="op">[</span>conn<span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>0
+3
+{{East, 7}, {West, 17}}
+{{West, 12}, {East, 7}}
+region  units
+──────  ─────
+West    12
+East    7
+West    5
+{sales}
+{{sales, region}, {sales, units}}</code></pre>
+<nav class="pager"><a href="33-output.html">&larr; Output forms</a><a href="35-statistics.html">Descriptive statistics and charts &rarr;</a></nav>
+</main>
+</div>
+<script src="search.js"></script>
+</body>
+</html>

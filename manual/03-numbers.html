@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numbers - Lemma manual</title>
+<link rel="stylesheet" href="style.css">
+<style>html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Lemma <span>manual</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search the manual" autocomplete="off"><div id="hits"></div></div>
+  <a class="webapp" href="../">Open the web version</a>
+</header>
+<div class="wrap">
+<nav class="side">
+<div class="navhead">Guide</div><ul>
+<li><a href="01-getting-started.html">Getting started</a></li>
+<li><a href="02-the-language.html">The language</a></li>
+<li><a class="here" href="03-numbers.html">Numbers</a></li>
+<li><a href="04-algebra.html">Algebra</a></li>
+<li><a href="05-calculus.html">Calculus</a></li>
+<li><a href="06-graphics.html">Graphics</a></li>
+<li><a href="07-linear-algebra.html">Linear algebra</a></li>
+<li><a href="08-differential-equations.html">Differential equations</a></li>
+<li><a href="09-output.html">Output and formatting</a></li>
+<li><a href="10-data.html">Working with data</a></li>
+<li><a href="11-statistics.html">Statistics and inference</a></li>
+<li><a href="12-programming.html">Programming</a></li>
+<li><a href="13-modeling.html">Modeling and forecasting</a></li>
+<li><a href="14-differences.html">Lemma and Mathematica</a></li>
+<li><a href="15-worked-analyses.html">Worked analyses</a></li>
+</ul>
+<div class="navhead">Function reference</div><ul>
+<li><a href="21-numbers.html">Numbers and arithmetic</a></li>
+<li><a href="22-functions.html">Elementary and special functions</a></li>
+<li><a href="23-number-theory.html">Number theory</a></li>
+<li><a href="24-algebra.html">Algebra</a></li>
+<li><a href="25-calculus.html">Calculus</a></li>
+<li><a href="26-lists.html">Lists</a></li>
+<li><a href="27-associations.html">Associations and datasets</a></li>
+<li><a href="28-strings.html">Strings and text</a></li>
+<li><a href="29-language.html">The language</a></li>
+<li><a href="30-programming.html">Programming</a></li>
+<li><a href="31-graphics.html">Graphics</a></li>
+<li><a href="32-linear-algebra.html">Linear algebra</a></li>
+<li><a href="33-output.html">Output forms</a></li>
+<li><a href="34-data.html">Data: files, dates and databases</a></li>
+<li><a href="35-statistics.html">Descriptive statistics and charts</a></li>
+<li><a href="36-probability.html">Probability and statistical inference</a></li>
+<li><a href="37-models.html">Models, classifiers and clusters</a></li>
+<li><a href="38-time-series.html">Time series and forecasting</a></li>
+</ul>
+<div class="navhead">More</div><ul><li><a href="functions.html">All functions, A to Z</a></li><li><a href="Lemma-Manual.pdf">The whole manual as a PDF</a></li><li><a href="../">The web version</a></li><li><a href="https://github.com/cjbatesii/lemma">Source on GitHub</a></li></ul>
+</nav>
+<main>
+<h1 class="title">Numbers</h1>
+<details class="toc" open><summary>On this page</summary><ul>
+<li><a href="#exact-arithmetic" id="toc-exact-arithmetic">Exact
+arithmetic</a></li>
+<li><a href="#approximate-numbers"
+id="toc-approximate-numbers">Approximate numbers</a></li>
+<li><a href="#integer-arithmetic" id="toc-integer-arithmetic">Integer
+arithmetic</a></li>
+<li><a href="#rounding" id="toc-rounding">Rounding</a></li>
+<li><a href="#complex-numbers" id="toc-complex-numbers">Complex
+numbers</a></li>
+<li><a href="#infinity-and-undefined-results"
+id="toc-infinity-and-undefined-results">Infinity and undefined
+results</a></li>
+<li><a href="#random-numbers" id="toc-random-numbers">Random
+numbers</a></li>
+</ul></details>
+<p>Lemma has two kinds of number. <em>Exact</em> numbers are integers of
+any size, fractions, and expressions such as <code>Sqrt[2]</code> or
+<code>Pi</code> that are kept as symbols. <em>Approximate</em> numbers
+are machine reals, written with a decimal point, which carry about 16
+significant digits. Knowing which kind you have explains most of what
+Lemma does with numbers.</p>
+<h2 id="exact-arithmetic">Exact arithmetic</h2>
+<p>Integers never overflow, and fractions are kept in lowest terms:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%2250%21%5Cn2%5E200%20-%201%5Cn1%2F3%20%2B%201%2F4%20-%201%2F12%5Cn%282%2F3%29%5E10%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dv">50</span>!</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span><span class="sc">^</span><span class="dv">200</span> <span class="sc">-</span> <span class="dv">1</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span><span class="sc">/</span><span class="dv">3</span> <span class="sc">+</span> <span class="dv">1</span><span class="sc">/</span><span class="dv">4</span> <span class="sc">-</span> <span class="dv">1</span><span class="sc">/</span><span class="dv">12</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>(<span class="dv">2</span><span class="sc">/</span><span class="dv">3</span>)<span class="sc">^</span><span class="dv">10</span></span></code></pre></div>
+<pre class="output"><code>30414093201713378043612608166064768844377641568960512000000000000
+1606938044258990275541962092341162602522202993782792835301375
+1/2
+1024/59049</code></pre>
+<p>Roots and constants stay exact and are simplified:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%2250%21%5Cn2%5E200%20-%201%5Cn1%2F3%20%2B%201%2F4%20-%201%2F12%5Cn%282%2F3%29%5E10%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sqrt%5B12%5D%20%2B%20Sqrt%5B27%5D%5CnSqrt%5B2%5D%20Sqrt%5B6%5D%5CnSin%5BPi%2F3%5D%5E2%20%2B%20Cos%5BPi%2F3%5D%5E2%5CnE%5E%28I%20Pi%29%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Sqrt</span><span class="op">[</span><span class="dv">12</span><span class="op">]</span> <span class="sc">+</span> <span class="fu">Sqrt</span><span class="op">[</span><span class="dv">27</span><span class="op">]</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Sqrt</span><span class="op">[</span><span class="dv">2</span><span class="op">]</span> <span class="fu">Sqrt</span><span class="op">[</span><span class="dv">6</span><span class="op">]</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Sin</span><span class="op">[</span><span class="fu">Pi</span><span class="sc">/</span><span class="dv">3</span><span class="op">]</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">Cos</span><span class="op">[</span><span class="fu">Pi</span><span class="sc">/</span><span class="dv">3</span><span class="op">]</span><span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">E</span><span class="sc">^</span>(<span class="fu">I</span> <span class="fu">Pi</span>)</span></code></pre></div>
+<pre class="output"><code>5 Sqrt[3]
+2 Sqrt[3]
+1
+-1</code></pre>
+<p>Exact answers are often the point. A calculation that would
+accumulate rounding error in floating point stays perfect:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%2250%21%5Cn2%5E200%20-%201%5Cn1%2F3%20%2B%201%2F4%20-%201%2F12%5Cn%282%2F3%29%5E10%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sqrt%5B12%5D%20%2B%20Sqrt%5B27%5D%5CnSqrt%5B2%5D%20Sqrt%5B6%5D%5CnSin%5BPi%2F3%5D%5E2%20%2B%20Cos%5BPi%2F3%5D%5E2%5CnE%5E%28I%20Pi%29%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sum%5B1%2F%28k%20%28k%20%2B%201%29%29%2C%20%7Bk%2C%201%2C%20100%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Sum</span><span class="op">[</span><span class="dv">1</span><span class="sc">/</span>(<span class="fu">k</span> (<span class="fu">k</span> <span class="sc">+</span> <span class="dv">1</span>))<span class="op">,</span> <span class="op">{</span><span class="fu">k</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">100</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>100/101</code></pre>
+<h2 id="approximate-numbers">Approximate numbers</h2>
+<p>A number with a decimal point is a machine number, and an operation
+that involves one gives a machine number:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%2250%21%5Cn2%5E200%20-%201%5Cn1%2F3%20%2B%201%2F4%20-%201%2F12%5Cn%282%2F3%29%5E10%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sqrt%5B12%5D%20%2B%20Sqrt%5B27%5D%5CnSqrt%5B2%5D%20Sqrt%5B6%5D%5CnSin%5BPi%2F3%5D%5E2%20%2B%20Cos%5BPi%2F3%5D%5E2%5CnE%5E%28I%20Pi%29%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sum%5B1%2F%28k%20%28k%20%2B%201%29%29%2C%20%7Bk%2C%201%2C%20100%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%221%2F3%20%2B%200.5%5CnSqrt%5B2.%5D%5Cn2%5E0.5%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span><span class="sc">/</span><span class="dv">3</span> <span class="sc">+</span> <span class="fl">0.5</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Sqrt</span><span class="op">[</span><span class="fl">2.</span><span class="op">]</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span><span class="sc">^</span><span class="fl">0.5</span></span></code></pre></div>
+<pre class="output"><code>0.833333
+1.41421
+1.41421</code></pre>
+<p><code>N</code> turns an exact value into a machine number. The output
+shows six significant digits; the full value is kept, and
+<code>InputForm</code> shows it:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%2250%21%5Cn2%5E200%20-%201%5Cn1%2F3%20%2B%201%2F4%20-%201%2F12%5Cn%282%2F3%29%5E10%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sqrt%5B12%5D%20%2B%20Sqrt%5B27%5D%5CnSqrt%5B2%5D%20Sqrt%5B6%5D%5CnSin%5BPi%2F3%5D%5E2%20%2B%20Cos%5BPi%2F3%5D%5E2%5CnE%5E%28I%20Pi%29%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sum%5B1%2F%28k%20%28k%20%2B%201%29%29%2C%20%7Bk%2C%201%2C%20100%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%221%2F3%20%2B%200.5%5CnSqrt%5B2.%5D%5Cn2%5E0.5%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22N%5BSqrt%5B2%5D%5D%5CnInputForm%5BN%5BSqrt%5B2%5D%5D%5D%5CnN%5B%7BPi%2C%20E%2C%20GoldenRatio%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">N</span><span class="op">[</span><span class="fu">Sqrt</span><span class="op">[</span><span class="dv">2</span><span class="op">]]</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">InputForm</span><span class="op">[</span><span class="fu">N</span><span class="op">[</span><span class="fu">Sqrt</span><span class="op">[</span><span class="dv">2</span><span class="op">]]]</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">N</span><span class="op">[{</span><span class="fu">Pi</span><span class="op">,</span> <span class="fu">E</span><span class="op">,</span> <span class="fu">GoldenRatio</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>1.41421
+1.4142135623730951
+{3.14159, 2.71828, 1.61803}</code></pre>
+<p>Machine numbers follow the usual rules of floating point, so tiny
+rounding errors can appear where exact arithmetic would give zero.
+<code>Chop</code> replaces them with 0:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%2250%21%5Cn2%5E200%20-%201%5Cn1%2F3%20%2B%201%2F4%20-%201%2F12%5Cn%282%2F3%29%5E10%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sqrt%5B12%5D%20%2B%20Sqrt%5B27%5D%5CnSqrt%5B2%5D%20Sqrt%5B6%5D%5CnSin%5BPi%2F3%5D%5E2%20%2B%20Cos%5BPi%2F3%5D%5E2%5CnE%5E%28I%20Pi%29%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sum%5B1%2F%28k%20%28k%20%2B%201%29%29%2C%20%7Bk%2C%201%2C%20100%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%221%2F3%20%2B%200.5%5CnSqrt%5B2.%5D%5Cn2%5E0.5%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22N%5BSqrt%5B2%5D%5D%5CnInputForm%5BN%5BSqrt%5B2%5D%5D%5D%5CnN%5B%7BPi%2C%20E%2C%20GoldenRatio%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%220.1%20%2B%200.2%20-%200.3%5CnChop%5B0.1%20%2B%200.2%20-%200.3%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fl">0.1</span> <span class="sc">+</span> <span class="fl">0.2</span> <span class="sc">-</span> <span class="fl">0.3</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Chop</span><span class="op">[</span><span class="fl">0.1</span> <span class="sc">+</span> <span class="fl">0.2</span> <span class="sc">-</span> <span class="fl">0.3</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>2.77556*10^-17
+0</code></pre>
+<p>Lemma does not do arbitrary-precision arithmetic:
+<code>N[Pi, 50]</code> gives the machine value with a message. Exact
+arithmetic covers most cases where more digits would be wanted: an exact
+result can be computed first and turned into a decimal at the end.</p>
+<h2 id="integer-arithmetic">Integer arithmetic</h2>
+<p><code>Quotient</code> and <code>Mod</code> divide with a remainder,
+<code>GCD</code> and <code>LCM</code> find common divisors and
+multiples, and <code>FactorInteger</code> factors:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%2250%21%5Cn2%5E200%20-%201%5Cn1%2F3%20%2B%201%2F4%20-%201%2F12%5Cn%282%2F3%29%5E10%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sqrt%5B12%5D%20%2B%20Sqrt%5B27%5D%5CnSqrt%5B2%5D%20Sqrt%5B6%5D%5CnSin%5BPi%2F3%5D%5E2%20%2B%20Cos%5BPi%2F3%5D%5E2%5CnE%5E%28I%20Pi%29%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sum%5B1%2F%28k%20%28k%20%2B%201%29%29%2C%20%7Bk%2C%201%2C%20100%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%221%2F3%20%2B%200.5%5CnSqrt%5B2.%5D%5Cn2%5E0.5%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22N%5BSqrt%5B2%5D%5D%5CnInputForm%5BN%5BSqrt%5B2%5D%5D%5D%5CnN%5B%7BPi%2C%20E%2C%20GoldenRatio%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%220.1%20%2B%200.2%20-%200.3%5CnChop%5B0.1%20%2B%200.2%20-%200.3%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22%7BQuotient%5B100%2C%207%5D%2C%20Mod%5B100%2C%207%5D%7D%5CnGCD%5B84%2C%20120%5D%5CnFactorInteger%5B360%5D%5CnFactorInteger%5B2%5E67%20-%201%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="op">{</span><span class="fu">Quotient</span><span class="op">[</span><span class="dv">100</span><span class="op">,</span> <span class="dv">7</span><span class="op">],</span> <span class="fu">Mod</span><span class="op">[</span><span class="dv">100</span><span class="op">,</span> <span class="dv">7</span><span class="op">]}</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">GCD</span><span class="op">[</span><span class="dv">84</span><span class="op">,</span> <span class="dv">120</span><span class="op">]</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">FactorInteger</span><span class="op">[</span><span class="dv">360</span><span class="op">]</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="fu">FactorInteger</span><span class="op">[</span><span class="dv">2</span><span class="sc">^</span><span class="dv">67</span> <span class="sc">-</span> <span class="dv">1</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{14, 2}
+12
+{{2, 3}, {3, 2}, {5, 1}}
+{{193707721, 1}, {761838257287, 1}}</code></pre>
+<p>The last line is a famous factorization: in 1903 Frank Nelson Cole
+showed that 2^67 − 1, which had been believed prime, is 193707721 ×
+761838257287.</p>
+<p>Primes:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%2250%21%5Cn2%5E200%20-%201%5Cn1%2F3%20%2B%201%2F4%20-%201%2F12%5Cn%282%2F3%29%5E10%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sqrt%5B12%5D%20%2B%20Sqrt%5B27%5D%5CnSqrt%5B2%5D%20Sqrt%5B6%5D%5CnSin%5BPi%2F3%5D%5E2%20%2B%20Cos%5BPi%2F3%5D%5E2%5CnE%5E%28I%20Pi%29%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sum%5B1%2F%28k%20%28k%20%2B%201%29%29%2C%20%7Bk%2C%201%2C%20100%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%221%2F3%20%2B%200.5%5CnSqrt%5B2.%5D%5Cn2%5E0.5%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22N%5BSqrt%5B2%5D%5D%5CnInputForm%5BN%5BSqrt%5B2%5D%5D%5D%5CnN%5B%7BPi%2C%20E%2C%20GoldenRatio%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%220.1%20%2B%200.2%20-%200.3%5CnChop%5B0.1%20%2B%200.2%20-%200.3%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22%7BQuotient%5B100%2C%207%5D%2C%20Mod%5B100%2C%207%5D%7D%5CnGCD%5B84%2C%20120%5D%5CnFactorInteger%5B360%5D%5CnFactorInteger%5B2%5E67%20-%201%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Prime%5B10%5E5%5D%5CnPrimeQ%5B2%5E127%20-%201%5D%5CnSelect%5BRange%5B100%2C%20150%5D%2C%20PrimeQ%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Prime</span><span class="op">[</span><span class="dv">10</span><span class="sc">^</span><span class="dv">5</span><span class="op">]</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">PrimeQ</span><span class="op">[</span><span class="dv">2</span><span class="sc">^</span><span class="dv">127</span> <span class="sc">-</span> <span class="dv">1</span><span class="op">]</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Select</span><span class="op">[</span><span class="fu">Range</span><span class="op">[</span><span class="dv">100</span><span class="op">,</span> <span class="dv">150</span><span class="op">],</span> <span class="fu">PrimeQ</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>1299709
+True
+{101, 103, 107, 109, 113, 127, 131, 137, 139, 149}</code></pre>
+<p>Digits and bases:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%2250%21%5Cn2%5E200%20-%201%5Cn1%2F3%20%2B%201%2F4%20-%201%2F12%5Cn%282%2F3%29%5E10%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sqrt%5B12%5D%20%2B%20Sqrt%5B27%5D%5CnSqrt%5B2%5D%20Sqrt%5B6%5D%5CnSin%5BPi%2F3%5D%5E2%20%2B%20Cos%5BPi%2F3%5D%5E2%5CnE%5E%28I%20Pi%29%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sum%5B1%2F%28k%20%28k%20%2B%201%29%29%2C%20%7Bk%2C%201%2C%20100%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%221%2F3%20%2B%200.5%5CnSqrt%5B2.%5D%5Cn2%5E0.5%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22N%5BSqrt%5B2%5D%5D%5CnInputForm%5BN%5BSqrt%5B2%5D%5D%5D%5CnN%5B%7BPi%2C%20E%2C%20GoldenRatio%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%220.1%20%2B%200.2%20-%200.3%5CnChop%5B0.1%20%2B%200.2%20-%200.3%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22%7BQuotient%5B100%2C%207%5D%2C%20Mod%5B100%2C%207%5D%7D%5CnGCD%5B84%2C%20120%5D%5CnFactorInteger%5B360%5D%5CnFactorInteger%5B2%5E67%20-%201%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Prime%5B10%5E5%5D%5CnPrimeQ%5B2%5E127%20-%201%5D%5CnSelect%5BRange%5B100%2C%20150%5D%2C%20PrimeQ%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22IntegerDigits%5B2%5E100%5D%20%2F%2F%20Total%5CnIntegerString%5B2024%2C%202%5D%5CnFromDigits%5B%5C%227e8%5C%22%2C%2016%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">IntegerDigits</span><span class="op">[</span><span class="dv">2</span><span class="sc">^</span><span class="dv">100</span><span class="op">]</span> <span class="sc">//</span> <span class="fu">Total</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">IntegerString</span><span class="op">[</span><span class="dv">2024</span><span class="op">,</span> <span class="dv">2</span><span class="op">]</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="fu">FromDigits</span><span class="op">[</span><span class="st">&quot;7e8&quot;</span><span class="op">,</span> <span class="dv">16</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>115
+11111101000
+2024</code></pre>
+<p>Modular arithmetic works on huge numbers without forming them. Here
+is a small RSA encryption, with a message m, public exponent e and
+modulus n:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%2250%21%5Cn2%5E200%20-%201%5Cn1%2F3%20%2B%201%2F4%20-%201%2F12%5Cn%282%2F3%29%5E10%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sqrt%5B12%5D%20%2B%20Sqrt%5B27%5D%5CnSqrt%5B2%5D%20Sqrt%5B6%5D%5CnSin%5BPi%2F3%5D%5E2%20%2B%20Cos%5BPi%2F3%5D%5E2%5CnE%5E%28I%20Pi%29%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sum%5B1%2F%28k%20%28k%20%2B%201%29%29%2C%20%7Bk%2C%201%2C%20100%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%221%2F3%20%2B%200.5%5CnSqrt%5B2.%5D%5Cn2%5E0.5%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22N%5BSqrt%5B2%5D%5D%5CnInputForm%5BN%5BSqrt%5B2%5D%5D%5D%5CnN%5B%7BPi%2C%20E%2C%20GoldenRatio%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%220.1%20%2B%200.2%20-%200.3%5CnChop%5B0.1%20%2B%200.2%20-%200.3%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22%7BQuotient%5B100%2C%207%5D%2C%20Mod%5B100%2C%207%5D%7D%5CnGCD%5B84%2C%20120%5D%5CnFactorInteger%5B360%5D%5CnFactorInteger%5B2%5E67%20-%201%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Prime%5B10%5E5%5D%5CnPrimeQ%5B2%5E127%20-%201%5D%5CnSelect%5BRange%5B100%2C%20150%5D%2C%20PrimeQ%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22IntegerDigits%5B2%5E100%5D%20%2F%2F%20Total%5CnIntegerString%5B2024%2C%202%5D%5CnFromDigits%5B%5C%227e8%5C%22%2C%2016%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22p%20%3D%201000003%3B%20q%20%3D%201000033%3B%20n%20%3D%20p%20q%3B%20e%20%3D%2065537%3B%5Cnd%20%3D%20PowerMod%5Be%2C%20-1%2C%20%28p%20-%201%29%20%28q%20-%201%29%5D%3B%5Cnm%20%3D%20424242%3B%5Cnc%20%3D%20PowerMod%5Bm%2C%20e%2C%20n%5D%5CnPowerMod%5Bc%2C%20d%2C%20n%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">p</span> <span class="ex">=</span> <span class="dv">1000003</span>; <span class="fu">q</span> <span class="ex">=</span> <span class="dv">1000033</span>; <span class="fu">n</span> <span class="ex">=</span> <span class="fu">p</span> <span class="fu">q</span>; <span class="fu">e</span> <span class="ex">=</span> <span class="dv">65537</span>;</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">d</span> <span class="ex">=</span> <span class="fu">PowerMod</span><span class="op">[</span><span class="fu">e</span><span class="op">,</span> <span class="sc">-</span><span class="dv">1</span><span class="op">,</span> (<span class="fu">p</span> <span class="sc">-</span> <span class="dv">1</span>) (<span class="fu">q</span> <span class="sc">-</span> <span class="dv">1</span>)<span class="op">]</span>;</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">m</span> <span class="ex">=</span> <span class="dv">424242</span>;</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span> <span class="ex">=</span> <span class="fu">PowerMod</span><span class="op">[</span><span class="fu">m</span><span class="op">,</span> <span class="fu">e</span><span class="op">,</span> <span class="fu">n</span><span class="op">]</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="fu">PowerMod</span><span class="op">[</span><span class="fu">c</span><span class="op">,</span> <span class="fu">d</span><span class="op">,</span> <span class="fu">n</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>598195729194
+424242</code></pre>
+<h2 id="rounding">Rounding</h2>
+<p><code>Round</code>, <code>Floor</code> and <code>Ceiling</code> give
+integers; with a second argument they round to a multiple of it.
+<code>Round</code> sends halves to the even neighbour, as Mathematica
+and IEEE arithmetic do, so it does not bias sums upward:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%2250%21%5Cn2%5E200%20-%201%5Cn1%2F3%20%2B%201%2F4%20-%201%2F12%5Cn%282%2F3%29%5E10%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sqrt%5B12%5D%20%2B%20Sqrt%5B27%5D%5CnSqrt%5B2%5D%20Sqrt%5B6%5D%5CnSin%5BPi%2F3%5D%5E2%20%2B%20Cos%5BPi%2F3%5D%5E2%5CnE%5E%28I%20Pi%29%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sum%5B1%2F%28k%20%28k%20%2B%201%29%29%2C%20%7Bk%2C%201%2C%20100%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%221%2F3%20%2B%200.5%5CnSqrt%5B2.%5D%5Cn2%5E0.5%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22N%5BSqrt%5B2%5D%5D%5CnInputForm%5BN%5BSqrt%5B2%5D%5D%5D%5CnN%5B%7BPi%2C%20E%2C%20GoldenRatio%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%220.1%20%2B%200.2%20-%200.3%5CnChop%5B0.1%20%2B%200.2%20-%200.3%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22%7BQuotient%5B100%2C%207%5D%2C%20Mod%5B100%2C%207%5D%7D%5CnGCD%5B84%2C%20120%5D%5CnFactorInteger%5B360%5D%5CnFactorInteger%5B2%5E67%20-%201%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Prime%5B10%5E5%5D%5CnPrimeQ%5B2%5E127%20-%201%5D%5CnSelect%5BRange%5B100%2C%20150%5D%2C%20PrimeQ%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22IntegerDigits%5B2%5E100%5D%20%2F%2F%20Total%5CnIntegerString%5B2024%2C%202%5D%5CnFromDigits%5B%5C%227e8%5C%22%2C%2016%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22p%20%3D%201000003%3B%20q%20%3D%201000033%3B%20n%20%3D%20p%20q%3B%20e%20%3D%2065537%3B%5Cnd%20%3D%20PowerMod%5Be%2C%20-1%2C%20%28p%20-%201%29%20%28q%20-%201%29%5D%3B%5Cnm%20%3D%20424242%3B%5Cnc%20%3D%20PowerMod%5Bm%2C%20e%2C%20n%5D%5CnPowerMod%5Bc%2C%20d%2C%20n%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Round%5B%7B0.5%2C%201.5%2C%202.5%2C%203.5%7D%5D%5CnRound%5B3.14159%2C%200.01%5D%5CnFloor%5B-2.5%5D%5CnCeiling%5B17%2C%205%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Round</span><span class="op">[{</span><span class="fl">0.5</span><span class="op">,</span> <span class="fl">1.5</span><span class="op">,</span> <span class="fl">2.5</span><span class="op">,</span> <span class="fl">3.5</span><span class="op">}]</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Round</span><span class="op">[</span><span class="fl">3.14159</span><span class="op">,</span> <span class="fl">0.01</span><span class="op">]</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Floor</span><span class="op">[</span><span class="sc">-</span><span class="fl">2.5</span><span class="op">]</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Ceiling</span><span class="op">[</span><span class="dv">17</span><span class="op">,</span> <span class="dv">5</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{0, 2, 2, 4}
+3.14
+-3
+20</code></pre>
+<h2 id="complex-numbers">Complex numbers</h2>
+<p><code>I</code> is the imaginary unit. Complex numbers can be exact or
+approximate, and the elementary functions accept them:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%2250%21%5Cn2%5E200%20-%201%5Cn1%2F3%20%2B%201%2F4%20-%201%2F12%5Cn%282%2F3%29%5E10%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sqrt%5B12%5D%20%2B%20Sqrt%5B27%5D%5CnSqrt%5B2%5D%20Sqrt%5B6%5D%5CnSin%5BPi%2F3%5D%5E2%20%2B%20Cos%5BPi%2F3%5D%5E2%5CnE%5E%28I%20Pi%29%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sum%5B1%2F%28k%20%28k%20%2B%201%29%29%2C%20%7Bk%2C%201%2C%20100%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%221%2F3%20%2B%200.5%5CnSqrt%5B2.%5D%5Cn2%5E0.5%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22N%5BSqrt%5B2%5D%5D%5CnInputForm%5BN%5BSqrt%5B2%5D%5D%5D%5CnN%5B%7BPi%2C%20E%2C%20GoldenRatio%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%220.1%20%2B%200.2%20-%200.3%5CnChop%5B0.1%20%2B%200.2%20-%200.3%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22%7BQuotient%5B100%2C%207%5D%2C%20Mod%5B100%2C%207%5D%7D%5CnGCD%5B84%2C%20120%5D%5CnFactorInteger%5B360%5D%5CnFactorInteger%5B2%5E67%20-%201%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Prime%5B10%5E5%5D%5CnPrimeQ%5B2%5E127%20-%201%5D%5CnSelect%5BRange%5B100%2C%20150%5D%2C%20PrimeQ%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22IntegerDigits%5B2%5E100%5D%20%2F%2F%20Total%5CnIntegerString%5B2024%2C%202%5D%5CnFromDigits%5B%5C%227e8%5C%22%2C%2016%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22p%20%3D%201000003%3B%20q%20%3D%201000033%3B%20n%20%3D%20p%20q%3B%20e%20%3D%2065537%3B%5Cnd%20%3D%20PowerMod%5Be%2C%20-1%2C%20%28p%20-%201%29%20%28q%20-%201%29%5D%3B%5Cnm%20%3D%20424242%3B%5Cnc%20%3D%20PowerMod%5Bm%2C%20e%2C%20n%5D%5CnPowerMod%5Bc%2C%20d%2C%20n%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Round%5B%7B0.5%2C%201.5%2C%202.5%2C%203.5%7D%5D%5CnRound%5B3.14159%2C%200.01%5D%5CnFloor%5B-2.5%5D%5CnCeiling%5B17%2C%205%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22z%20%3D%20%281%20%2B%202%20I%29%2F%283%20-%20I%29%5Cn%7BRe%5Bz%5D%2C%20Im%5Bz%5D%2C%20Abs%5Bz%5D%2C%20Conjugate%5Bz%5D%7D%5CnSqrt%5B-9%5D%5CnExp%5BI%20Pi%2F4%5D%20%2F%2F%20N%5CnLog%5B-1%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">z</span> <span class="ex">=</span> (<span class="dv">1</span> <span class="sc">+</span> <span class="dv">2</span> <span class="fu">I</span>)<span class="sc">/</span>(<span class="dv">3</span> <span class="sc">-</span> <span class="fu">I</span>)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="op">{</span><span class="fu">Re</span><span class="op">[</span><span class="fu">z</span><span class="op">],</span> <span class="fu">Im</span><span class="op">[</span><span class="fu">z</span><span class="op">],</span> <span class="fu">Abs</span><span class="op">[</span><span class="fu">z</span><span class="op">],</span> <span class="fu">Conjugate</span><span class="op">[</span><span class="fu">z</span><span class="op">]}</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Sqrt</span><span class="op">[</span><span class="sc">-</span><span class="dv">9</span><span class="op">]</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Exp</span><span class="op">[</span><span class="fu">I</span> <span class="fu">Pi</span><span class="sc">/</span><span class="dv">4</span><span class="op">]</span> <span class="sc">//</span> <span class="fu">N</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="fu">Log</span><span class="op">[</span><span class="sc">-</span><span class="dv">1</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>1/10 + (7 I)/10
+{1/10, 7/10, 1/Sqrt[2], 1/10 - (7 I)/10}
+3 I
+0.707107 + 0.707107 I
+I Pi</code></pre>
+<p>Polynomial equations have complex roots, and <code>Solve</code> and
+<code>NSolve</code> find them:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%2250%21%5Cn2%5E200%20-%201%5Cn1%2F3%20%2B%201%2F4%20-%201%2F12%5Cn%282%2F3%29%5E10%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sqrt%5B12%5D%20%2B%20Sqrt%5B27%5D%5CnSqrt%5B2%5D%20Sqrt%5B6%5D%5CnSin%5BPi%2F3%5D%5E2%20%2B%20Cos%5BPi%2F3%5D%5E2%5CnE%5E%28I%20Pi%29%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sum%5B1%2F%28k%20%28k%20%2B%201%29%29%2C%20%7Bk%2C%201%2C%20100%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%221%2F3%20%2B%200.5%5CnSqrt%5B2.%5D%5Cn2%5E0.5%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22N%5BSqrt%5B2%5D%5D%5CnInputForm%5BN%5BSqrt%5B2%5D%5D%5D%5CnN%5B%7BPi%2C%20E%2C%20GoldenRatio%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%220.1%20%2B%200.2%20-%200.3%5CnChop%5B0.1%20%2B%200.2%20-%200.3%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22%7BQuotient%5B100%2C%207%5D%2C%20Mod%5B100%2C%207%5D%7D%5CnGCD%5B84%2C%20120%5D%5CnFactorInteger%5B360%5D%5CnFactorInteger%5B2%5E67%20-%201%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Prime%5B10%5E5%5D%5CnPrimeQ%5B2%5E127%20-%201%5D%5CnSelect%5BRange%5B100%2C%20150%5D%2C%20PrimeQ%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22IntegerDigits%5B2%5E100%5D%20%2F%2F%20Total%5CnIntegerString%5B2024%2C%202%5D%5CnFromDigits%5B%5C%227e8%5C%22%2C%2016%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22p%20%3D%201000003%3B%20q%20%3D%201000033%3B%20n%20%3D%20p%20q%3B%20e%20%3D%2065537%3B%5Cnd%20%3D%20PowerMod%5Be%2C%20-1%2C%20%28p%20-%201%29%20%28q%20-%201%29%5D%3B%5Cnm%20%3D%20424242%3B%5Cnc%20%3D%20PowerMod%5Bm%2C%20e%2C%20n%5D%5CnPowerMod%5Bc%2C%20d%2C%20n%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Round%5B%7B0.5%2C%201.5%2C%202.5%2C%203.5%7D%5D%5CnRound%5B3.14159%2C%200.01%5D%5CnFloor%5B-2.5%5D%5CnCeiling%5B17%2C%205%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22z%20%3D%20%281%20%2B%202%20I%29%2F%283%20-%20I%29%5Cn%7BRe%5Bz%5D%2C%20Im%5Bz%5D%2C%20Abs%5Bz%5D%2C%20Conjugate%5Bz%5D%7D%5CnSqrt%5B-9%5D%5CnExp%5BI%20Pi%2F4%5D%20%2F%2F%20N%5CnLog%5B-1%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Solve%5Bx%5E2%20%2B%202%20x%20%2B%205%20%3D%3D%200%2C%20x%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Solve</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="dv">2</span> <span class="fu">x</span> <span class="sc">+</span> <span class="dv">5</span> <span class="ex">==</span> <span class="dv">0</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{{x -&gt; -1 - 2 I}, {x -&gt; -1 + 2 I}}</code></pre>
+<h2 id="infinity-and-undefined-results">Infinity and undefined
+results</h2>
+<p><code>Infinity</code> is a value in Lemma, used in limits, sums and
+integrals. Results with no value are <code>Indeterminate</code>, and
+dividing by zero gives <code>ComplexInfinity</code>, with a message:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%2250%21%5Cn2%5E200%20-%201%5Cn1%2F3%20%2B%201%2F4%20-%201%2F12%5Cn%282%2F3%29%5E10%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sqrt%5B12%5D%20%2B%20Sqrt%5B27%5D%5CnSqrt%5B2%5D%20Sqrt%5B6%5D%5CnSin%5BPi%2F3%5D%5E2%20%2B%20Cos%5BPi%2F3%5D%5E2%5CnE%5E%28I%20Pi%29%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sum%5B1%2F%28k%20%28k%20%2B%201%29%29%2C%20%7Bk%2C%201%2C%20100%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%221%2F3%20%2B%200.5%5CnSqrt%5B2.%5D%5Cn2%5E0.5%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22N%5BSqrt%5B2%5D%5D%5CnInputForm%5BN%5BSqrt%5B2%5D%5D%5D%5CnN%5B%7BPi%2C%20E%2C%20GoldenRatio%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%220.1%20%2B%200.2%20-%200.3%5CnChop%5B0.1%20%2B%200.2%20-%200.3%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22%7BQuotient%5B100%2C%207%5D%2C%20Mod%5B100%2C%207%5D%7D%5CnGCD%5B84%2C%20120%5D%5CnFactorInteger%5B360%5D%5CnFactorInteger%5B2%5E67%20-%201%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Prime%5B10%5E5%5D%5CnPrimeQ%5B2%5E127%20-%201%5D%5CnSelect%5BRange%5B100%2C%20150%5D%2C%20PrimeQ%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22IntegerDigits%5B2%5E100%5D%20%2F%2F%20Total%5CnIntegerString%5B2024%2C%202%5D%5CnFromDigits%5B%5C%227e8%5C%22%2C%2016%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22p%20%3D%201000003%3B%20q%20%3D%201000033%3B%20n%20%3D%20p%20q%3B%20e%20%3D%2065537%3B%5Cnd%20%3D%20PowerMod%5Be%2C%20-1%2C%20%28p%20-%201%29%20%28q%20-%201%29%5D%3B%5Cnm%20%3D%20424242%3B%5Cnc%20%3D%20PowerMod%5Bm%2C%20e%2C%20n%5D%5CnPowerMod%5Bc%2C%20d%2C%20n%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Round%5B%7B0.5%2C%201.5%2C%202.5%2C%203.5%7D%5D%5CnRound%5B3.14159%2C%200.01%5D%5CnFloor%5B-2.5%5D%5CnCeiling%5B17%2C%205%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22z%20%3D%20%281%20%2B%202%20I%29%2F%283%20-%20I%29%5Cn%7BRe%5Bz%5D%2C%20Im%5Bz%5D%2C%20Abs%5Bz%5D%2C%20Conjugate%5Bz%5D%7D%5CnSqrt%5B-9%5D%5CnExp%5BI%20Pi%2F4%5D%20%2F%2F%20N%5CnLog%5B-1%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Solve%5Bx%5E2%20%2B%202%20x%20%2B%205%20%3D%3D%200%2C%20x%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%221%2FInfinity%5CnInfinity%20-%20Infinity%5Cn1%2F0%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span><span class="sc">/</span><span class="fu">Infinity</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Infinity</span> <span class="sc">-</span> <span class="fu">Infinity</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span><span class="sc">/</span><span class="dv">0</span></span></code></pre></div>
+<pre class="output"><code>0
+Indeterminate
+Power::infy: Infinite expression 1/0 encountered.
+ComplexInfinity</code></pre>
+<h2 id="random-numbers">Random numbers</h2>
+<p><code>RandomInteger</code>, <code>RandomReal</code> and
+<code>RandomChoice</code> draw random numbers; <code>SeedRandom</code>
+makes them repeatable, which matters for any analysis that someone else
+should be able to check:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%2250%21%5Cn2%5E200%20-%201%5Cn1%2F3%20%2B%201%2F4%20-%201%2F12%5Cn%282%2F3%29%5E10%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sqrt%5B12%5D%20%2B%20Sqrt%5B27%5D%5CnSqrt%5B2%5D%20Sqrt%5B6%5D%5CnSin%5BPi%2F3%5D%5E2%20%2B%20Cos%5BPi%2F3%5D%5E2%5CnE%5E%28I%20Pi%29%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Sum%5B1%2F%28k%20%28k%20%2B%201%29%29%2C%20%7Bk%2C%201%2C%20100%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%221%2F3%20%2B%200.5%5CnSqrt%5B2.%5D%5Cn2%5E0.5%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22N%5BSqrt%5B2%5D%5D%5CnInputForm%5BN%5BSqrt%5B2%5D%5D%5D%5CnN%5B%7BPi%2C%20E%2C%20GoldenRatio%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%220.1%20%2B%200.2%20-%200.3%5CnChop%5B0.1%20%2B%200.2%20-%200.3%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22%7BQuotient%5B100%2C%207%5D%2C%20Mod%5B100%2C%207%5D%7D%5CnGCD%5B84%2C%20120%5D%5CnFactorInteger%5B360%5D%5CnFactorInteger%5B2%5E67%20-%201%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Prime%5B10%5E5%5D%5CnPrimeQ%5B2%5E127%20-%201%5D%5CnSelect%5BRange%5B100%2C%20150%5D%2C%20PrimeQ%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22IntegerDigits%5B2%5E100%5D%20%2F%2F%20Total%5CnIntegerString%5B2024%2C%202%5D%5CnFromDigits%5B%5C%227e8%5C%22%2C%2016%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22p%20%3D%201000003%3B%20q%20%3D%201000033%3B%20n%20%3D%20p%20q%3B%20e%20%3D%2065537%3B%5Cnd%20%3D%20PowerMod%5Be%2C%20-1%2C%20%28p%20-%201%29%20%28q%20-%201%29%5D%3B%5Cnm%20%3D%20424242%3B%5Cnc%20%3D%20PowerMod%5Bm%2C%20e%2C%20n%5D%5CnPowerMod%5Bc%2C%20d%2C%20n%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Round%5B%7B0.5%2C%201.5%2C%202.5%2C%203.5%7D%5D%5CnRound%5B3.14159%2C%200.01%5D%5CnFloor%5B-2.5%5D%5CnCeiling%5B17%2C%205%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22z%20%3D%20%281%20%2B%202%20I%29%2F%283%20-%20I%29%5Cn%7BRe%5Bz%5D%2C%20Im%5Bz%5D%2C%20Abs%5Bz%5D%2C%20Conjugate%5Bz%5D%7D%5CnSqrt%5B-9%5D%5CnExp%5BI%20Pi%2F4%5D%20%2F%2F%20N%5CnLog%5B-1%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22Solve%5Bx%5E2%20%2B%202%20x%20%2B%205%20%3D%3D%200%2C%20x%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%221%2FInfinity%5CnInfinity%20-%20Infinity%5Cn1%2F0%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%2C%7B%22input%22%3A%22SeedRandom%5B2024%5D%3B%5CnRandomInteger%5B%7B1%2C%206%7D%2C%2010%5D%5CnRandomReal%5B%7B0%2C%201%7D%2C%203%5D%5CnMean%5BRandomReal%5B%7B0%2C%201%7D%2C%2010%5E5%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this chapter's examples, up to here, in the web version">Try it</a>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">SeedRandom</span><span class="op">[</span><span class="dv">2024</span><span class="op">]</span>;</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">RandomInteger</span><span class="op">[{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">6</span><span class="op">},</span> <span class="dv">10</span><span class="op">]</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="fu">RandomReal</span><span class="op">[{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="dv">3</span><span class="op">]</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Mean</span><span class="op">[</span><span class="fu">RandomReal</span><span class="op">[{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="dv">10</span><span class="sc">^</span><span class="dv">5</span><span class="op">]]</span></span></code></pre></div>
+<pre class="output"><code>{2, 1, 3, 4, 6, 5, 2, 6, 4, 1}
+{0.784479, 0.426649, 0.657195}
+0.4986</code></pre>
+<nav class="pager"><a href="02-the-language.html">&larr; The language</a><a href="04-algebra.html">Algebra &rarr;</a></nav>
+</main>
+</div>
+<script src="search.js"></script>
+</body>
+</html>

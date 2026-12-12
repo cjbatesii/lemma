@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculus - Lemma manual</title>
+<link rel="stylesheet" href="style.css">
+<style>html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Lemma <span>manual</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search the manual" autocomplete="off"><div id="hits"></div></div>
+  <a class="webapp" href="../">Open the web version</a>
+</header>
+<div class="wrap">
+<nav class="side">
+<div class="navhead">Guide</div><ul>
+<li><a href="01-getting-started.html">Getting started</a></li>
+<li><a href="02-the-language.html">The language</a></li>
+<li><a href="03-numbers.html">Numbers</a></li>
+<li><a href="04-algebra.html">Algebra</a></li>
+<li><a href="05-calculus.html">Calculus</a></li>
+<li><a href="06-graphics.html">Graphics</a></li>
+<li><a href="07-linear-algebra.html">Linear algebra</a></li>
+<li><a href="08-differential-equations.html">Differential equations</a></li>
+<li><a href="09-output.html">Output and formatting</a></li>
+<li><a href="10-data.html">Working with data</a></li>
+<li><a href="11-statistics.html">Statistics and inference</a></li>
+<li><a href="12-programming.html">Programming</a></li>
+<li><a href="13-modeling.html">Modeling and forecasting</a></li>
+<li><a href="14-differences.html">Lemma and Mathematica</a></li>
+<li><a href="15-worked-analyses.html">Worked analyses</a></li>
+</ul>
+<div class="navhead">Function reference</div><ul>
+<li><a href="21-numbers.html">Numbers and arithmetic</a></li>
+<li><a href="22-functions.html">Elementary and special functions</a></li>
+<li><a href="23-number-theory.html">Number theory</a></li>
+<li><a href="24-algebra.html">Algebra</a></li>
+<li><a class="here" href="25-calculus.html">Calculus</a></li>
+<li><a href="26-lists.html">Lists</a></li>
+<li><a href="27-associations.html">Associations and datasets</a></li>
+<li><a href="28-strings.html">Strings and text</a></li>
+<li><a href="29-language.html">The language</a></li>
+<li><a href="30-programming.html">Programming</a></li>
+<li><a href="31-graphics.html">Graphics</a></li>
+<li><a href="32-linear-algebra.html">Linear algebra</a></li>
+<li><a href="33-output.html">Output forms</a></li>
+<li><a href="34-data.html">Data: files, dates and databases</a></li>
+<li><a href="35-statistics.html">Descriptive statistics and charts</a></li>
+<li><a href="36-probability.html">Probability and statistical inference</a></li>
+<li><a href="37-models.html">Models, classifiers and clusters</a></li>
+<li><a href="38-time-series.html">Time series and forecasting</a></li>
+</ul>
+<div class="navhead">More</div><ul><li><a href="functions.html">All functions, A to Z</a></li><li><a href="Lemma-Manual.pdf">The whole manual as a PDF</a></li><li><a href="../">The web version</a></li><li><a href="https://github.com/cjbatesii/lemma">Source on GitHub</a></li></ul>
+</nav>
+<main>
+<h1 class="title">Calculus</h1>
+<details class="toc" open><summary>On this page</summary><ul>
+<li><a href="#derivatives" id="toc-derivatives">Derivatives</a></li>
+<li><a href="#integrals" id="toc-integrals">Integrals</a></li>
+<li><a href="#sums-and-products" id="toc-sums-and-products">Sums and
+products</a></li>
+<li><a href="#series-and-limits" id="toc-series-and-limits">Series and
+limits</a></li>
+<li><a href="#piecewise-functions"
+id="toc-piecewise-functions">Piecewise functions</a></li>
+<li><a href="#differential-equations"
+id="toc-differential-equations">Differential equations</a></li>
+</ul></details>
+<h2 id="derivatives">Derivatives</h2>
+<h3 id="ref-D">D</h3>
+<p><code>D[f, x]</code> is the derivative of f with respect to x.
+<code>D[f, {x, n}]</code> is the n-th derivative, and
+<code>D[f, x, y, ...]</code> a mixed partial derivative. The usual rules
+apply (sum, product, quotient, chain), with the derivatives of all the
+elementary functions; functions Lemma does not know are left as
+<code>f'[x]</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22D%5Bx%5Ex%2C%20x%5D%5CnD%5BSin%5Bx%20y%5D%2C%20x%2C%20y%5D%5CnD%5Bx%5E5%2C%20%7Bx%2C%203%7D%5D%5CnD%5Bf%5Bx%5D%5E2%2C%20x%5D%5CnD%5B%7Bx%5E2%2C%20Log%5Bx%5D%7D%2C%20x%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">D</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="fu">x</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">D</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span> <span class="fu">y</span><span class="op">],</span> <span class="fu">x</span><span class="op">,</span> <span class="fu">y</span><span class="op">]</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">D</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="dv">5</span><span class="op">,</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">3</span><span class="op">}]</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">D</span><span class="op">[</span><span class="fu">f</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span><span class="sc">^</span><span class="dv">2</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">D</span><span class="op">[{</span><span class="fu">x</span><span class="sc">^</span><span class="dv">2</span><span class="op">,</span> <span class="fu">Log</span><span class="op">[</span><span class="fu">x</span><span class="op">]},</span> <span class="fu">x</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>x^x (1 + Log[x])
+Cos[x y] - x y Sin[x y]
+60 x^2
+2 f[x] f&#39;[x]
+{2 x, 1/x}</code></pre>
+<h3 id="ref-Derivative">Derivative</h3>
+<p><code>f'</code> is <code>Derivative[1][f]</code>, and
+<code>f''</code> is <code>Derivative[2][f]</code>. They work for your
+own functions and built-in ones, and give pure functions when no
+argument is supplied.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22g%5Bx_%5D%20%3A%3D%20x%5E3%20-%202%20x%5Cng%27%5B2%5D%5Cng%27%27%5Bx%5D%5CnSin%27%5CnDerivative%5B2%5D%5Bh%5D%5Bx%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">g</span><span class="op">[</span><span class="at">x_</span><span class="op">]</span> <span class="ex">:=</span> <span class="fu">x</span><span class="sc">^</span><span class="dv">3</span> <span class="sc">-</span> <span class="dv">2</span> <span class="fu">x</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>g&#39;<span class="op">[</span><span class="dv">2</span><span class="op">]</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>g&#39;&#39;<span class="op">[</span><span class="fu">x</span><span class="op">]</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>Sin&#39;</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">Derivative</span><span class="op">[</span><span class="dv">2</span><span class="op">][</span><span class="fu">h</span><span class="op">][</span><span class="fu">x</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>10
+6 x
+Cos[#1] &amp;
+h&#39;&#39;[x]</code></pre>
+<h2 id="integrals">Integrals</h2>
+<h3 id="ref-Integrate">Integrate</h3>
+<p><code>Integrate[f, x]</code> is an antiderivative (without the
+constant); <code>Integrate[f, {x, a, b}]</code> is a definite integral,
+and <code>Integrate[f, {x, a, b}, {y, c, d}]</code> a multiple integral.
+As in Mathematica, the first iterator is the outermost, so the limits of
+y may depend on x.</p>
+<p>The integrator handles rational functions (partial fractions, giving
+<code>Log</code> and <code>ArcTan</code> terms), substitution,
+integration by parts, powers of trigonometric functions, exponentials
+times sines and cosines, polynomials times exponentials and logarithms,
+and square roots of quadratics. Definite integrals are found from the
+antiderivative’s limits at the endpoints, with a check for poles inside
+the interval.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Integrate%5Bx%20E%5Ex%2C%20x%5D%5CnIntegrate%5BE%5Ex%20Sin%5Bx%5D%2C%20x%5D%5CnIntegrate%5B1%2F%28x%5E3%20%2B%201%29%2C%20x%5D%5CnIntegrate%5B1%2F%281%20%2B%20x%5E2%29%2C%20%7Bx%2C%20-Infinity%2C%20Infinity%7D%5D%5CnIntegrate%5Bx%20y%2C%20%7Bx%2C%200%2C%201%7D%2C%20%7By%2C%200%2C%20x%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Integrate</span><span class="op">[</span><span class="fu">x</span> <span class="fu">E</span><span class="sc">^</span><span class="fu">x</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Integrate</span><span class="op">[</span><span class="fu">E</span><span class="sc">^</span><span class="fu">x</span> <span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Integrate</span><span class="op">[</span><span class="dv">1</span><span class="sc">/</span>(<span class="fu">x</span><span class="sc">^</span><span class="dv">3</span> <span class="sc">+</span> <span class="dv">1</span>)<span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Integrate</span><span class="op">[</span><span class="dv">1</span><span class="sc">/</span>(<span class="dv">1</span> <span class="sc">+</span> <span class="fu">x</span><span class="sc">^</span><span class="dv">2</span>)<span class="op">,</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="sc">-</span><span class="fu">Infinity</span><span class="op">,</span> <span class="fu">Infinity</span><span class="op">}]</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">Integrate</span><span class="op">[</span><span class="fu">x</span> <span class="fu">y</span><span class="op">,</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="op">{</span><span class="fu">y</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="fu">x</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>E^x (-1 + x)
+(E^x (-Cos[x] + Sin[x]))/2
+ArcTan[(-1 + 2 x)/Sqrt[3]]/Sqrt[3] + Log[1 + x]/3 - Log[1 - x + x^2]/6
+Pi
+1/8</code></pre>
+<p>An integral with no elementary antiderivative, or one the integrator
+does not find, is returned unevaluated; <code>NIntegrate</code> gives
+its value. An integral that diverges gives a message:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Integrate%5BE%5E%28-x%5E2%29%2C%20x%5D%5CnIntegrate%5B1%2Fx%2C%20%7Bx%2C%20-1%2C%201%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Integrate</span><span class="op">[</span><span class="fu">E</span><span class="sc">^</span>(<span class="sc">-</span><span class="fu">x</span><span class="sc">^</span><span class="dv">2</span>)<span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Integrate</span><span class="op">[</span><span class="dv">1</span><span class="sc">/</span><span class="fu">x</span><span class="op">,</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="sc">-</span><span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>Integrate[E^(-x^2), x]
+Integrate::idiv: Integral of 1/x does not converge on {-1, 1}.
+Integrate[1/x, {x, -1, 1}]</code></pre>
+<h3 id="ref-NIntegrate">NIntegrate</h3>
+<p><code>NIntegrate[f, {x, a, b}]</code> computes a definite integral
+numerically by adaptive Gauss–Kronrod quadrature. Infinite limits are
+allowed, and more iterators give a multiple integral, the first
+outermost.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22NIntegrate%5BE%5E%28-x%5E2%29%2C%20%7Bx%2C%20-Infinity%2C%20Infinity%7D%5D%5CnNIntegrate%5BSin%5Bx%5D%2Fx%2C%20%7Bx%2C%200%2C%2010%7D%5D%5CnNIntegrate%5BExp%5B-x%5E2%20-%20y%5E2%5D%2C%20%7Bx%2C%20-Infinity%2C%20Infinity%7D%2C%20%7By%2C%20-Infinity%2C%20Infinity%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">NIntegrate</span><span class="op">[</span><span class="fu">E</span><span class="sc">^</span>(<span class="sc">-</span><span class="fu">x</span><span class="sc">^</span><span class="dv">2</span>)<span class="op">,</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="sc">-</span><span class="fu">Infinity</span><span class="op">,</span> <span class="fu">Infinity</span><span class="op">}]</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">NIntegrate</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span><span class="sc">/</span><span class="fu">x</span><span class="op">,</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">10</span><span class="op">}]</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">NIntegrate</span><span class="op">[</span><span class="fu">Exp</span><span class="op">[</span><span class="sc">-</span><span class="fu">x</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="fu">y</span><span class="sc">^</span><span class="dv">2</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="sc">-</span><span class="fu">Infinity</span><span class="op">,</span> <span class="fu">Infinity</span><span class="op">},</span> <span class="op">{</span><span class="fu">y</span><span class="op">,</span> <span class="sc">-</span><span class="fu">Infinity</span><span class="op">,</span> <span class="fu">Infinity</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>1.77245
+1.65835
+3.14159</code></pre>
+<h2 id="sums-and-products">Sums and products</h2>
+<h3 id="ref-Sum">Sum</h3>
+<p><code>Sum[f, {i, a, b}]</code> adds f for i from a to b (in steps of
+1, or of s with <code>{i, a, b, s}</code>); <code>{i, n}</code> means 1
+to n, and <code>{i, {v1, v2, ...}}</code> takes the values given.
+Several iterators give a multiple sum.</p>
+<p>Sums with a symbolic or infinite upper limit are found in closed form
+for polynomials (Faulhaber’s formulas), geometric series,
+<code>1/i^p</code> (giving <code>Zeta</code> and
+<code>HarmonicNumber</code>), the exponential series and telescoping
+rational functions.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Sum%5Bi%2C%20%7Bi%2C%201%2C%20100%7D%5D%5CnSum%5Bi%5E2%2C%20%7Bi%2C%201%2C%20n%7D%5D%5CnSum%5B1%2Fi%5E2%2C%20%7Bi%2C%201%2C%20Infinity%7D%5D%5CnSum%5Bx%5Ei%2Fi%21%2C%20%7Bi%2C%200%2C%20Infinity%7D%5D%5CnSum%5B1%2F%28i%20%28i%20%2B%201%29%29%2C%20%7Bi%2C%201%2C%20n%7D%5D%5CnSum%5Bi%20j%2C%20%7Bi%2C%203%7D%2C%20%7Bj%2C%20i%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Sum</span><span class="op">[</span><span class="fu">i</span><span class="op">,</span> <span class="op">{</span><span class="fu">i</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">100</span><span class="op">}]</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Sum</span><span class="op">[</span><span class="fu">i</span><span class="sc">^</span><span class="dv">2</span><span class="op">,</span> <span class="op">{</span><span class="fu">i</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="fu">n</span><span class="op">}]</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Sum</span><span class="op">[</span><span class="dv">1</span><span class="sc">/</span><span class="fu">i</span><span class="sc">^</span><span class="dv">2</span><span class="op">,</span> <span class="op">{</span><span class="fu">i</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="fu">Infinity</span><span class="op">}]</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Sum</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="fu">i</span><span class="sc">/</span><span class="fu">i</span>!<span class="op">,</span> <span class="op">{</span><span class="fu">i</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="fu">Infinity</span><span class="op">}]</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="fu">Sum</span><span class="op">[</span><span class="dv">1</span><span class="sc">/</span>(<span class="fu">i</span> (<span class="fu">i</span> <span class="sc">+</span> <span class="dv">1</span>))<span class="op">,</span> <span class="op">{</span><span class="fu">i</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="fu">n</span><span class="op">}]</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="fu">Sum</span><span class="op">[</span><span class="fu">i</span> <span class="fu">j</span><span class="op">,</span> <span class="op">{</span><span class="fu">i</span><span class="op">,</span> <span class="dv">3</span><span class="op">},</span> <span class="op">{</span><span class="fu">j</span><span class="op">,</span> <span class="fu">i</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>5050
+(n (1 + n) (1 + 2 n))/6
+Pi^2/6
+E^x
+n/(1 + n)
+25</code></pre>
+<h3 id="ref-Product">Product</h3>
+<p><code>Product[f, {i, a, b}]</code> multiplies, with the same
+iterators as <code>Sum</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Product%5Bi%2C%20%7Bi%2C%201%2C%2010%7D%5D%5CnProduct%5Bx%20-%20i%2C%20%7Bi%2C%201%2C%203%7D%5D%5CnProduct%5B1%20-%201%2Fi%5E2%2C%20%7Bi%2C%202%2C%2010%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Product</span><span class="op">[</span><span class="fu">i</span><span class="op">,</span> <span class="op">{</span><span class="fu">i</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">10</span><span class="op">}]</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Product</span><span class="op">[</span><span class="fu">x</span> <span class="sc">-</span> <span class="fu">i</span><span class="op">,</span> <span class="op">{</span><span class="fu">i</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">3</span><span class="op">}]</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Product</span><span class="op">[</span><span class="dv">1</span> <span class="sc">-</span> <span class="dv">1</span><span class="sc">/</span><span class="fu">i</span><span class="sc">^</span><span class="dv">2</span><span class="op">,</span> <span class="op">{</span><span class="fu">i</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">10</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>3628800
+(-3 + x) (-2 + x) (-1 + x)
+11/20</code></pre>
+<h2 id="series-and-limits">Series and limits</h2>
+<h3 id="ref-Series">Series</h3>
+<p><code>Series[f, {x, x0, n}]</code> is the power series of f about x0
+up to order n, with an <code>O</code> term for the rest. Laurent series
+(negative powers) and series at <code>Infinity</code> work too, and
+<code>Log</code> terms appear where they are needed.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Series%5BTan%5Bx%5D%2C%20%7Bx%2C%200%2C%207%7D%5D%5CnSeries%5BExp%5Bx%5D%2C%20%7Bx%2C%201%2C%203%7D%5D%5CnSeries%5BExp%5Bx%5D%2Fx%2C%20%7Bx%2C%200%2C%202%7D%5D%5CnSeries%5BSqrt%5B1%20%2B%20x%5D%2C%20%7Bx%2C%200%2C%203%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Series</span><span class="op">[</span><span class="fu">Tan</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">7</span><span class="op">}]</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Series</span><span class="op">[</span><span class="fu">Exp</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">3</span><span class="op">}]</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Series</span><span class="op">[</span><span class="fu">Exp</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span><span class="sc">/</span><span class="fu">x</span><span class="op">,</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">2</span><span class="op">}]</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Series</span><span class="op">[</span><span class="fu">Sqrt</span><span class="op">[</span><span class="dv">1</span> <span class="sc">+</span> <span class="fu">x</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">3</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>x + x^3/3 + (2 x^5)/15 + (17 x^7)/315 + O[x]^8
+E + (x - 1) E + ((x - 1)^2 E)/2 + ((x - 1)^3 E)/6 + O[x - 1]^4
+1/x + 1 + x/2 + x^2/6 + O[x]^3
+1 + x/2 - x^2/8 + x^3/16 + O[x]^4</code></pre>
+<h3 id="ref-SeriesData">SeriesData, O</h3>
+<p><span id="ref-O"></span> A series is held as
+<code>SeriesData[x, x0, {coefficients}, nmin, nmax, den]</code>, which
+prints with an <code>O[x]^n</code> term at the end. <code>O[x]^n</code>
+on its own is a series with no terms. Series can be added, multiplied,
+divided and raised to powers, and the result is kept to the order the
+operands justify.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22s%20%3D%20Series%5BSin%5Bx%5D%2C%20%7Bx%2C%200%2C%205%7D%5D%3B%5CnFullForm%5Bs%5D%5Cns%5E2%5Cn1%2Fs%5Cns%20%2B%20O%5Bx%5D%5E3%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">s</span> <span class="ex">=</span> <span class="fu">Series</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">5</span><span class="op">}]</span>;</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">FullForm</span><span class="op">[</span><span class="fu">s</span><span class="op">]</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="fu">s</span><span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span><span class="sc">/</span><span class="fu">s</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="fu">s</span> <span class="sc">+</span> <span class="fu">O</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span><span class="sc">^</span><span class="dv">3</span></span></code></pre></div>
+<pre class="output"><code>SeriesData[x, 0, List[1, 0, Rational[-1, 6], 0, Rational[1, 120]], 1, 6, 1]
+x^2 - x^4/3 + (2 x^6)/45 + O[x]^7
+1/x + x/6 + (7 x^3)/360 + O[x]^4
+x + O[x]^3</code></pre>
+<h3 id="ref-Normal">Normal</h3>
+<p><code>Normal[series]</code> drops the <code>O</code> term, leaving an
+ordinary expression. It also turns an association into a list of rules
+and a <code>Dataset</code> into lists and associations.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Normal%5BSeries%5BCos%5Bx%5D%2C%20%7Bx%2C%200%2C%204%7D%5D%5D%5CnNormal%5B%3C%7C%5C%22a%5C%22%20-%3E%201%2C%20%5C%22b%5C%22%20-%3E%202%7C%3E%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Normal</span><span class="op">[</span><span class="fu">Series</span><span class="op">[</span><span class="fu">Cos</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">4</span><span class="op">}]]</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Normal</span><span class="op">[</span>&lt;<span class="sc">|</span><span class="st">&quot;a&quot;</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="op">,</span> <span class="st">&quot;b&quot;</span> <span class="ot">-&gt;</span> <span class="dv">2</span><span class="sc">|</span>&gt;<span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>1 - x^2/2 + x^4/24
+{a -&gt; 1, b -&gt; 2}</code></pre>
+<h3 id="ref-Limit">Limit</h3>
+<p><code>Limit[f, x -&gt; a]</code> is the limit of f as x approaches a,
+which may be <code>Infinity</code>. It tries substitution, then the
+leading term of a series, then L’Hôpital’s rule.
+<code>Direction -&gt; "FromBelow"</code> (or <code>1</code>) and
+<code>"FromAbove"</code> (or <code>-1</code>) give one-sided limits; a
+two-sided limit whose sides disagree is <code>Indeterminate</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Limit%5BSin%5Bx%5D%2Fx%2C%20x%20-%3E%200%5D%5CnLimit%5B%281%20%2B%201%2Fx%29%5Ex%2C%20x%20-%3E%20Infinity%5D%5CnLimit%5B1%2Fx%2C%20x%20-%3E%200%2C%20Direction%20-%3E%20%5C%22FromBelow%5C%22%5D%5CnLimit%5B1%2Fx%2C%20x%20-%3E%200%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Limit</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span><span class="sc">/</span><span class="fu">x</span><span class="op">,</span> <span class="fu">x</span> <span class="ot">-&gt;</span> <span class="dv">0</span><span class="op">]</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Limit</span><span class="op">[</span>(<span class="dv">1</span> <span class="sc">+</span> <span class="dv">1</span><span class="sc">/</span><span class="fu">x</span>)<span class="sc">^</span><span class="fu">x</span><span class="op">,</span> <span class="fu">x</span> <span class="ot">-&gt;</span> <span class="fu">Infinity</span><span class="op">]</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Limit</span><span class="op">[</span><span class="dv">1</span><span class="sc">/</span><span class="fu">x</span><span class="op">,</span> <span class="fu">x</span> <span class="ot">-&gt;</span> <span class="dv">0</span><span class="op">,</span> <span class="fu">Direction</span> <span class="ot">-&gt;</span> <span class="st">&quot;FromBelow&quot;</span><span class="op">]</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Limit</span><span class="op">[</span><span class="dv">1</span><span class="sc">/</span><span class="fu">x</span><span class="op">,</span> <span class="fu">x</span> <span class="ot">-&gt;</span> <span class="dv">0</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>1
+E
+-Infinity
+Indeterminate</code></pre>
+<h3 id="ref-Direction">Direction</h3>
+<p>The option of <code>Limit</code> that picks a side:
+<code>"FromBelow"</code>, <code>"FromAbove"</code>,
+<code>"TwoSided"</code> (the default), or Mathematica’s older
+<code>1</code> and <code>-1</code>.</p>
+<h2 id="piecewise-functions">Piecewise functions</h2>
+<h3 id="ref-Piecewise">Piecewise</h3>
+<p><code>Piecewise[{{v1, c1}, {v2, c2}, ...}, default]</code> is v1
+where c1 is true, else v2 where c2 is true, and so on, else the default
+(0 if left out). It evaluates when its conditions do, plots, and
+differentiates piece by piece.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22p%20%3D%20Piecewise%5B%7B%7Bx%5E2%2C%20x%20%3C%200%7D%2C%20%7Bx%2C%20x%20%3C%201%7D%7D%2C%201%5D%3B%5Cnp%20%2F.%20x%20-%3E%20-3%5Cnp%20%2F.%20x%20-%3E%201%2F2%5CnD%5Bp%2C%20x%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">p</span> <span class="ex">=</span> <span class="fu">Piecewise</span><span class="op">[{{</span><span class="fu">x</span><span class="sc">^</span><span class="dv">2</span><span class="op">,</span> <span class="fu">x</span> &lt; <span class="dv">0</span><span class="op">},</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="fu">x</span> &lt; <span class="dv">1</span><span class="op">}},</span> <span class="dv">1</span><span class="op">]</span>;</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">p</span> <span class="ot">/.</span> <span class="fu">x</span> <span class="ot">-&gt;</span> <span class="sc">-</span><span class="dv">3</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="fu">p</span> <span class="ot">/.</span> <span class="fu">x</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="sc">/</span><span class="dv">2</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="fu">D</span><span class="op">[</span><span class="fu">p</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>9
+1/2
+Piecewise[{{2 x, x &lt; 0}, {1, x &lt; 1}}, 0]</code></pre>
+<h2 id="differential-equations">Differential equations</h2>
+<h3 id="ref-DSolve">DSolve, DSolveValue</h3>
+<p><span id="ref-DSolveValue"></span> <code>DSolve[eqn, y[x], x]</code>
+solves an ordinary differential equation, giving rules for
+<code>y[x]</code>; asking for <code>y</code> instead of
+<code>y[x]</code> gives a pure function that works at any argument and
+with <code>y'</code>. A list of equations can include initial or
+boundary conditions, or be a system. <code>DSolveValue</code> gives the
+solution itself rather than rules.</p>
+<p><code>DSolve</code> handles linear equations with constant
+coefficients of any order (right-hand sides by undetermined coefficients
+or variation of parameters), first-order linear equations, Cauchy–Euler
+equations, equations missing <code>y</code> or <code>x</code>, and
+first-order equations that are separable, exact, Bernoulli or
+homogeneous. Linear first-order systems with constant coefficients are
+solved with the matrix exponential. Every general solution is
+substituted back into its equation before it is returned.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22DSolve%5By%27%27%5Bx%5D%20%2B%20y%5Bx%5D%20%3D%3D%20Sin%5Bx%5D%2C%20y%5Bx%5D%2C%20x%5D%5CnDSolveValue%5B%7By%27%27%5Bx%5D%20%2B%204%20y%27%5Bx%5D%20%2B%2013%20y%5Bx%5D%20%3D%3D%200%2C%20y%5B0%5D%20%3D%3D%201%2C%20y%27%5B0%5D%20%3D%3D%200%7D%2C%20y%5Bx%5D%2C%20x%5D%5CnDSolve%5B%7Bx%27%5Bt%5D%20%3D%3D%20y%5Bt%5D%2C%20y%27%5Bt%5D%20%3D%3D%20-x%5Bt%5D%7D%2C%20%7Bx%5Bt%5D%2C%20y%5Bt%5D%7D%2C%20t%5D%5CnDSolve%5By%27%5Bx%5D%20%3D%3D%20y%5Bx%5D%5E2%2C%20y%2C%20x%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">DSolve</span><span class="op">[</span>y&#39;&#39;<span class="op">[</span><span class="fu">x</span><span class="op">]</span> <span class="sc">+</span> <span class="fu">y</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span> <span class="ex">==</span> <span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="fu">y</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>DSolveValue<span class="op">[{</span>y&#39;&#39;<span class="op">[</span><span class="fu">x</span><span class="op">]</span> <span class="sc">+</span> <span class="dv">4</span> y&#39;<span class="op">[</span><span class="fu">x</span><span class="op">]</span> <span class="sc">+</span> <span class="dv">13</span> <span class="fu">y</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span> <span class="ex">==</span> <span class="dv">0</span><span class="op">,</span> <span class="fu">y</span><span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="ex">==</span> <span class="dv">1</span><span class="op">,</span> y&#39;<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="ex">==</span> <span class="dv">0</span><span class="op">},</span> <span class="fu">y</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="fu">DSolve</span><span class="op">[{</span>x&#39;<span class="op">[</span><span class="fu">t</span><span class="op">]</span> <span class="ex">==</span> <span class="fu">y</span><span class="op">[</span><span class="fu">t</span><span class="op">],</span> y&#39;<span class="op">[</span><span class="fu">t</span><span class="op">]</span> <span class="ex">==</span> <span class="sc">-</span><span class="fu">x</span><span class="op">[</span><span class="fu">t</span><span class="op">]},</span> <span class="op">{</span><span class="fu">x</span><span class="op">[</span><span class="fu">t</span><span class="op">],</span> <span class="fu">y</span><span class="op">[</span><span class="fu">t</span><span class="op">]},</span> <span class="fu">t</span><span class="op">]</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="fu">DSolve</span><span class="op">[</span>y&#39;<span class="op">[</span><span class="fu">x</span><span class="op">]</span> <span class="ex">==</span> <span class="fu">y</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span><span class="sc">^</span><span class="dv">2</span><span class="op">,</span> <span class="fu">y</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{{y[x] -&gt; -(x Cos[x])/2 + C[1] Cos[x] + C[2] Sin[x]}}
+(E^(-2 x) (3 Cos[3 x] + 2 Sin[3 x]))/3
+{{x[t] -&gt; C[1] Cos[t] + C[2] Sin[t], y[t] -&gt; C[2] Cos[t] - C[1] Sin[t]}}
+{{y -&gt; Function[{x}, -1/(x + C[1])]}}</code></pre>
+<h3 id="ref-C">C</h3>
+<p><code>C[1]</code>, <code>C[2]</code>, … are the arbitrary constants
+of a general solution. Replace them with values to pick one
+solution:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22sol%20%3D%20DSolveValue%5By%27%5Bx%5D%20%3D%3D%202%20y%5Bx%5D%2C%20y%5Bx%5D%2C%20x%5D%5Cnsol%20%2F.%20C%5B1%5D%20-%3E%205%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>sol <span class="ex">=</span> DSolveValue<span class="op">[</span>y&#39;<span class="op">[</span><span class="fu">x</span><span class="op">]</span> <span class="ex">==</span> <span class="dv">2</span> <span class="fu">y</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="fu">y</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>sol <span class="ot">/.</span> <span class="fu">C</span><span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="ot">-&gt;</span> <span class="dv">5</span></span></code></pre></div>
+<pre class="output"><code>E^(2 x) C[1]
+5 E^(2 x)</code></pre>
+<h3 id="ref-NDSolve">NDSolve, NDSolveValue</h3>
+<p><span id="ref-NDSolveValue"></span>
+<code>NDSolve[{eqns}, y, {x, a, b}]</code> solves an initial value
+problem numerically on the interval from a to b, giving rules for
+<code>y</code> as an <code>InterpolatingFunction</code>;
+<code>NDSolveValue</code> gives the function itself. The method is an
+adaptive Dormand–Prince 5(4) Runge–Kutta, run both ways from the initial
+point. Boundary value problems (conditions at both ends) are solved by
+shooting. Systems and higher orders work; a solution that blows up stops
+with a message at the singularity.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22s%20%3D%20NDSolveValue%5B%7Bth%27%27%5Bt%5D%20%3D%3D%20-Sin%5Bth%5Bt%5D%5D%2C%20th%5B0%5D%20%3D%3D%202.5%2C%20th%27%5B0%5D%20%3D%3D%200%7D%2C%20th%2C%20%7Bt%2C%200%2C%2020%7D%5D%5Cn%7Bs%5B1.%5D%2C%20s%27%5B1.%5D%7D%5Cnsol%20%3D%20NDSolve%5B%7By%27%5Bx%5D%20%3D%3D%20-2%20y%5Bx%5D%2C%20y%5B0%5D%20%3D%3D%201%7D%2C%20y%2C%20%7Bx%2C%200%2C%202%7D%5D%3B%5Cny%5B1.%5D%20%2F.%20sol%5B%5B1%5D%5D%5CnPlot%5Bs%5Bt%5D%2C%20%7Bt%2C%200%2C%2020%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">s</span> <span class="ex">=</span> NDSolveValue<span class="op">[{</span>th&#39;&#39;<span class="op">[</span><span class="fu">t</span><span class="op">]</span> <span class="ex">==</span> <span class="sc">-</span><span class="fu">Sin</span><span class="op">[</span>th<span class="op">[</span><span class="fu">t</span><span class="op">]],</span> th<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="ex">==</span> <span class="fl">2.5</span><span class="op">,</span> th&#39;<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="ex">==</span> <span class="dv">0</span><span class="op">},</span> th<span class="op">,</span> <span class="op">{</span><span class="fu">t</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">20</span><span class="op">}]</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="op">{</span><span class="fu">s</span><span class="op">[</span><span class="fl">1.</span><span class="op">],</span> s&#39;<span class="op">[</span><span class="fl">1.</span><span class="op">]}</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>sol <span class="ex">=</span> <span class="fu">NDSolve</span><span class="op">[{</span>y&#39;<span class="op">[</span><span class="fu">x</span><span class="op">]</span> <span class="ex">==</span> <span class="sc">-</span><span class="dv">2</span> <span class="fu">y</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="fu">y</span><span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="ex">==</span> <span class="dv">1</span><span class="op">},</span> <span class="fu">y</span><span class="op">,</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">2</span><span class="op">}]</span>;</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="fu">y</span><span class="op">[</span><span class="fl">1.</span><span class="op">]</span> <span class="ot">/.</span> sol<span class="op">[[</span><span class="dv">1</span><span class="op">]]</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="fu">Plot</span><span class="op">[</span><span class="fu">s</span><span class="op">[</span><span class="fu">t</span><span class="op">],</span> <span class="op">{</span><span class="fu">t</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">20</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>InterpolatingFunction[{{0., 20.}}, &lt;&gt;]
+{2.18129, -0.675092}
+0.135335</code></pre>
+<p><img src="fig/25-calculus-b14-5.svg" class="figure" /></p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22NDSolve%5B%7By%27%5Bx%5D%20%3D%3D%20y%5Bx%5D%5E2%2C%20y%5B0%5D%20%3D%3D%201%7D%2C%20y%2C%20%7Bx%2C%200%2C%202%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb31"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">NDSolve</span><span class="op">[{</span>y&#39;<span class="op">[</span><span class="fu">x</span><span class="op">]</span> <span class="ex">==</span> <span class="fu">y</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span><span class="sc">^</span><span class="dv">2</span><span class="op">,</span> <span class="fu">y</span><span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="ex">==</span> <span class="dv">1</span><span class="op">},</span> <span class="fu">y</span><span class="op">,</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">2</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>NDSolve::ndsz: At x == 1., step size is effectively zero; singularity or stiff system suspected.
+{{y -&gt; InterpolatingFunction[{{0., 1.}}, &lt;&gt;]}}</code></pre>
+<h3 id="ref-PrecisionGoal">PrecisionGoal, AccuracyGoal, MaxSteps</h3>
+<p><span id="ref-AccuracyGoal"></span><span id="ref-MaxSteps"></span>
+Options of <code>NDSolve</code>: the relative and absolute error to aim
+for, in digits (8 each by default), and the most steps it may take
+(100,000).</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22f%20%3D%20NDSolveValue%5B%7By%27%5Bx%5D%20%3D%3D%20Cos%5Bx%5D%20y%5Bx%5D%2C%20y%5B0%5D%20%3D%3D%201%7D%2C%20y%2C%20%7Bx%2C%200%2C%2010%7D%2C%20PrecisionGoal%20-%3E%2012%2C%20AccuracyGoal%20-%3E%2012%5D%3B%5Cnf%5B10.%5D%20-%20Exp%5BSin%5B10.%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb33"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">f</span> <span class="ex">=</span> NDSolveValue<span class="op">[{</span>y&#39;<span class="op">[</span><span class="fu">x</span><span class="op">]</span> <span class="ex">==</span> <span class="fu">Cos</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span> <span class="fu">y</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="fu">y</span><span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="ex">==</span> <span class="dv">1</span><span class="op">},</span> <span class="fu">y</span><span class="op">,</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">10</span><span class="op">},</span> <span class="fu">PrecisionGoal</span> <span class="ot">-&gt;</span> <span class="dv">12</span><span class="op">,</span> <span class="fu">AccuracyGoal</span> <span class="ot">-&gt;</span> <span class="dv">12</span><span class="op">]</span>;</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">f</span><span class="op">[</span><span class="fl">10.</span><span class="op">]</span> <span class="sc">-</span> <span class="fu">Exp</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fl">10.</span><span class="op">]]</span></span></code></pre></div>
+<pre class="output"><code>1.52178*10^-12</code></pre>
+<h3 id="ref-InterpolatingFunction">InterpolatingFunction,
+Interpolation</h3>
+<p><span id="ref-Interpolation"></span> An
+<code>InterpolatingFunction</code> is a function given by values at
+points, which <code>NDSolve</code> returns and
+<code>Interpolation[data]</code> builds from <code>{x, y}</code> pairs
+(cubic between the points, by default). It can be evaluated,
+differentiated and plotted.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22f%20%3D%20Interpolation%5B%7B%7B0%2C%200%7D%2C%20%7B1%2C%201%7D%2C%20%7B2%2C%204%7D%2C%20%7B3%2C%209%7D%7D%5D%5Cn%7Bf%5B1.5%5D%2C%20f%27%5B1.5%5D%7D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb35"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">f</span> <span class="ex">=</span> <span class="fu">Interpolation</span><span class="op">[{{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">4</span><span class="op">},</span> <span class="op">{</span><span class="dv">3</span><span class="op">,</span> <span class="dv">9</span><span class="op">}}]</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="op">{</span><span class="fu">f</span><span class="op">[</span><span class="fl">1.5</span><span class="op">],</span> f&#39;<span class="op">[</span><span class="fl">1.5</span><span class="op">]}</span></span></code></pre></div>
+<pre class="output"><code>InterpolatingFunction[{{0., 3.}}, &lt;&gt;]
+{2.25, 3.}</code></pre>
+<nav class="pager"><a href="24-algebra.html">&larr; Algebra</a><a href="26-lists.html">Lists &rarr;</a></nav>
+</main>
+</div>
+<script src="search.js"></script>
+</body>
+</html>

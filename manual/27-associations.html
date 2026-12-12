@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Associations and datasets - Lemma manual</title>
+<link rel="stylesheet" href="style.css">
+<style>html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Lemma <span>manual</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search the manual" autocomplete="off"><div id="hits"></div></div>
+  <a class="webapp" href="../">Open the web version</a>
+</header>
+<div class="wrap">
+<nav class="side">
+<div class="navhead">Guide</div><ul>
+<li><a href="01-getting-started.html">Getting started</a></li>
+<li><a href="02-the-language.html">The language</a></li>
+<li><a href="03-numbers.html">Numbers</a></li>
+<li><a href="04-algebra.html">Algebra</a></li>
+<li><a href="05-calculus.html">Calculus</a></li>
+<li><a href="06-graphics.html">Graphics</a></li>
+<li><a href="07-linear-algebra.html">Linear algebra</a></li>
+<li><a href="08-differential-equations.html">Differential equations</a></li>
+<li><a href="09-output.html">Output and formatting</a></li>
+<li><a href="10-data.html">Working with data</a></li>
+<li><a href="11-statistics.html">Statistics and inference</a></li>
+<li><a href="12-programming.html">Programming</a></li>
+<li><a href="13-modeling.html">Modeling and forecasting</a></li>
+<li><a href="14-differences.html">Lemma and Mathematica</a></li>
+<li><a href="15-worked-analyses.html">Worked analyses</a></li>
+</ul>
+<div class="navhead">Function reference</div><ul>
+<li><a href="21-numbers.html">Numbers and arithmetic</a></li>
+<li><a href="22-functions.html">Elementary and special functions</a></li>
+<li><a href="23-number-theory.html">Number theory</a></li>
+<li><a href="24-algebra.html">Algebra</a></li>
+<li><a href="25-calculus.html">Calculus</a></li>
+<li><a href="26-lists.html">Lists</a></li>
+<li><a class="here" href="27-associations.html">Associations and datasets</a></li>
+<li><a href="28-strings.html">Strings and text</a></li>
+<li><a href="29-language.html">The language</a></li>
+<li><a href="30-programming.html">Programming</a></li>
+<li><a href="31-graphics.html">Graphics</a></li>
+<li><a href="32-linear-algebra.html">Linear algebra</a></li>
+<li><a href="33-output.html">Output forms</a></li>
+<li><a href="34-data.html">Data: files, dates and databases</a></li>
+<li><a href="35-statistics.html">Descriptive statistics and charts</a></li>
+<li><a href="36-probability.html">Probability and statistical inference</a></li>
+<li><a href="37-models.html">Models, classifiers and clusters</a></li>
+<li><a href="38-time-series.html">Time series and forecasting</a></li>
+</ul>
+<div class="navhead">More</div><ul><li><a href="functions.html">All functions, A to Z</a></li><li><a href="Lemma-Manual.pdf">The whole manual as a PDF</a></li><li><a href="../">The web version</a></li><li><a href="https://github.com/cjbatesii/lemma">Source on GitHub</a></li></ul>
+</nav>
+<main>
+<h1 class="title">Associations and datasets</h1>
+<details class="toc" open><summary>On this page</summary><ul>
+<li><a href="#associations" id="toc-associations">Associations</a></li>
+<li><a href="#counting-and-grouping"
+id="toc-counting-and-grouping">Counting and grouping</a></li>
+<li><a href="#missing-data" id="toc-missing-data">Missing data</a></li>
+<li><a href="#datasets" id="toc-datasets">Datasets</a></li>
+</ul></details>
+<p>An association,
+<code>&lt;|key1 -&gt; value1, key2 -&gt; value2, ...|&gt;</code>, is a
+table that looks values up by key. Keys keep the order they were given
+in. A list of associations with the same keys is a table of records, and
+<code>Dataset</code> shows and queries one as a table.</p>
+<h2 id="associations">Associations</h2>
+<h3 id="ref-Association">Association</h3>
+<p><code>&lt;|k1 -&gt; v1, ...|&gt;</code> or
+<code>Association[{k1 -&gt; v1, ...}]</code>. A later rule for the same
+key replaces an earlier one.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22a%20%3D%20%3C%7C%5C%22x%5C%22%20-%3E%201%2C%20%5C%22y%5C%22%20-%3E%202%2C%20%5C%22z%5C%22%20-%3E%203%7C%3E%5CnAssociation%5B%7B%5C%22p%5C%22%20-%3E%201%2C%20%5C%22q%5C%22%20-%3E%202%2C%20%5C%22p%5C%22%20-%3E%205%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">a</span> <span class="ex">=</span> &lt;<span class="sc">|</span><span class="st">&quot;x&quot;</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="op">,</span> <span class="st">&quot;y&quot;</span> <span class="ot">-&gt;</span> <span class="dv">2</span><span class="op">,</span> <span class="st">&quot;z&quot;</span> <span class="ot">-&gt;</span> <span class="dv">3</span><span class="sc">|</span>&gt;</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>Association<span class="op">[{</span><span class="st">&quot;p&quot;</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="op">,</span> <span class="st">&quot;q&quot;</span> <span class="ot">-&gt;</span> <span class="dv">2</span><span class="op">,</span> <span class="st">&quot;p&quot;</span> <span class="ot">-&gt;</span> <span class="dv">5</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>&lt;|x -&gt; 1, y -&gt; 2, z -&gt; 3|&gt;
+&lt;|p -&gt; 5, q -&gt; 2|&gt;</code></pre>
+<p>Looking up: <code>a[key]</code> gives the value, or
+<code>Missing["KeyAbsent", key]</code>; <code>a[[key]]</code> does the
+same, and <code>a[[n]]</code> is the n-th value. A variable’s
+association can be changed with <code>a[key] = value</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22a%20%3D%20%3C%7C%5C%22x%5C%22%20-%3E%201%2C%20%5C%22y%5C%22%20-%3E%202%2C%20%5C%22z%5C%22%20-%3E%203%7C%3E%3B%5Cna%5B%5C%22y%5C%22%5D%5Cna%5B%5C%22w%5C%22%5D%5Cna%5B%5B3%5D%5D%5Cna%5B%5C%22w%5C%22%5D%20%3D%204%3B%20a%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">a</span> <span class="ex">=</span> &lt;<span class="sc">|</span><span class="st">&quot;x&quot;</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="op">,</span> <span class="st">&quot;y&quot;</span> <span class="ot">-&gt;</span> <span class="dv">2</span><span class="op">,</span> <span class="st">&quot;z&quot;</span> <span class="ot">-&gt;</span> <span class="dv">3</span><span class="sc">|</span>&gt;;</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">a</span><span class="op">[</span><span class="st">&quot;y&quot;</span><span class="op">]</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">a</span><span class="op">[</span><span class="st">&quot;w&quot;</span><span class="op">]</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">a</span><span class="op">[[</span><span class="dv">3</span><span class="op">]]</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">a</span><span class="op">[</span><span class="st">&quot;w&quot;</span><span class="op">]</span> <span class="ex">=</span> <span class="dv">4</span>; <span class="fu">a</span></span></code></pre></div>
+<pre class="output"><code>2
+Missing[KeyAbsent, w]
+3
+&lt;|x -&gt; 1, y -&gt; 2, z -&gt; 3, w -&gt; 4|&gt;</code></pre>
+<p>Functions of values work on associations and keep the keys:
+<code>Map</code>, <code>Select</code>, arithmetic, and
+<code>Total</code>, <code>Mean</code>, <code>Max</code> and
+<code>Min</code> (of the values).</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22a%20%3D%20%3C%7C%5C%22x%5C%22%20-%3E%201%2C%20%5C%22y%5C%22%20-%3E%202%2C%20%5C%22z%5C%22%20-%3E%203%7C%3E%3B%5CnMap%5B%23%5E2%20%26%2C%20a%5D%5CnSelect%5Ba%2C%20%23%20%3E%202%20%26%5D%5Cna%20%2B%20a%5CnTotal%5Ba%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">a</span> <span class="ex">=</span> &lt;<span class="sc">|</span><span class="st">&quot;x&quot;</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="op">,</span> <span class="st">&quot;y&quot;</span> <span class="ot">-&gt;</span> <span class="dv">2</span><span class="op">,</span> <span class="st">&quot;z&quot;</span> <span class="ot">-&gt;</span> <span class="dv">3</span><span class="sc">|</span>&gt;;</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Map</span><span class="op">[</span>#<span class="sc">^</span><span class="dv">2</span> &amp;<span class="op">,</span> <span class="fu">a</span><span class="op">]</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Select</span><span class="op">[</span><span class="fu">a</span><span class="op">,</span> # &gt; <span class="dv">2</span> &amp;<span class="op">]</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">a</span> <span class="sc">+</span> <span class="fu">a</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">Total</span><span class="op">[</span><span class="fu">a</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>&lt;|x -&gt; 1, y -&gt; 4, z -&gt; 9|&gt;
+&lt;|z -&gt; 3|&gt;
+&lt;|x -&gt; 2, y -&gt; 4, z -&gt; 6|&gt;
+6</code></pre>
+<h3 id="ref-Keys">Keys, Values</h3>
+<p><span id="ref-Values"></span> The keys and the values, as lists.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Keys%5B%3C%7C%5C%22x%5C%22%20-%3E%201%2C%20%5C%22y%5C%22%20-%3E%202%7C%3E%5D%5CnValues%5B%3C%7C%5C%22x%5C%22%20-%3E%201%2C%20%5C%22y%5C%22%20-%3E%202%7C%3E%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>Keys<span class="op">[</span>&lt;<span class="sc">|</span><span class="st">&quot;x&quot;</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="op">,</span> <span class="st">&quot;y&quot;</span> <span class="ot">-&gt;</span> <span class="dv">2</span><span class="sc">|</span>&gt;<span class="op">]</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>Values<span class="op">[</span>&lt;<span class="sc">|</span><span class="st">&quot;x&quot;</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="op">,</span> <span class="st">&quot;y&quot;</span> <span class="ot">-&gt;</span> <span class="dv">2</span><span class="sc">|</span>&gt;<span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{x, y}
+{1, 2}</code></pre>
+<h3 id="ref-Lookup">Lookup</h3>
+<p><code>Lookup[a, key]</code> is <code>a[key]</code>;
+<code>Lookup[a, key, default]</code> gives default when the key is
+absent, and <code>Lookup[a, {k1, k2}]</code> looks up several.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22a%20%3D%20%3C%7C%5C%22x%5C%22%20-%3E%201%2C%20%5C%22y%5C%22%20-%3E%202%7C%3E%3B%5CnLookup%5Ba%2C%20%5C%22w%5C%22%2C%200%5D%5CnLookup%5Ba%2C%20%7B%5C%22x%5C%22%2C%20%5C%22y%5C%22%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">a</span> <span class="ex">=</span> &lt;<span class="sc">|</span><span class="st">&quot;x&quot;</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="op">,</span> <span class="st">&quot;y&quot;</span> <span class="ot">-&gt;</span> <span class="dv">2</span><span class="sc">|</span>&gt;;</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>Lookup<span class="op">[</span><span class="fu">a</span><span class="op">,</span> <span class="st">&quot;w&quot;</span><span class="op">,</span> <span class="dv">0</span><span class="op">]</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>Lookup<span class="op">[</span><span class="fu">a</span><span class="op">,</span> <span class="op">{</span><span class="st">&quot;x&quot;</span><span class="op">,</span> <span class="st">&quot;y&quot;</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>0
+{1, 2}</code></pre>
+<h3 id="ref-Key">Key</h3>
+<p><code>Key[k]</code> marks k as a key, which matters when the key is
+itself a list (a plain list in <code>Lookup</code> would mean several
+keys).</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Lookup%5B%3C%7C%7B1%2C%202%7D%20-%3E%20%5C%22pair%5C%22%7C%3E%2C%20Key%5B%7B1%2C%202%7D%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>Lookup<span class="op">[</span>&lt;<span class="sc">|</span><span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">}</span> <span class="ot">-&gt;</span> <span class="st">&quot;pair&quot;</span><span class="sc">|</span>&gt;<span class="op">,</span> Key<span class="op">[{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">}]]</span></span></code></pre></div>
+<pre class="output"><code>pair</code></pre>
+<h3 id="ref-KeyTake">KeyTake, KeyDrop</h3>
+<p><span id="ref-KeyDrop"></span> Keep only the given keys, or remove
+them.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22a%20%3D%20%3C%7C%5C%22x%5C%22%20-%3E%201%2C%20%5C%22y%5C%22%20-%3E%202%2C%20%5C%22z%5C%22%20-%3E%203%7C%3E%3B%5CnKeyTake%5Ba%2C%20%7B%5C%22x%5C%22%2C%20%5C%22z%5C%22%7D%5D%5CnKeyDrop%5Ba%2C%20%5C%22x%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">a</span> <span class="ex">=</span> &lt;<span class="sc">|</span><span class="st">&quot;x&quot;</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="op">,</span> <span class="st">&quot;y&quot;</span> <span class="ot">-&gt;</span> <span class="dv">2</span><span class="op">,</span> <span class="st">&quot;z&quot;</span> <span class="ot">-&gt;</span> <span class="dv">3</span><span class="sc">|</span>&gt;;</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>KeyTake<span class="op">[</span><span class="fu">a</span><span class="op">,</span> <span class="op">{</span><span class="st">&quot;x&quot;</span><span class="op">,</span> <span class="st">&quot;z&quot;</span><span class="op">}]</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>KeyDrop<span class="op">[</span><span class="fu">a</span><span class="op">,</span> <span class="st">&quot;x&quot;</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>&lt;|x -&gt; 1, z -&gt; 3|&gt;
+&lt;|y -&gt; 2, z -&gt; 3|&gt;</code></pre>
+<h3 id="ref-KeySort">KeySort</h3>
+<p>Sorts an association by its keys.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22KeySort%5B%3C%7C%5C%22b%5C%22%20-%3E%201%2C%20%5C%22a%5C%22%20-%3E%202%7C%3E%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>KeySort<span class="op">[</span>&lt;<span class="sc">|</span><span class="st">&quot;b&quot;</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="op">,</span> <span class="st">&quot;a&quot;</span> <span class="ot">-&gt;</span> <span class="dv">2</span><span class="sc">|</span>&gt;<span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>&lt;|a -&gt; 2, b -&gt; 1|&gt;</code></pre>
+<h3 id="ref-KeyExistsQ">KeyExistsQ</h3>
+<p><code>True</code> if the key is present.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22KeyExistsQ%5B%3C%7C%5C%22x%5C%22%20-%3E%201%7C%3E%2C%20%5C%22x%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>KeyExistsQ<span class="op">[</span>&lt;<span class="sc">|</span><span class="st">&quot;x&quot;</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="sc">|</span>&gt;<span class="op">,</span> <span class="st">&quot;x&quot;</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>True</code></pre>
+<h3 id="ref-KeyValueMap">KeyValueMap</h3>
+<p><code>KeyValueMap[f, a]</code> is
+<code>{f[k1, v1], f[k2, v2], ...}</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22KeyValueMap%5Bf%2C%20%3C%7C%5C%22x%5C%22%20-%3E%201%2C%20%5C%22y%5C%22%20-%3E%202%7C%3E%5D%5CnKeyValueMap%5B%231%20%3C%3E%20%5C%22%3D%5C%22%20%3C%3E%20ToString%5B%232%5D%20%26%2C%20%3C%7C%5C%22x%5C%22%20-%3E%201%2C%20%5C%22y%5C%22%20-%3E%202%7C%3E%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>KeyValueMap<span class="op">[</span><span class="fu">f</span><span class="op">,</span> &lt;<span class="sc">|</span><span class="st">&quot;x&quot;</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="op">,</span> <span class="st">&quot;y&quot;</span> <span class="ot">-&gt;</span> <span class="dv">2</span><span class="sc">|</span>&gt;<span class="op">]</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>KeyValueMap<span class="op">[</span>#<span class="dv">1</span> &lt;&gt; <span class="st">&quot;=&quot;</span> &lt;&gt; <span class="fu">ToString</span><span class="op">[</span>#<span class="dv">2</span><span class="op">]</span> &amp;<span class="op">,</span> &lt;<span class="sc">|</span><span class="st">&quot;x&quot;</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="op">,</span> <span class="st">&quot;y&quot;</span> <span class="ot">-&gt;</span> <span class="dv">2</span><span class="sc">|</span>&gt;<span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{f[x, 1], f[y, 2]}
+{x=1, y=2}</code></pre>
+<h3 id="ref-AssociationThread">AssociationThread</h3>
+<p>Makes an association from a list of keys and a list of values.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22AssociationThread%5B%7B%5C%22a%5C%22%2C%20%5C%22b%5C%22%7D%2C%20%7B1%2C%202%7D%5D%5CnAssociationThread%5B%7B%5C%22a%5C%22%2C%20%5C%22b%5C%22%7D%20-%3E%20%7B1%2C%202%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>AssociationThread<span class="op">[{</span><span class="st">&quot;a&quot;</span><span class="op">,</span> <span class="st">&quot;b&quot;</span><span class="op">},</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">}]</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>AssociationThread<span class="op">[{</span><span class="st">&quot;a&quot;</span><span class="op">,</span> <span class="st">&quot;b&quot;</span><span class="op">}</span> <span class="ot">-&gt;</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>&lt;|a -&gt; 1, b -&gt; 2|&gt;
+&lt;|a -&gt; 1, b -&gt; 2|&gt;</code></pre>
+<h3 id="ref-AssociationMap">AssociationMap</h3>
+<p><code>AssociationMap[f, keys]</code> is
+<code>&lt;|k1 -&gt; f[k1], ...|&gt;</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22AssociationMap%5BStringLength%2C%20%7B%5C%22ab%5C%22%2C%20%5C%22c%5C%22%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>AssociationMap<span class="op">[</span><span class="fu">StringLength</span><span class="op">,</span> <span class="op">{</span><span class="st">&quot;ab&quot;</span><span class="op">,</span> <span class="st">&quot;c&quot;</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>&lt;|ab -&gt; 2, c -&gt; 1|&gt;</code></pre>
+<h3 id="ref-AssociationQ">AssociationQ</h3>
+<p><code>True</code> for an association.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22AssociationQ%5B%3C%7C%5C%22x%5C%22%20-%3E%201%7C%3E%5D%5CnAssociationQ%5B%7B%5C%22x%5C%22%20-%3E%201%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>AssociationQ<span class="op">[</span>&lt;<span class="sc">|</span><span class="st">&quot;x&quot;</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="sc">|</span>&gt;<span class="op">]</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>AssociationQ<span class="op">[{</span><span class="st">&quot;x&quot;</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>True
+False</code></pre>
+<h3 id="ref-Merge">Merge</h3>
+<p><code>Merge[{a1, a2, ...}, f]</code> combines associations, applying
+f to the list of values each key has.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Merge%5B%7B%3C%7C%5C%22a%5C%22%20-%3E%201%7C%3E%2C%20%3C%7C%5C%22a%5C%22%20-%3E%202%2C%20%5C%22b%5C%22%20-%3E%203%7C%3E%7D%2C%20Total%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>Merge<span class="op">[{</span>&lt;<span class="sc">|</span><span class="st">&quot;a&quot;</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="sc">|</span>&gt;<span class="op">,</span> &lt;<span class="sc">|</span><span class="st">&quot;a&quot;</span> <span class="ot">-&gt;</span> <span class="dv">2</span><span class="op">,</span> <span class="st">&quot;b&quot;</span> <span class="ot">-&gt;</span> <span class="dv">3</span><span class="sc">|</span>&gt;<span class="op">},</span> <span class="fu">Total</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>&lt;|a -&gt; 3, b -&gt; 3|&gt;</code></pre>
+<h2 id="counting-and-grouping">Counting and grouping</h2>
+<h3 id="ref-Counts">Counts, CountsBy</h3>
+<p><span id="ref-CountsBy"></span> <code>Counts[list]</code> is an
+association from each distinct element to the number of times it occurs;
+<code>CountsBy[list, f]</code> counts the values of f.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Counts%5B%7B%5C%22b%5C%22%2C%20%5C%22a%5C%22%2C%20%5C%22b%5C%22%2C%20%5C%22c%5C%22%2C%20%5C%22b%5C%22%7D%5D%5CnCountsBy%5BRange%5B10%5D%2C%20EvenQ%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>Counts<span class="op">[{</span><span class="st">&quot;b&quot;</span><span class="op">,</span> <span class="st">&quot;a&quot;</span><span class="op">,</span> <span class="st">&quot;b&quot;</span><span class="op">,</span> <span class="st">&quot;c&quot;</span><span class="op">,</span> <span class="st">&quot;b&quot;</span><span class="op">}]</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>CountsBy<span class="op">[</span><span class="fu">Range</span><span class="op">[</span><span class="dv">10</span><span class="op">],</span> <span class="fu">EvenQ</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>&lt;|b -&gt; 3, a -&gt; 1, c -&gt; 1|&gt;
+&lt;|False -&gt; 5, True -&gt; 5|&gt;</code></pre>
+<h3 id="ref-GroupBy">GroupBy</h3>
+<p><code>GroupBy[list, f]</code> groups the elements by the value of f,
+as an association of lists. <code>GroupBy[list, f -&gt; g]</code>
+applies g to each element as it is grouped, and
+<code>GroupBy[list, f, r]</code> (or <code>f -&gt; g, r</code>) reduces
+each group with r. <code>GroupBy[f]</code> is an operator form, used in
+<code>Dataset</code> queries.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22GroupBy%5BRange%5B10%5D%2C%20EvenQ%5D%5CnGroupBy%5B%7B%7B%5C%22a%5C%22%2C%201%7D%2C%20%7B%5C%22b%5C%22%2C%202%7D%2C%20%7B%5C%22a%5C%22%2C%203%7D%7D%2C%20First%20-%3E%20Last%2C%20Total%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb31"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>GroupBy<span class="op">[</span><span class="fu">Range</span><span class="op">[</span><span class="dv">10</span><span class="op">],</span> <span class="fu">EvenQ</span><span class="op">]</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>GroupBy<span class="op">[{{</span><span class="st">&quot;a&quot;</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;b&quot;</span><span class="op">,</span> <span class="dv">2</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;a&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">}},</span> <span class="fu">First</span> <span class="ot">-&gt;</span> <span class="fu">Last</span><span class="op">,</span> <span class="fu">Total</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>&lt;|False -&gt; {1, 3, 5, 7, 9}, True -&gt; {2, 4, 6, 8, 10}|&gt;
+&lt;|a -&gt; 4, b -&gt; 2|&gt;</code></pre>
+<h2 id="missing-data">Missing data</h2>
+<h3 id="ref-Missing">Missing</h3>
+<p><code>Missing[]</code> stands for a value that is not there: an empty
+cell in an imported file, an absent key. <code>Missing["reason"]</code>
+records why. Statistics functions skip <code>Missing</code> values only
+after <code>DeleteMissing</code>, so missing data is never ignored
+silently.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Missing%5B%5D%5Cn%3C%7C%5C%22x%5C%22%20-%3E%201%7C%3E%5B%5C%22y%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb33"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Missing</span><span class="op">[]</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>&lt;<span class="sc">|</span><span class="st">&quot;x&quot;</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="sc">|</span>&gt;<span class="op">[</span><span class="st">&quot;y&quot;</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>Missing[]
+Missing[KeyAbsent, y]</code></pre>
+<h3 id="ref-MissingQ">MissingQ</h3>
+<p><code>True</code> for a <code>Missing</code> value.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22MissingQ%5BMissing%5B%5C%22NotAvailable%5C%22%5D%5D%5CnSelect%5B%7B1%2C%20Missing%5B%5D%2C%203%7D%2C%20MissingQ%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb35"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>MissingQ<span class="op">[</span><span class="fu">Missing</span><span class="op">[</span><span class="st">&quot;NotAvailable&quot;</span><span class="op">]]</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Select</span><span class="op">[{</span><span class="dv">1</span><span class="op">,</span> <span class="fu">Missing</span><span class="op">[],</span> <span class="dv">3</span><span class="op">},</span> MissingQ<span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>True
+{Missing[]}</code></pre>
+<h3 id="ref-DeleteMissing">DeleteMissing</h3>
+<p>Removes <code>Missing</code> values from a list (or an
+association).</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22DeleteMissing%5B%7B1%2C%20Missing%5B%5D%2C%203%7D%5D%5CnMean%5BDeleteMissing%5B%7B1%2C%20Missing%5B%5D%2C%203%7D%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb37"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>DeleteMissing<span class="op">[{</span><span class="dv">1</span><span class="op">,</span> <span class="fu">Missing</span><span class="op">[],</span> <span class="dv">3</span><span class="op">}]</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Mean</span><span class="op">[</span>DeleteMissing<span class="op">[{</span><span class="dv">1</span><span class="op">,</span> <span class="fu">Missing</span><span class="op">[],</span> <span class="dv">3</span><span class="op">}]]</span></span></code></pre></div>
+<pre class="output"><code>{1, 3}
+2</code></pre>
+<h2 id="datasets">Datasets</h2>
+<h3 id="ref-Dataset">Dataset</h3>
+<p><code>Dataset[rows]</code> wraps a list of associations (or a list of
+lists) and shows it as a table. <code>Import[file, "Dataset"]</code>
+makes one from a CSV or Excel file. Queries are written as in
+Mathematica: <code>ds[rows, columns]</code>, or
+<code>ds[op1, op2, ...]</code> where each operation applies to the
+result of the one before, first on the whole table and then down into
+rows and columns.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22rows%20%3D%20%7B%3C%7C%5C%22name%5C%22%20-%3E%20%5C%22Ann%5C%22%2C%20%5C%22dept%5C%22%20-%3E%20%5C%22Sales%5C%22%2C%20%5C%22pay%5C%22%20-%3E%2052%7C%3E%2C%5Cn%20%20%20%20%20%20%20%20%3C%7C%5C%22name%5C%22%20-%3E%20%5C%22Bo%5C%22%2C%20%5C%22dept%5C%22%20-%3E%20%5C%22IT%5C%22%2C%20%5C%22pay%5C%22%20-%3E%2061%7C%3E%2C%5Cn%20%20%20%20%20%20%20%20%3C%7C%5C%22name%5C%22%20-%3E%20%5C%22Cy%5C%22%2C%20%5C%22dept%5C%22%20-%3E%20%5C%22Sales%5C%22%2C%20%5C%22pay%5C%22%20-%3E%2048%7C%3E%7D%3B%5Cnds%20%3D%20Dataset%5Brows%5D%5Cnds%5BAll%2C%20%5C%22pay%5C%22%5D%5Cnds%5BMean%2C%20%5C%22pay%5C%22%5D%5Cnds%5BSelect%5B%23pay%20%3E%2050%20%26%5D%2C%20%7B%5C%22name%5C%22%2C%20%5C%22pay%5C%22%7D%5D%5Cnds%5BGroupBy%5B%5C%22dept%5C%22%5D%2C%20Total%2C%20%5C%22pay%5C%22%5D%5Cnds%5B2%5D%5CnLength%5Bds%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb39"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>rows <span class="ex">=</span> <span class="op">{</span>&lt;<span class="sc">|</span><span class="st">&quot;name&quot;</span> <span class="ot">-&gt;</span> <span class="st">&quot;Ann&quot;</span><span class="op">,</span> <span class="st">&quot;dept&quot;</span> <span class="ot">-&gt;</span> <span class="st">&quot;Sales&quot;</span><span class="op">,</span> <span class="st">&quot;pay&quot;</span> <span class="ot">-&gt;</span> <span class="dv">52</span><span class="sc">|</span>&gt;<span class="op">,</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>        &lt;<span class="sc">|</span><span class="st">&quot;name&quot;</span> <span class="ot">-&gt;</span> <span class="st">&quot;Bo&quot;</span><span class="op">,</span> <span class="st">&quot;dept&quot;</span> <span class="ot">-&gt;</span> <span class="st">&quot;IT&quot;</span><span class="op">,</span> <span class="st">&quot;pay&quot;</span> <span class="ot">-&gt;</span> <span class="dv">61</span><span class="sc">|</span>&gt;<span class="op">,</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>        &lt;<span class="sc">|</span><span class="st">&quot;name&quot;</span> <span class="ot">-&gt;</span> <span class="st">&quot;Cy&quot;</span><span class="op">,</span> <span class="st">&quot;dept&quot;</span> <span class="ot">-&gt;</span> <span class="st">&quot;Sales&quot;</span><span class="op">,</span> <span class="st">&quot;pay&quot;</span> <span class="ot">-&gt;</span> <span class="dv">48</span><span class="sc">|</span>&gt;<span class="op">}</span>;</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>ds <span class="ex">=</span> Dataset<span class="op">[</span>rows<span class="op">]</span></span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>ds<span class="op">[</span><span class="cn">All</span><span class="op">,</span> <span class="st">&quot;pay&quot;</span><span class="op">]</span></span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>ds<span class="op">[</span><span class="fu">Mean</span><span class="op">,</span> <span class="st">&quot;pay&quot;</span><span class="op">]</span></span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>ds<span class="op">[</span><span class="fu">Select</span><span class="op">[</span>#pay &gt; <span class="dv">50</span> &amp;<span class="op">],</span> <span class="op">{</span><span class="st">&quot;name&quot;</span><span class="op">,</span> <span class="st">&quot;pay&quot;</span><span class="op">}]</span></span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>ds<span class="op">[</span>GroupBy<span class="op">[</span><span class="st">&quot;dept&quot;</span><span class="op">],</span> <span class="fu">Total</span><span class="op">,</span> <span class="st">&quot;pay&quot;</span><span class="op">]</span></span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>ds<span class="op">[</span><span class="dv">2</span><span class="op">]</span></span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a><span class="fu">Length</span><span class="op">[</span>ds<span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>name  dept   pay
+────  ─────  ───
+Ann   Sales  52
+Bo    IT     61
+Cy    Sales  48
+{52, 61, 48}
+161/3
+name  pay
+────  ───
+Ann   52
+Bo    61
+&lt;|Sales -&gt; 100, IT -&gt; 61|&gt;
+&lt;|name -&gt; Bo, dept -&gt; IT, pay -&gt; 61|&gt;
+3</code></pre>
+<p>A query whose result is not a table (a column, or one value per
+group) gives a plain list or association, where Mathematica keeps a
+<code>Dataset</code>. <code>Normal[ds]</code> gives the rows as a list
+of associations.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22rows%20%3D%20%7B%3C%7C%5C%22name%5C%22%20-%3E%20%5C%22Ann%5C%22%2C%20%5C%22pay%5C%22%20-%3E%2052%7C%3E%2C%20%3C%7C%5C%22name%5C%22%20-%3E%20%5C%22Bo%5C%22%2C%20%5C%22pay%5C%22%20-%3E%2061%7C%3E%7D%3B%5CnNormal%5BDataset%5Brows%5D%5D%5B%5B1%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb41"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>rows <span class="ex">=</span> <span class="op">{</span>&lt;<span class="sc">|</span><span class="st">&quot;name&quot;</span> <span class="ot">-&gt;</span> <span class="st">&quot;Ann&quot;</span><span class="op">,</span> <span class="st">&quot;pay&quot;</span> <span class="ot">-&gt;</span> <span class="dv">52</span><span class="sc">|</span>&gt;<span class="op">,</span> &lt;<span class="sc">|</span><span class="st">&quot;name&quot;</span> <span class="ot">-&gt;</span> <span class="st">&quot;Bo&quot;</span><span class="op">,</span> <span class="st">&quot;pay&quot;</span> <span class="ot">-&gt;</span> <span class="dv">61</span><span class="sc">|</span>&gt;<span class="op">}</span>;</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Normal</span><span class="op">[</span>Dataset<span class="op">[</span>rows<span class="op">]][[</span><span class="dv">1</span><span class="op">]]</span></span></code></pre></div>
+<pre class="output"><code>&lt;|name -&gt; Ann, pay -&gt; 52|&gt;</code></pre>
+<p>A list of associations can also be used directly:
+<code>rows[[All, "pay"]]</code> is a column, as in Mathematica.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22rows%20%3D%20%7B%3C%7C%5C%22name%5C%22%20-%3E%20%5C%22Ann%5C%22%2C%20%5C%22pay%5C%22%20-%3E%2052%7C%3E%2C%20%3C%7C%5C%22name%5C%22%20-%3E%20%5C%22Bo%5C%22%2C%20%5C%22pay%5C%22%20-%3E%2061%7C%3E%7D%3B%5Cnrows%5B%5BAll%2C%20%5C%22pay%5C%22%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb43"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>rows <span class="ex">=</span> <span class="op">{</span>&lt;<span class="sc">|</span><span class="st">&quot;name&quot;</span> <span class="ot">-&gt;</span> <span class="st">&quot;Ann&quot;</span><span class="op">,</span> <span class="st">&quot;pay&quot;</span> <span class="ot">-&gt;</span> <span class="dv">52</span><span class="sc">|</span>&gt;<span class="op">,</span> &lt;<span class="sc">|</span><span class="st">&quot;name&quot;</span> <span class="ot">-&gt;</span> <span class="st">&quot;Bo&quot;</span><span class="op">,</span> <span class="st">&quot;pay&quot;</span> <span class="ot">-&gt;</span> <span class="dv">61</span><span class="sc">|</span>&gt;<span class="op">}</span>;</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>rows<span class="op">[[</span><span class="cn">All</span><span class="op">,</span> <span class="st">&quot;pay&quot;</span><span class="op">]]</span></span></code></pre></div>
+<pre class="output"><code>{52, 61}</code></pre>
+<h3 id="ref-JoinAcross">JoinAcross</h3>
+<p><code>JoinAcross[a, b, key]</code> joins two tables (lists of
+associations or datasets) on the rows whose key columns agree. The key
+can be <code>{"k1", "k2"}</code>, or <code>"ka" -&gt; "kb"</code> when
+the columns have different names. A fourth argument,
+<code>"Left"</code>, <code>"Right"</code> or <code>"Outer"</code>, keeps
+unmatched rows, filling the other table’s columns with
+<code>Missing[]</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22people%20%3D%20%7B%3C%7C%5C%22id%5C%22%20-%3E%201%2C%20%5C%22name%5C%22%20-%3E%20%5C%22Ann%5C%22%7C%3E%2C%20%3C%7C%5C%22id%5C%22%20-%3E%202%2C%20%5C%22name%5C%22%20-%3E%20%5C%22Bo%5C%22%7C%3E%7D%3B%5Cnorders%20%3D%20%7B%3C%7C%5C%22id%5C%22%20-%3E%201%2C%20%5C%22total%5C%22%20-%3E%2030%7C%3E%2C%20%3C%7C%5C%22id%5C%22%20-%3E%201%2C%20%5C%22total%5C%22%20-%3E%2012%7C%3E%7D%3B%5CnJoinAcross%5Bpeople%2C%20orders%2C%20%5C%22id%5C%22%5D%5CnJoinAcross%5Bpeople%2C%20orders%2C%20%5C%22id%5C%22%2C%20%5C%22Left%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb45"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>people <span class="ex">=</span> <span class="op">{</span>&lt;<span class="sc">|</span><span class="st">&quot;id&quot;</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="op">,</span> <span class="st">&quot;name&quot;</span> <span class="ot">-&gt;</span> <span class="st">&quot;Ann&quot;</span><span class="sc">|</span>&gt;<span class="op">,</span> &lt;<span class="sc">|</span><span class="st">&quot;id&quot;</span> <span class="ot">-&gt;</span> <span class="dv">2</span><span class="op">,</span> <span class="st">&quot;name&quot;</span> <span class="ot">-&gt;</span> <span class="st">&quot;Bo&quot;</span><span class="sc">|</span>&gt;<span class="op">}</span>;</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>orders <span class="ex">=</span> <span class="op">{</span>&lt;<span class="sc">|</span><span class="st">&quot;id&quot;</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="op">,</span> <span class="st">&quot;total&quot;</span> <span class="ot">-&gt;</span> <span class="dv">30</span><span class="sc">|</span>&gt;<span class="op">,</span> &lt;<span class="sc">|</span><span class="st">&quot;id&quot;</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="op">,</span> <span class="st">&quot;total&quot;</span> <span class="ot">-&gt;</span> <span class="dv">12</span><span class="sc">|</span>&gt;<span class="op">}</span>;</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>JoinAcross<span class="op">[</span>people<span class="op">,</span> orders<span class="op">,</span> <span class="st">&quot;id&quot;</span><span class="op">]</span></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>JoinAcross<span class="op">[</span>people<span class="op">,</span> orders<span class="op">,</span> <span class="st">&quot;id&quot;</span><span class="op">,</span> <span class="st">&quot;Left&quot;</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{&lt;|id -&gt; 1, name -&gt; Ann, total -&gt; 30|&gt;, &lt;|id -&gt; 1, name -&gt; Ann, total -&gt; 12|&gt;}
+{&lt;|id -&gt; 1, name -&gt; Ann, total -&gt; 30|&gt;, &lt;|id -&gt; 1, name -&gt; Ann, total -&gt; 12|&gt;, &lt;|id -&gt; 2, name -&gt; Bo, total -&gt; Missing[]|&gt;}</code></pre>
+<nav class="pager"><a href="26-lists.html">&larr; Lists</a><a href="28-strings.html">Strings and text &rarr;</a></nav>
+</main>
+</div>
+<script src="search.js"></script>
+</body>
+</html>

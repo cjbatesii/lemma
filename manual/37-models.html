@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Models, classifiers and clusters - Lemma manual</title>
+<link rel="stylesheet" href="style.css">
+<style>html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Lemma <span>manual</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search the manual" autocomplete="off"><div id="hits"></div></div>
+  <a class="webapp" href="../">Open the web version</a>
+</header>
+<div class="wrap">
+<nav class="side">
+<div class="navhead">Guide</div><ul>
+<li><a href="01-getting-started.html">Getting started</a></li>
+<li><a href="02-the-language.html">The language</a></li>
+<li><a href="03-numbers.html">Numbers</a></li>
+<li><a href="04-algebra.html">Algebra</a></li>
+<li><a href="05-calculus.html">Calculus</a></li>
+<li><a href="06-graphics.html">Graphics</a></li>
+<li><a href="07-linear-algebra.html">Linear algebra</a></li>
+<li><a href="08-differential-equations.html">Differential equations</a></li>
+<li><a href="09-output.html">Output and formatting</a></li>
+<li><a href="10-data.html">Working with data</a></li>
+<li><a href="11-statistics.html">Statistics and inference</a></li>
+<li><a href="12-programming.html">Programming</a></li>
+<li><a href="13-modeling.html">Modeling and forecasting</a></li>
+<li><a href="14-differences.html">Lemma and Mathematica</a></li>
+<li><a href="15-worked-analyses.html">Worked analyses</a></li>
+</ul>
+<div class="navhead">Function reference</div><ul>
+<li><a href="21-numbers.html">Numbers and arithmetic</a></li>
+<li><a href="22-functions.html">Elementary and special functions</a></li>
+<li><a href="23-number-theory.html">Number theory</a></li>
+<li><a href="24-algebra.html">Algebra</a></li>
+<li><a href="25-calculus.html">Calculus</a></li>
+<li><a href="26-lists.html">Lists</a></li>
+<li><a href="27-associations.html">Associations and datasets</a></li>
+<li><a href="28-strings.html">Strings and text</a></li>
+<li><a href="29-language.html">The language</a></li>
+<li><a href="30-programming.html">Programming</a></li>
+<li><a href="31-graphics.html">Graphics</a></li>
+<li><a href="32-linear-algebra.html">Linear algebra</a></li>
+<li><a href="33-output.html">Output forms</a></li>
+<li><a href="34-data.html">Data: files, dates and databases</a></li>
+<li><a href="35-statistics.html">Descriptive statistics and charts</a></li>
+<li><a href="36-probability.html">Probability and statistical inference</a></li>
+<li><a class="here" href="37-models.html">Models, classifiers and clusters</a></li>
+<li><a href="38-time-series.html">Time series and forecasting</a></li>
+</ul>
+<div class="navhead">More</div><ul><li><a href="functions.html">All functions, A to Z</a></li><li><a href="Lemma-Manual.pdf">The whole manual as a PDF</a></li><li><a href="../">The web version</a></li><li><a href="https://github.com/cjbatesii/lemma">Source on GitHub</a></li></ul>
+</nav>
+<main>
+<h1 class="title">Models, classifiers and clusters</h1>
+<details class="toc" open><summary>On this page</summary><ul>
+<li><a href="#least-squares" id="toc-least-squares">Least
+squares</a></li>
+<li><a href="#logistic-regression" id="toc-logistic-regression">Logistic
+regression</a></li>
+<li><a href="#classifiers" id="toc-classifiers">Classifiers</a></li>
+<li><a href="#clusters-and-components"
+id="toc-clusters-and-components">Clusters and components</a></li>
+</ul></details>
+<h2 id="least-squares">Least squares</h2>
+<h3 id="ref-Fit">Fit</h3>
+<p><code>Fit[data, funs, x]</code> is the least-squares combination of
+the functions funs of x. The data are <code>{x, y}</code> pairs (or rows
+<code>{x1, x2, ..., y}</code> with a list of variables), or plain y
+values at x = 1, 2, ….</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22data%20%3D%20%7B%7B1%2C%202.1%7D%2C%20%7B2%2C%203.9%7D%2C%20%7B3%2C%206.2%7D%2C%20%7B4%2C%207.8%7D%2C%20%7B5%2C%2010.1%7D%7D%3B%5CnFit%5Bdata%2C%20%7B1%2C%20x%7D%2C%20x%5D%5CnFit%5Bdata%2C%20%7B1%2C%20x%2C%20x%5E2%7D%2C%20x%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>data <span class="ex">=</span> <span class="op">{{</span><span class="dv">1</span><span class="op">,</span> <span class="fl">2.1</span><span class="op">},</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="fl">3.9</span><span class="op">},</span> <span class="op">{</span><span class="dv">3</span><span class="op">,</span> <span class="fl">6.2</span><span class="op">},</span> <span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="fl">7.8</span><span class="op">},</span> <span class="op">{</span><span class="dv">5</span><span class="op">,</span> <span class="fl">10.1</span><span class="op">}}</span>;</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Fit</span><span class="op">[</span>data<span class="op">,</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="fu">x</span><span class="op">},</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Fit</span><span class="op">[</span>data<span class="op">,</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="fu">x</span><span class="op">,</span> <span class="fu">x</span><span class="sc">^</span><span class="dv">2</span><span class="op">},</span> <span class="fu">x</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>0.05 + 1.99 x
+0.2 + 1.86143 x + 0.0214286 x^2</code></pre>
+<h3 id="ref-LinearModelFit">LinearModelFit, FittedModel</h3>
+<p><span id="ref-FittedModel"></span>
+<code>LinearModelFit[data, funs, vars]</code> fits a linear model and
+gives a <code>FittedModel</code>, which evaluates like a function,
+<code>model[x]</code>, and answers questions about the fit,
+<code>model["property"]</code>. A constant term is included unless
+<code>IncludeConstantBasis -&gt; False</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22data%20%3D%20%7B%7B1%2C%202.1%7D%2C%20%7B2%2C%203.9%7D%2C%20%7B3%2C%206.2%7D%2C%20%7B4%2C%207.8%7D%2C%20%7B5%2C%2010.1%7D%7D%3B%5Cnm%20%3D%20LinearModelFit%5Bdata%2C%20x%2C%20x%5D%5Cnm%5B%5C%22ParameterTable%5C%22%5D%5Cnm%5B6%5D%5Cnm%5B%5C%22RSquared%5C%22%5D%5Cnm%5B%5C%22ParameterConfidenceIntervals%5C%22%5D%5CnNormal%5Bm%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>data <span class="ex">=</span> <span class="op">{{</span><span class="dv">1</span><span class="op">,</span> <span class="fl">2.1</span><span class="op">},</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="fl">3.9</span><span class="op">},</span> <span class="op">{</span><span class="dv">3</span><span class="op">,</span> <span class="fl">6.2</span><span class="op">},</span> <span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="fl">7.8</span><span class="op">},</span> <span class="op">{</span><span class="dv">5</span><span class="op">,</span> <span class="fl">10.1</span><span class="op">}}</span>;</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">m</span> <span class="ex">=</span> <span class="fu">LinearModelFit</span><span class="op">[</span>data<span class="op">,</span> <span class="fu">x</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">m</span><span class="op">[</span><span class="st">&quot;ParameterTable&quot;</span><span class="op">]</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">m</span><span class="op">[</span><span class="dv">6</span><span class="op">]</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">m</span><span class="op">[</span><span class="st">&quot;RSquared&quot;</span><span class="op">]</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">m</span><span class="op">[</span><span class="st">&quot;ParameterConfidenceIntervals&quot;</span><span class="op">]</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">Normal</span><span class="op">[</span><span class="fu">m</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>FittedModel[0.05 + 1.99 x]
+    Estimate   Standard Error   t-Statistic   P-Value
+1   0.05       0.198074         0.252431      0.817015
+x   1.99       0.0597216        33.3213       0.0000594154
+11.99
+0.997305
+{{-0.58036, 0.68036}, {1.79994, 2.18006}}
+0.05 + 1.99 x</code></pre>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>[]{#ref-“BestFit”}<code>"BestFit"</code></td>
+<td>the fitted expression (also <code>Normal[model]</code>)</td>
+</tr>
+<tr>
+<td>[]{#ref-“BestFitParameters”}<code>"BestFitParameters"</code></td>
+<td>the coefficients</td>
+</tr>
+<tr>
+<td>[]{#ref-“ParameterTable”}<code>"ParameterTable"</code></td>
+<td>estimates, standard errors, t-statistics and p-values</td>
+</tr>
+<tr>
+<td><code>"ParameterErrors"</code>, <code>"ParameterTStatistics"</code>,
+<code>"ParameterPValues"</code></td>
+<td>the columns of that table</td>
+</tr>
+<tr>
+<td><code>"ParameterConfidenceIntervals"</code>,
+<code>"ParameterConfidenceIntervalTable"</code></td>
+<td>95% intervals for the coefficients</td>
+</tr>
+<tr>
+<td><code>"RSquared"</code>, <code>"AdjustedRSquared"</code></td>
+<td>the coefficient of determination, plain and adjusted</td>
+</tr>
+<tr>
+<td>[]{#ref-“EstimatedVariance”}<code>"EstimatedVariance"</code></td>
+<td>the variance of the errors</td>
+</tr>
+<tr>
+<td><code>"FitResiduals"</code>, <code>"PredictedResponse"</code>,
+<code>"Response"</code></td>
+<td>residuals, fitted values, the data’s y values</td>
+</tr>
+<tr>
+<td>[]{#ref-“DegreesOfFreedom”}<code>"DegreesOfFreedom"</code></td>
+<td>n minus the number of parameters</td>
+</tr>
+<tr>
+<td><code>"BasisFunctions"</code>, <code>"Variables"</code>,
+<code>"Properties"</code></td>
+<td>what the model was built from, and this list</td>
+</tr>
+</tbody>
+</table>
+<p>Several variables:</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22rows%20%3D%20%7B%7B1%2C%202%2C%205.1%7D%2C%20%7B2%2C%201%2C%205.9%7D%2C%20%7B3%2C%204%2C%2010.2%7D%2C%20%7B4%2C%203%2C%2010.8%7D%2C%20%7B5%2C%206%2C%2015.1%7D%2C%20%7B6%2C%204%2C%2015.2%7D%7D%3B%5CnLinearModelFit%5Brows%2C%20%7Bu%2C%20v%7D%2C%20%7Bu%2C%20v%7D%5D%5B%5C%22ParameterTable%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>rows <span class="ex">=</span> <span class="op">{{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="fl">5.1</span><span class="op">},</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="fl">5.9</span><span class="op">},</span> <span class="op">{</span><span class="dv">3</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="fl">10.2</span><span class="op">},</span> <span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="fl">10.8</span><span class="op">},</span> <span class="op">{</span><span class="dv">5</span><span class="op">,</span> <span class="dv">6</span><span class="op">,</span> <span class="fl">15.1</span><span class="op">},</span> <span class="op">{</span><span class="dv">6</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="fl">15.2</span><span class="op">}}</span>;</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">LinearModelFit</span><span class="op">[</span>rows<span class="op">,</span> <span class="op">{</span><span class="fu">u</span><span class="op">,</span> <span class="fu">v</span><span class="op">},</span> <span class="op">{</span><span class="fu">u</span><span class="op">,</span> <span class="fu">v</span><span class="op">}][</span><span class="st">&quot;ParameterTable&quot;</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>    Estimate   Standard Error   t-Statistic   P-Value
+1   1.7185     0.106523         16.1327       0.000518052
+u   1.66461    0.0376104        44.2594       0.0000253897
+v   0.851609   0.0401798        21.1949       0.000229776</code></pre>
+<h3 id="ref-IncludeConstantBasis">IncludeConstantBasis</h3>
+<p><code>IncludeConstantBasis -&gt; False</code> fits a model without a
+constant term (through the origin); R² is then measured from zero, as in
+Mathematica. It is also an option of
+<code>TimeSeriesModelFit</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22LinearModelFit%5B%7B%7B1%2C%202.1%7D%2C%20%7B2%2C%203.9%7D%2C%20%7B3%2C%206.2%7D%7D%2C%20x%2C%20x%2C%20IncludeConstantBasis%20-%3E%20False%5D%5B%5C%22BestFitParameters%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">LinearModelFit</span><span class="op">[{{</span><span class="dv">1</span><span class="op">,</span> <span class="fl">2.1</span><span class="op">},</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="fl">3.9</span><span class="op">},</span> <span class="op">{</span><span class="dv">3</span><span class="op">,</span> <span class="fl">6.2</span><span class="op">}},</span> <span class="fu">x</span><span class="op">,</span> <span class="fu">x</span><span class="op">,</span> <span class="fu">IncludeConstantBasis</span> <span class="ot">-&gt;</span> <span class="cn">False</span><span class="op">][</span><span class="st">&quot;BestFitParameters&quot;</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>{2.03571}</code></pre>
+<h2 id="logistic-regression">Logistic regression</h2>
+<h3 id="ref-LogitModelFit">LogitModelFit</h3>
+<p><code>LogitModelFit[data, funs, vars]</code> fits a logistic
+regression: the probability that a 0/1 response is 1, as
+<code>1/(1 + E^-(a + b x + ...))</code>. The data rows end in the
+response. It has the properties of <code>LinearModelFit</code> (with
+z-statistics), and <code>"Deviance"</code>, <code>"NullDeviance"</code>,
+<code>"AIC"</code>, <code>"BIC"</code>, <code>"LogLikelihood"</code>,
+<code>"LikelihoodRatioStatistic"</code>,
+<code>"LikelihoodRatioIndex"</code> (McFadden’s pseudo-R²),
+<code>"CoxSnellPseudoRSquared"</code>,
+<code>"NagelkerkePseudoRSquared"</code>,
+<code>"CovarianceMatrix"</code>, <code>"DevianceResiduals"</code> and
+<code>"LinearPredictor"</code>. Data that are perfectly separated, where
+the estimates would run off to infinity, give a message instead of an
+answer.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22data%20%3D%20%7B%7B0.5%2C%200%7D%2C%20%7B1.0%2C%200%7D%2C%20%7B1.5%2C%201%7D%2C%20%7B2.0%2C%200%7D%2C%20%7B2.5%2C%201%7D%2C%20%7B3.0%2C%201%7D%2C%20%7B3.5%2C%201%7D%2C%20%7B1.2%2C%201%7D%2C%20%7B2.8%2C%200%7D%7D%3B%5Cnlm%20%3D%20LogitModelFit%5Bdata%2C%20x%2C%20x%5D%5Cnlm%5B%5C%22ParameterTable%5C%22%5D%5Cnlm%5B2.%5D%5Cn%7Blm%5B%5C%22Deviance%5C%22%5D%2C%20lm%5B%5C%22AIC%5C%22%5D%2C%20lm%5B%5C%22LikelihoodRatioIndex%5C%22%5D%7D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>data <span class="ex">=</span> <span class="op">{{</span><span class="fl">0.5</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="op">{</span><span class="fl">1.0</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="op">{</span><span class="fl">1.5</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="op">{</span><span class="fl">2.0</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="op">{</span><span class="fl">2.5</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="op">{</span><span class="fl">3.0</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="op">{</span><span class="fl">3.5</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="op">{</span><span class="fl">1.2</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="op">{</span><span class="fl">2.8</span><span class="op">,</span> <span class="dv">0</span><span class="op">}}</span>;</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>lm <span class="ex">=</span> <span class="fu">LogitModelFit</span><span class="op">[</span>data<span class="op">,</span> <span class="fu">x</span><span class="op">,</span> <span class="fu">x</span><span class="op">]</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>lm<span class="op">[</span><span class="st">&quot;ParameterTable&quot;</span><span class="op">]</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>lm<span class="op">[</span><span class="fl">2.</span><span class="op">]</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="op">{</span>lm<span class="op">[</span><span class="st">&quot;Deviance&quot;</span><span class="op">],</span> lm<span class="op">[</span><span class="st">&quot;AIC&quot;</span><span class="op">],</span> lm<span class="op">[</span><span class="st">&quot;LikelihoodRatioIndex&quot;</span><span class="op">]}</span></span></code></pre></div>
+<pre class="output"><code>FittedModel[1/(1 + E^(1.57536 - 0.920333 x))]
+    Estimate   Standard Error   z-Statistic   P-Value
+1   -1.57536   1.71959          -0.916123     0.359602
+x   0.920333   0.81469          1.12967       0.258614
+0.565941
+{10.8802, 14.8802, 0.120106}</code></pre>
+<h2 id="classifiers">Classifiers</h2>
+<h3 id="ref-Classify">Classify, ClassifierFunction</h3>
+<p><span id="ref-ClassifierFunction"></span>
+<code>Classify[training]</code> learns to predict a class from examples
+and gives a <code>ClassifierFunction</code>. Training data can be
+<code>{x1 -&gt; class1, ...}</code>, <code>{xs} -&gt; {classes}</code>,
+<code>&lt;|class -&gt; {xs}, ...|&gt;</code>, or a dataset (or list of
+associations) <code>-&gt; "column"</code> to predict one column from the
+others. An example can be a number, a list, or an association of numbers
+and text; numbers are standardized, text is one-hot encoded, and a
+missing value counts as the column’s mean.</p>
+<p><code>c[x]</code> gives the most likely class,
+<code>c[x, "Probabilities"]</code> every class’s probability, and
+<code>c[x, "Probability" -&gt; class]</code> one of them.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22c%20%3D%20Classify%5B%7B1.0%20-%3E%20%5C%22no%5C%22%2C%201.5%20-%3E%20%5C%22no%5C%22%2C%202.0%20-%3E%20%5C%22no%5C%22%2C%202.6%20-%3E%20%5C%22no%5C%22%2C%202.4%20-%3E%20%5C%22yes%5C%22%2C%203.0%20-%3E%20%5C%22yes%5C%22%2C%203.5%20-%3E%20%5C%22yes%5C%22%2C%204.0%20-%3E%20%5C%22yes%5C%22%7D%5D%5Cnc%5B3.2%5D%5Cnc%5B%7B1.%2C%204.%7D%5D%5Cnc%5B2.8%2C%20%5C%22Probabilities%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span> <span class="ex">=</span> Classify<span class="op">[{</span><span class="fl">1.0</span> <span class="ot">-&gt;</span> <span class="st">&quot;no&quot;</span><span class="op">,</span> <span class="fl">1.5</span> <span class="ot">-&gt;</span> <span class="st">&quot;no&quot;</span><span class="op">,</span> <span class="fl">2.0</span> <span class="ot">-&gt;</span> <span class="st">&quot;no&quot;</span><span class="op">,</span> <span class="fl">2.6</span> <span class="ot">-&gt;</span> <span class="st">&quot;no&quot;</span><span class="op">,</span> <span class="fl">2.4</span> <span class="ot">-&gt;</span> <span class="st">&quot;yes&quot;</span><span class="op">,</span> <span class="fl">3.0</span> <span class="ot">-&gt;</span> <span class="st">&quot;yes&quot;</span><span class="op">,</span> <span class="fl">3.5</span> <span class="ot">-&gt;</span> <span class="st">&quot;yes&quot;</span><span class="op">,</span> <span class="fl">4.0</span> <span class="ot">-&gt;</span> <span class="st">&quot;yes&quot;</span><span class="op">}]</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span><span class="op">[</span><span class="fl">3.2</span><span class="op">]</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span><span class="op">[{</span><span class="fl">1.</span><span class="op">,</span> <span class="fl">4.</span><span class="op">}]</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span><span class="op">[</span><span class="fl">2.8</span><span class="op">,</span> <span class="st">&quot;Probabilities&quot;</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>ClassifierFunction[LogisticRegression, 2 classes, 1 feature, 8 examples]
+yes
+{no, yes}
+&lt;|no -&gt; 0.407729, yes -&gt; 0.592271|&gt;</code></pre>
+<h3 id="ref-LogisticRegression">LogisticRegression,
+L2Regularization</h3>
+<p><span id="ref-L2Regularization"></span> Lemma’s <code>Classify</code>
+has one method: logistic regression (multinomial for more than two
+classes) with a ridge penalty,
+<code>Method -&gt; {"LogisticRegression", "L2Regularization" -&gt; 1}</code>
+by default. It does not search among methods, so its answers are
+reproducible and explainable; they match scikit-learn’s
+<code>StandardScaler</code> followed by
+<code>LogisticRegression(C = 1/λ)</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22c2%20%3D%20Classify%5B%7B%7B1%2C%20%5C%22a%5C%22%7D%20-%3E%200%2C%20%7B2%2C%20%5C%22b%5C%22%7D%20-%3E%201%2C%20%7B3%2C%20%5C%22a%5C%22%7D%20-%3E%201%2C%20%7B0%2C%20%5C%22b%5C%22%7D%20-%3E%200%7D%2C%20Method%20-%3E%20%7B%5C%22LogisticRegression%5C%22%2C%20%5C%22L2Regularization%5C%22%20-%3E%200.1%7D%5D%5Cnc2%5B%7B2.5%2C%20%5C%22a%5C%22%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>c2 <span class="ex">=</span> Classify<span class="op">[{{</span><span class="dv">1</span><span class="op">,</span> <span class="st">&quot;a&quot;</span><span class="op">}</span> <span class="ot">-&gt;</span> <span class="dv">0</span><span class="op">,</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="st">&quot;b&quot;</span><span class="op">}</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="op">,</span> <span class="op">{</span><span class="dv">3</span><span class="op">,</span> <span class="st">&quot;a&quot;</span><span class="op">}</span> <span class="ot">-&gt;</span> <span class="dv">1</span><span class="op">,</span> <span class="op">{</span><span class="dv">0</span><span class="op">,</span> <span class="st">&quot;b&quot;</span><span class="op">}</span> <span class="ot">-&gt;</span> <span class="dv">0</span><span class="op">},</span> <span class="fu">Method</span> <span class="ot">-&gt;</span> <span class="op">{</span><span class="st">&quot;LogisticRegression&quot;</span><span class="op">,</span> <span class="st">&quot;L2Regularization&quot;</span> <span class="ot">-&gt;</span> <span class="fl">0.1</span><span class="op">}]</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>c2<span class="op">[{</span><span class="fl">2.5</span><span class="op">,</span> <span class="st">&quot;a&quot;</span><span class="op">}]</span></span></code></pre></div>
+<pre class="output"><code>ClassifierFunction[LogisticRegression, 2 classes, 2 features, 4 examples]
+1</code></pre>
+<h3 id="ref-ClassifierMeasurements">ClassifierMeasurements,
+ClassifierMeasurementsObject</h3>
+<p><span id="ref-ClassifierMeasurementsObject"></span>
+<code>ClassifierMeasurements[c, test]</code> measures a classifier on
+test data and gives an object that answers <code>cm["property"]</code>:
+<code>"Accuracy"</code>, <code>"ConfusionMatrix"</code>,
+<code>"ConfusionMatrixPlot"</code>, <code>"Precision"</code>,
+<code>"Recall"</code>, <code>"F1Score"</code>,
+<code>"Specificity"</code> (per class),
+<code>"AreaUnderROCCurve"</code>, <code>"ROCCurve"</code> and
+<code>"MeanCrossEntropy"</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22c%20%3D%20Classify%5B%7B1.0%20-%3E%20%5C%22no%5C%22%2C%201.5%20-%3E%20%5C%22no%5C%22%2C%202.0%20-%3E%20%5C%22no%5C%22%2C%202.6%20-%3E%20%5C%22no%5C%22%2C%202.4%20-%3E%20%5C%22yes%5C%22%2C%203.0%20-%3E%20%5C%22yes%5C%22%2C%203.5%20-%3E%20%5C%22yes%5C%22%2C%204.0%20-%3E%20%5C%22yes%5C%22%7D%5D%3B%5Cncm%20%3D%20ClassifierMeasurements%5Bc%2C%20%7B1.2%20-%3E%20%5C%22no%5C%22%2C%203.8%20-%3E%20%5C%22yes%5C%22%2C%202.2%20-%3E%20%5C%22no%5C%22%2C%202.9%20-%3E%20%5C%22yes%5C%22%2C%203.1%20-%3E%20%5C%22no%5C%22%7D%5D%5Cncm%5B%5C%22Accuracy%5C%22%5D%5Cncm%5B%5C%22ConfusionMatrix%5C%22%5D%5Cncm%5B%5C%22Recall%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span> <span class="ex">=</span> Classify<span class="op">[{</span><span class="fl">1.0</span> <span class="ot">-&gt;</span> <span class="st">&quot;no&quot;</span><span class="op">,</span> <span class="fl">1.5</span> <span class="ot">-&gt;</span> <span class="st">&quot;no&quot;</span><span class="op">,</span> <span class="fl">2.0</span> <span class="ot">-&gt;</span> <span class="st">&quot;no&quot;</span><span class="op">,</span> <span class="fl">2.6</span> <span class="ot">-&gt;</span> <span class="st">&quot;no&quot;</span><span class="op">,</span> <span class="fl">2.4</span> <span class="ot">-&gt;</span> <span class="st">&quot;yes&quot;</span><span class="op">,</span> <span class="fl">3.0</span> <span class="ot">-&gt;</span> <span class="st">&quot;yes&quot;</span><span class="op">,</span> <span class="fl">3.5</span> <span class="ot">-&gt;</span> <span class="st">&quot;yes&quot;</span><span class="op">,</span> <span class="fl">4.0</span> <span class="ot">-&gt;</span> <span class="st">&quot;yes&quot;</span><span class="op">}]</span>;</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>cm <span class="ex">=</span> ClassifierMeasurements<span class="op">[</span><span class="fu">c</span><span class="op">,</span> <span class="op">{</span><span class="fl">1.2</span> <span class="ot">-&gt;</span> <span class="st">&quot;no&quot;</span><span class="op">,</span> <span class="fl">3.8</span> <span class="ot">-&gt;</span> <span class="st">&quot;yes&quot;</span><span class="op">,</span> <span class="fl">2.2</span> <span class="ot">-&gt;</span> <span class="st">&quot;no&quot;</span><span class="op">,</span> <span class="fl">2.9</span> <span class="ot">-&gt;</span> <span class="st">&quot;yes&quot;</span><span class="op">,</span> <span class="fl">3.1</span> <span class="ot">-&gt;</span> <span class="st">&quot;no&quot;</span><span class="op">}]</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>cm<span class="op">[</span><span class="st">&quot;Accuracy&quot;</span><span class="op">]</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>cm<span class="op">[</span><span class="st">&quot;ConfusionMatrix&quot;</span><span class="op">]</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>cm<span class="op">[</span><span class="st">&quot;Recall&quot;</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>ClassifierMeasurementsObject[2 classes, 5 test examples]
+0.8
+{{2, 1}, {0, 2}}
+&lt;|no -&gt; 0.666667, yes -&gt; 1.|&gt;</code></pre>
+<h2 id="clusters-and-components">Clusters and components</h2>
+<h3 id="ref-FindClusters">FindClusters, ClusteringComponents,
+KMeans</h3>
+<p><span id="ref-ClusteringComponents"></span><span
+id="ref-KMeans"></span> <code>FindClusters[data, k]</code> divides the
+data into k clusters by k-means (k-means++ seeding, ten starts, the best
+kept), and <code>ClusteringComponents[data, k]</code> gives each point’s
+cluster number. <code>FindClusters[data -&gt; labels, k]</code> returns
+the labels grouped. Unlike Mathematica, Lemma needs the number of
+clusters: it is a choice the analyst should make and defend.
+<code>Method -&gt; "KMeans"</code> names the method explicitly.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22SeedRandom%5B1%5D%3B%5Cnpts%20%3D%20Join%5BRandomVariate%5BNormalDistribution%5B0%2C%201%5D%2C%20%7B20%2C%202%7D%5D%2C%20RandomVariate%5BNormalDistribution%5B5%2C%201%5D%2C%20%7B20%2C%202%7D%5D%5D%3B%5CnLength%20%2F%40%20FindClusters%5Bpts%2C%202%5D%5CnTally%5BClusteringComponents%5Bpts%2C%202%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">SeedRandom</span><span class="op">[</span><span class="dv">1</span><span class="op">]</span>;</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>pts <span class="ex">=</span> <span class="fu">Join</span><span class="op">[</span><span class="fu">RandomVariate</span><span class="op">[</span><span class="fu">NormalDistribution</span><span class="op">[</span><span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">],</span> <span class="op">{</span><span class="dv">20</span><span class="op">,</span> <span class="dv">2</span><span class="op">}],</span> <span class="fu">RandomVariate</span><span class="op">[</span><span class="fu">NormalDistribution</span><span class="op">[</span><span class="dv">5</span><span class="op">,</span> <span class="dv">1</span><span class="op">],</span> <span class="op">{</span><span class="dv">20</span><span class="op">,</span> <span class="dv">2</span><span class="op">}]]</span>;</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Length</span> <span class="sc">/</span>@ <span class="fu">FindClusters</span><span class="op">[</span>pts<span class="op">,</span> <span class="dv">2</span><span class="op">]</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Tally</span><span class="op">[</span><span class="fu">ClusteringComponents</span><span class="op">[</span>pts<span class="op">,</span> <span class="dv">2</span><span class="op">]]</span></span></code></pre></div>
+<pre class="output"><code>{20, 20}
+{{1, 20}, {2, 20}}</code></pre>
+<h3 id="ref-PrincipalComponents">PrincipalComponents</h3>
+<p><code>PrincipalComponents[m]</code> rotates the data (the rows of m,
+centered) onto its principal components, in order of decreasing
+variance; <code>Method -&gt; "Correlation"</code> standardizes the
+columns first.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22PrincipalComponents%5B%7B%7B1%2C%202%7D%2C%20%7B2%2C%204.1%7D%2C%20%7B3%2C%205.9%7D%2C%20%7B4%2C%208.2%7D%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">PrincipalComponents</span><span class="op">[{{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">},</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="fl">4.1</span><span class="op">},</span> <span class="op">{</span><span class="dv">3</span><span class="op">,</span> <span class="fl">5.9</span><span class="op">},</span> <span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="fl">8.2</span><span class="op">}}]</span></span></code></pre></div>
+<pre class="output"><code>{{-3.39889, -0.00658553}, {-1.07308, -0.0315005}, {0.983263, 0.0754585}, {3.48871, -0.0373725}}</code></pre>
+<nav class="pager"><a href="36-probability.html">&larr; Probability and statistical inference</a><a href="38-time-series.html">Time series and forecasting &rarr;</a></nav>
+</main>
+</div>
+<script src="search.js"></script>
+</body>
+</html>

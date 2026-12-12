@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lemma and Mathematica - Lemma manual</title>
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Lemma <span>manual</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search the manual" autocomplete="off"><div id="hits"></div></div>
+  <a class="webapp" href="../">Open the web version</a>
+</header>
+<div class="wrap">
+<nav class="side">
+<div class="navhead">Guide</div><ul>
+<li><a href="01-getting-started.html">Getting started</a></li>
+<li><a href="02-the-language.html">The language</a></li>
+<li><a href="03-numbers.html">Numbers</a></li>
+<li><a href="04-algebra.html">Algebra</a></li>
+<li><a href="05-calculus.html">Calculus</a></li>
+<li><a href="06-graphics.html">Graphics</a></li>
+<li><a href="07-linear-algebra.html">Linear algebra</a></li>
+<li><a href="08-differential-equations.html">Differential equations</a></li>
+<li><a href="09-output.html">Output and formatting</a></li>
+<li><a href="10-data.html">Working with data</a></li>
+<li><a href="11-statistics.html">Statistics and inference</a></li>
+<li><a href="12-programming.html">Programming</a></li>
+<li><a href="13-modeling.html">Modeling and forecasting</a></li>
+<li><a class="here" href="14-differences.html">Lemma and Mathematica</a></li>
+<li><a href="15-worked-analyses.html">Worked analyses</a></li>
+</ul>
+<div class="navhead">Function reference</div><ul>
+<li><a href="21-numbers.html">Numbers and arithmetic</a></li>
+<li><a href="22-functions.html">Elementary and special functions</a></li>
+<li><a href="23-number-theory.html">Number theory</a></li>
+<li><a href="24-algebra.html">Algebra</a></li>
+<li><a href="25-calculus.html">Calculus</a></li>
+<li><a href="26-lists.html">Lists</a></li>
+<li><a href="27-associations.html">Associations and datasets</a></li>
+<li><a href="28-strings.html">Strings and text</a></li>
+<li><a href="29-language.html">The language</a></li>
+<li><a href="30-programming.html">Programming</a></li>
+<li><a href="31-graphics.html">Graphics</a></li>
+<li><a href="32-linear-algebra.html">Linear algebra</a></li>
+<li><a href="33-output.html">Output forms</a></li>
+<li><a href="34-data.html">Data: files, dates and databases</a></li>
+<li><a href="35-statistics.html">Descriptive statistics and charts</a></li>
+<li><a href="36-probability.html">Probability and statistical inference</a></li>
+<li><a href="37-models.html">Models, classifiers and clusters</a></li>
+<li><a href="38-time-series.html">Time series and forecasting</a></li>
+</ul>
+<div class="navhead">More</div><ul><li><a href="functions.html">All functions, A to Z</a></li><li><a href="Lemma-Manual.pdf">The whole manual as a PDF</a></li><li><a href="../">The web version</a></li><li><a href="https://github.com/cjbatesii/lemma">Source on GitHub</a></li></ul>
+</nav>
+<main>
+<h1 class="title">Lemma and Mathematica</h1>
+<details class="toc" open><summary>On this page</summary><ul>
+<li><a href="#what-is-not-there" id="toc-what-is-not-there">What is not
+there</a></li>
+<li><a href="#what-works-differently"
+id="toc-what-works-differently">What works differently</a></li>
+<li><a href="#what-lemma-adds" id="toc-what-lemma-adds">What Lemma
+adds</a></li>
+<li><a href="#moving-code-between-the-two"
+id="toc-moving-code-between-the-two">Moving code between the
+two</a></li>
+</ul></details>
+<p>Lemma reads the Wolfram Language and follows Mathematica’s evaluation
+rules, function names, argument orders, option names and output
+conventions, so code and habits carry over in both directions. It is a
+much smaller system, though, written from scratch, and it differs in the
+ways collected here. Where the reference describes a function, it notes
+the differences too.</p>
+<h2 id="what-is-not-there">What is not there</h2>
+<ul>
+<li><strong>Arbitrary-precision numbers.</strong> Numbers are exact
+(integers, fractions, radicals, symbolic constants) or machine reals
+with about 16 digits. <code>N[expr, 50]</code> gives the machine value
+with a message. Do exact work exactly and convert at the end.</li>
+<li><strong>Assumptions.</strong> There is no <code>Assuming</code>,
+<code>Refine</code> or assumptions argument to <code>Simplify</code> and
+<code>Integrate</code>, so <code>Sqrt[x^2]</code> stays as it is, and
+integrals with parameters are computed as if the parameters were
+generic.</li>
+<li><strong><code>Reduce</code> and inequalities.</strong>
+<code>Solve</code> solves equations and systems of equations, not
+inequalities. For equations involving inverse functions
+(<code>Sin</code>, <code>Exp</code>, powers) it gives the principal
+solution, with a warning, rather than a
+<code>ConditionalExpression</code> over all integers
+<code>C[1]</code>.</li>
+<li><strong>Curated data and the internet.</strong> There is no
+<code>Entity</code>, <code>CountryData</code>,
+<code>FinancialData</code>, <code>WolframAlpha</code> or
+<code>URLFetch</code>: Lemma works on data you give it. Units
+(<code>Quantity</code>) are planned.</li>
+<li><strong><code>Compile</code>, <code>Dynamic</code>,
+<code>Animate</code>,</strong> notebook programming
+(<code>CreateDocument</code>, front-end options),
+<code>TemporalData</code> and <code>TimeSeries</code> objects,
+<code>NonlinearModelFit</code>, <code>Predict</code>, and many
+specialized areas: graph theory, image processing, sound, geography,
+finance, quantum, PDE solvers.</li>
+<li><strong>Some distributions and tests.</strong> The eight
+distributions in the reference are there; gamma, beta, log-normal and
+multivariate distributions, and nonparametric tests (Mann–Whitney,
+Kruskal–Wallis), are not yet.</li>
+<li><strong>Picture formats.</strong> Graphics export as SVG (vector),
+not PNG or PDF.</li>
+</ul>
+<h2 id="what-works-differently">What works differently</h2>
+<ul>
+<li><strong>Packages.</strong> <code>BeginPackage</code>,
+<code>Begin</code>, <code>End</code> and <code>EndPackage</code> work as
+markers, but Lemma has one global context: a package’s private helpers
+are visible everywhere, so give them distinct names.</li>
+<li><strong>Random numbers.</strong> <code>SeedRandom[n]</code> makes
+results repeatable, but the numbers are not those Mathematica draws from
+the same seed.</li>
+<li><strong>Datasets.</strong> A query whose result is not a table (a
+column, or one value per group) gives a plain list or association, where
+Mathematica keeps a <code>Dataset</code>. <code>Normal</code> of such a
+result therefore gives rules, as <code>Normal</code> of any association
+does.</li>
+<li><strong>Missing values.</strong> <code>Mean</code> and the other
+statistics do not skip <code>Missing[]</code> silently; they leave it in
+the result. Use <code>DeleteMissing</code> or <code>Select</code> first,
+deliberately.</li>
+<li><strong>Machine learning.</strong> <code>Classify</code> has one
+method, ridge-penalized logistic regression, so its answers are
+reproducible and explainable, and match scikit-learn’s standard
+pipeline. <code>FindClusters</code> and
+<code>ClusteringComponents</code> use k-means and need the number of
+clusters. Mathematica chooses among many methods and picks a number of
+clusters itself.</li>
+<li><strong>Time series.</strong> <code>TimeSeriesModelFit</code>
+estimates by exact maximum likelihood (as statsmodels does) and chooses
+orders by a grid search with KPSS and seasonal-strength tests (as R’s
+<code>auto.arima</code> does), so it can choose a different model from
+Mathematica’s stepwise search. <code>RandomFunction</code> and
+<code>TimeSeriesForecast</code> give lists rather than
+<code>TemporalData</code>.</li>
+<li><strong>Integration and differential equations.</strong>
+<code>Integrate</code> covers the textbook methods (rational functions,
+substitution, parts, trigonometric powers, exponentials with sines and
+cosines, logarithms) but not the special-function antiderivatives
+Mathematica gives (<code>Erf</code>, <code>ExpIntegralEi</code>,
+elliptic integrals); <code>NIntegrate</code> computes those values.
+<code>DSolve</code> covers the classes listed in its reference entry;
+Bessel, Airy and Legendre equations need special functions Lemma does
+not have yet.</li>
+<li><strong>Notebooks.</strong> Lemma’s notebooks are <code>.lnb</code>
+files (plain JSON), not <code>.nb</code> files, and input cells take
+text, not two-dimensional typeset input. Output is typeset in
+Mathematica’s StandardForm style.</li>
+<li><strong>Small output differences.</strong> <code>(-8)^(1/3)</code>
+stays as it is rather than becoming <code>2 (-1)^(1/3)</code>;
+<code>DateString[date]</code> writes
+<code>Thursday 29 February 2024</code>; machine numbers in text output
+are written <code>1.5*10^-12</code>; a few simplifications come out in a
+different but equal form.</li>
+</ul>
+<h2 id="what-lemma-adds">What Lemma adds</h2>
+<ul>
+<li><strong>A free, open, cross-checked core.</strong> Lemma is open
+source, runs on any computer or in a browser without installation, and
+every area has been checked against independent software (SymPy, NumPy,
+SciPy, pandas, statsmodels, scikit-learn, Python’s datetime, openpyxl
+and sqlite3): more than 17,000 comparisons, run on every change.</li>
+<li><strong>SQL databases in plain SQLite files,</strong> opened with
+<code>OpenSQLConnection</code> and no server to set up, with
+<code>SQLExecute[..., "Dataset"]</code> and
+<code>SQLInsert[conn, table, dataset]</code> for moving whole
+tables.</li>
+<li><strong>Explainable defaults</strong> in statistics and machine
+learning, documented in the reference down to the method and its
+parameters.</li>
+<li><strong>A web version</strong> that runs entirely in the browser,
+with the same kernel.</li>
+</ul>
+<h2 id="moving-code-between-the-two">Moving code between the two</h2>
+<p>Code that uses the functions in this manual usually runs unchanged in
+both systems, and Lemma’s notebooks can be pasted into Mathematica cell
+by cell. The most common changes when moving from Mathematica to Lemma
+are: replace <code>N[x, n]</code> with exact work or machine precision;
+supply the number of clusters to <code>FindClusters</code>; remove
+<code>Assumptions</code> options; and use <code>DeleteMissing</code>
+before statistics on data with gaps.</p>
+<nav class="pager"><a href="13-modeling.html">&larr; Modeling and forecasting</a><a href="15-worked-analyses.html">Worked analyses &rarr;</a></nav>
+</main>
+</div>
+<script src="search.js"></script>
+</body>
+</html>

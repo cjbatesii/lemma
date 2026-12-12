@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphics - Lemma manual</title>
+<link rel="stylesheet" href="style.css">
+<style>html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Lemma <span>manual</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search the manual" autocomplete="off"><div id="hits"></div></div>
+  <a class="webapp" href="../">Open the web version</a>
+</header>
+<div class="wrap">
+<nav class="side">
+<div class="navhead">Guide</div><ul>
+<li><a href="01-getting-started.html">Getting started</a></li>
+<li><a href="02-the-language.html">The language</a></li>
+<li><a href="03-numbers.html">Numbers</a></li>
+<li><a href="04-algebra.html">Algebra</a></li>
+<li><a href="05-calculus.html">Calculus</a></li>
+<li><a href="06-graphics.html">Graphics</a></li>
+<li><a href="07-linear-algebra.html">Linear algebra</a></li>
+<li><a href="08-differential-equations.html">Differential equations</a></li>
+<li><a href="09-output.html">Output and formatting</a></li>
+<li><a href="10-data.html">Working with data</a></li>
+<li><a href="11-statistics.html">Statistics and inference</a></li>
+<li><a href="12-programming.html">Programming</a></li>
+<li><a href="13-modeling.html">Modeling and forecasting</a></li>
+<li><a href="14-differences.html">Lemma and Mathematica</a></li>
+<li><a href="15-worked-analyses.html">Worked analyses</a></li>
+</ul>
+<div class="navhead">Function reference</div><ul>
+<li><a href="21-numbers.html">Numbers and arithmetic</a></li>
+<li><a href="22-functions.html">Elementary and special functions</a></li>
+<li><a href="23-number-theory.html">Number theory</a></li>
+<li><a href="24-algebra.html">Algebra</a></li>
+<li><a href="25-calculus.html">Calculus</a></li>
+<li><a href="26-lists.html">Lists</a></li>
+<li><a href="27-associations.html">Associations and datasets</a></li>
+<li><a href="28-strings.html">Strings and text</a></li>
+<li><a href="29-language.html">The language</a></li>
+<li><a href="30-programming.html">Programming</a></li>
+<li><a class="here" href="31-graphics.html">Graphics</a></li>
+<li><a href="32-linear-algebra.html">Linear algebra</a></li>
+<li><a href="33-output.html">Output forms</a></li>
+<li><a href="34-data.html">Data: files, dates and databases</a></li>
+<li><a href="35-statistics.html">Descriptive statistics and charts</a></li>
+<li><a href="36-probability.html">Probability and statistical inference</a></li>
+<li><a href="37-models.html">Models, classifiers and clusters</a></li>
+<li><a href="38-time-series.html">Time series and forecasting</a></li>
+</ul>
+<div class="navhead">More</div><ul><li><a href="functions.html">All functions, A to Z</a></li><li><a href="Lemma-Manual.pdf">The whole manual as a PDF</a></li><li><a href="../">The web version</a></li><li><a href="https://github.com/cjbatesii/lemma">Source on GitHub</a></li></ul>
+</nav>
+<main>
+<h1 class="title">Graphics</h1>
+<details class="toc" open><summary>On this page</summary><ul>
+<li><a href="#plotting-functions" id="toc-plotting-functions">Plotting
+functions</a></li>
+<li><a href="#combining-graphics" id="toc-combining-graphics">Combining
+graphics</a></li>
+<li><a href="#building-pictures" id="toc-building-pictures">Building
+pictures</a></li>
+<li><a href="#colors" id="toc-colors">Colors</a></li>
+<li><a href="#lines-and-points" id="toc-lines-and-points">Lines and
+points</a></li>
+<li><a href="#options" id="toc-options">Options</a></li>
+<li><a href="#saving-pictures" id="toc-saving-pictures">Saving
+pictures</a></li>
+</ul></details>
+<p>A plot is an ordinary expression,
+<code>Graphics[primitives, options]</code> or
+<code>Graphics3D[...]</code>, printed as <code>-Graphics-</code> in text
+and drawn as a picture in the notebook. Plots can therefore be stored in
+variables, combined with <code>Show</code>, put side by side in a list
+or <code>GraphicsRow</code>, built by hand from primitives, and written
+to SVG files with <code>Export</code>.</p>
+<h2 id="plotting-functions">Plotting functions</h2>
+<h3 id="ref-Plot">Plot</h3>
+<p><code>Plot[f, {x, xmin, xmax}]</code> plots a function;
+<code>Plot[{f1, f2, ...}, ...]</code> several in different colors.
+Points are added where the curve bends; the curve is left out where the
+function is not real, and broken at jumps and poles. When there are
+spikes the vertical range follows the bulk of the curve, and
+<code>PlotRange -&gt; All</code> shows everything.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Plot%5BSin%5Bx%5D%2C%20%7Bx%2C%200%2C%202%20Pi%7D%5D%5CnPlot%5B%7BSin%5Bx%5D%2C%20Cos%5Bx%5D%7D%2C%20%7Bx%2C%20-Pi%2C%20Pi%7D%2C%20PlotLegends%20-%3E%20Automatic%2C%20Filling%20-%3E%20Axis%5D%5CnPlot%5BTan%5Bx%5D%2C%20%7Bx%2C%20-3%2C%203%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Plot</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">2</span> <span class="fu">Pi</span><span class="op">}]</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Plot</span><span class="op">[{</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="fu">Cos</span><span class="op">[</span><span class="fu">x</span><span class="op">]},</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="sc">-</span><span class="fu">Pi</span><span class="op">,</span> <span class="fu">Pi</span><span class="op">},</span> PlotLegends <span class="ot">-&gt;</span> <span class="cn">Automatic</span><span class="op">,</span> <span class="fu">Filling</span> <span class="ot">-&gt;</span> <span class="fu">Axis</span><span class="op">]</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Plot</span><span class="op">[</span><span class="fu">Tan</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="sc">-</span><span class="dv">3</span><span class="op">,</span> <span class="dv">3</span><span class="op">}]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b0-1.svg" class="figure" /></p>
+<p><img src="fig/31-graphics-b0-2.svg" class="figure" /></p>
+<p><img src="fig/31-graphics-b0-3.svg" class="figure" /></p>
+<p>Functions Lemma can compile (arithmetic and the built-in functions)
+run as fast machine code; anything else, such as <code>NIntegrate</code>
+or your own <code>f[x_?NumericQ] := ...</code>, is evaluated point by
+point.</p>
+<h3 id="ref-ParametricPlot">ParametricPlot</h3>
+<p><code>ParametricPlot[{fx, fy}, {t, tmin, tmax}]</code> plots a curve
+given by its x and y coordinates.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22ParametricPlot%5B%7BSin%5B3%20t%5D%2C%20Cos%5B4%20t%5D%7D%2C%20%7Bt%2C%200%2C%202%20Pi%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ParametricPlot</span><span class="op">[{</span><span class="fu">Sin</span><span class="op">[</span><span class="dv">3</span> <span class="fu">t</span><span class="op">],</span> <span class="fu">Cos</span><span class="op">[</span><span class="dv">4</span> <span class="fu">t</span><span class="op">]},</span> <span class="op">{</span><span class="fu">t</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">2</span> <span class="fu">Pi</span><span class="op">}]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b1-1.svg" class="figure" /></p>
+<h3 id="ref-PolarPlot">PolarPlot</h3>
+<p><code>PolarPlot[r, {t, tmin, tmax}]</code> plots a curve in polar
+coordinates.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22PolarPlot%5BSin%5B5%20t%5D%2C%20%7Bt%2C%200%2C%20Pi%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">PolarPlot</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="dv">5</span> <span class="fu">t</span><span class="op">],</span> <span class="op">{</span><span class="fu">t</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="fu">Pi</span><span class="op">}]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b2-1.svg" class="figure" /></p>
+<h3 id="ref-ListPlot">ListPlot, ListLinePlot</h3>
+<p><span id="ref-ListLinePlot"></span>
+<code>ListPlot[{y1, y2, ...}]</code> plots values at x = 1, 2, …;
+<code>ListPlot[{{x1, y1}, ...}]</code> plots points.
+<code>ListLinePlot</code> joins them with lines, as does
+<code>Joined -&gt; True</code>. Several data sets can be given in a
+list.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22ListPlot%5BTable%5BPrime%5Bn%5D%2C%20%7Bn%2C%2030%7D%5D%5D%5CnListLinePlot%5B%7BAccumulate%5BRandomInteger%5B%7B-1%2C%201%7D%2C%20200%5D%5D%2C%20Accumulate%5BRandomInteger%5B%7B-1%2C%201%7D%2C%20200%5D%5D%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ListPlot</span><span class="op">[</span><span class="fu">Table</span><span class="op">[</span><span class="fu">Prime</span><span class="op">[</span><span class="fu">n</span><span class="op">],</span> <span class="op">{</span><span class="fu">n</span><span class="op">,</span> <span class="dv">30</span><span class="op">}]]</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ListLinePlot</span><span class="op">[{</span><span class="fu">Accumulate</span><span class="op">[</span><span class="fu">RandomInteger</span><span class="op">[{</span><span class="sc">-</span><span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="dv">200</span><span class="op">]],</span> <span class="fu">Accumulate</span><span class="op">[</span><span class="fu">RandomInteger</span><span class="op">[{</span><span class="sc">-</span><span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="dv">200</span><span class="op">]]}]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b3-1.svg" class="figure" /></p>
+<p><img src="fig/31-graphics-b3-2.svg" class="figure" /></p>
+<h3 id="ref-ContourPlot">ContourPlot</h3>
+<p><code>ContourPlot[f, {x, ...}, {y, ...}]</code> shades bands between
+contour lines of a function of two variables.
+<code>ContourPlot[f == g, ...]</code> draws the curve where the equation
+holds.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22ContourPlot%5BSin%5Bx%5D%20Cos%5By%5D%2C%20%7Bx%2C%20-3%2C%203%7D%2C%20%7By%2C%20-3%2C%203%7D%5D%5CnContourPlot%5Bx%5E3%20%2B%20y%5E3%20%3D%3D%203%20x%20y%2C%20%7Bx%2C%20-3%2C%203%7D%2C%20%7By%2C%20-3%2C%203%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ContourPlot</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span> <span class="fu">Cos</span><span class="op">[</span><span class="fu">y</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="sc">-</span><span class="dv">3</span><span class="op">,</span> <span class="dv">3</span><span class="op">},</span> <span class="op">{</span><span class="fu">y</span><span class="op">,</span> <span class="sc">-</span><span class="dv">3</span><span class="op">,</span> <span class="dv">3</span><span class="op">}]</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ContourPlot</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="dv">3</span> <span class="sc">+</span> <span class="fu">y</span><span class="sc">^</span><span class="dv">3</span> <span class="ex">==</span> <span class="dv">3</span> <span class="fu">x</span> <span class="fu">y</span><span class="op">,</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="sc">-</span><span class="dv">3</span><span class="op">,</span> <span class="dv">3</span><span class="op">},</span> <span class="op">{</span><span class="fu">y</span><span class="op">,</span> <span class="sc">-</span><span class="dv">3</span><span class="op">,</span> <span class="dv">3</span><span class="op">}]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b4-1.png" class="figure" /></p>
+<p><img src="fig/31-graphics-b4-2.svg" class="figure" /></p>
+<h3 id="ref-DensityPlot">DensityPlot</h3>
+<p><code>DensityPlot[f, {x, ...}, {y, ...}]</code> colors each point by
+the function’s value.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22DensityPlot%5BSin%5Bx%20y%5D%2C%20%7Bx%2C%20-3%2C%203%7D%2C%20%7By%2C%20-3%2C%203%7D%2C%20ColorFunction%20-%3E%20%5C%22SunsetColors%5C%22%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">DensityPlot</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span> <span class="fu">y</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="sc">-</span><span class="dv">3</span><span class="op">,</span> <span class="dv">3</span><span class="op">},</span> <span class="op">{</span><span class="fu">y</span><span class="op">,</span> <span class="sc">-</span><span class="dv">3</span><span class="op">,</span> <span class="dv">3</span><span class="op">},</span> <span class="fu">ColorFunction</span> <span class="ot">-&gt;</span> <span class="st">&quot;SunsetColors&quot;</span><span class="op">]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b5-1.png" class="figure" /></p>
+<h3 id="ref-MatrixPlot">MatrixPlot</h3>
+<p><code>MatrixPlot[m]</code> draws a matrix as a grid of colored cells,
+a heat map: useful for a correlation matrix or a cohort table.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22MatrixPlot%5BTable%5BSin%5Bi%20j%2F10.%5D%2C%20%7Bi%2C%2020%7D%2C%20%7Bj%2C%2030%7D%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">MatrixPlot</span><span class="op">[</span><span class="fu">Table</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">i</span> <span class="fu">j</span><span class="sc">/</span><span class="fl">10.</span><span class="op">],</span> <span class="op">{</span><span class="fu">i</span><span class="op">,</span> <span class="dv">20</span><span class="op">},</span> <span class="op">{</span><span class="fu">j</span><span class="op">,</span> <span class="dv">30</span><span class="op">}]]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b6-1.svg" class="figure" /></p>
+<h3 id="ref-Plot3D">Plot3D</h3>
+<p><code>Plot3D[f, {x, ...}, {y, ...}]</code> draws a surface. In the
+notebook, drag it to turn it; double-click to put it back.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Plot3D%5BSin%5Bx%5D%20Cos%5By%5D%2C%20%7Bx%2C%20-3%2C%203%7D%2C%20%7By%2C%20-3%2C%203%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Plot3D</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span> <span class="fu">Cos</span><span class="op">[</span><span class="fu">y</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="sc">-</span><span class="dv">3</span><span class="op">,</span> <span class="dv">3</span><span class="op">},</span> <span class="op">{</span><span class="fu">y</span><span class="op">,</span> <span class="sc">-</span><span class="dv">3</span><span class="op">,</span> <span class="dv">3</span><span class="op">}]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b7-1.png" class="figure" /></p>
+<h3 id="ref-ParametricPlot3D">ParametricPlot3D</h3>
+<p><code>ParametricPlot3D[{fx, fy, fz}, {t, ...}]</code> draws a curve
+in space, and with two parameters <code>{u, ...}, {v, ...}</code> a
+surface.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22ParametricPlot3D%5B%7BCos%5Bt%5D%2C%20Sin%5Bt%5D%2C%20t%2F5%7D%2C%20%7Bt%2C%200%2C%206%20Pi%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ParametricPlot3D</span><span class="op">[{</span><span class="fu">Cos</span><span class="op">[</span><span class="fu">t</span><span class="op">],</span> <span class="fu">Sin</span><span class="op">[</span><span class="fu">t</span><span class="op">],</span> <span class="fu">t</span><span class="sc">/</span><span class="dv">5</span><span class="op">},</span> <span class="op">{</span><span class="fu">t</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">6</span> <span class="fu">Pi</span><span class="op">}]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b8-1.svg" class="figure" /></p>
+<h3 id="charts-of-data">Charts of data</h3>
+<p>Charts of data are described with the data functions: <a
+href="34-data.html#ref-DateListPlot">DateListPlot</a>, <a
+href="35-statistics.html#ref-Histogram">Histogram</a>, <a
+href="35-statistics.html#ref-BarChart">BarChart</a> and <a
+href="35-statistics.html#ref-BoxWhiskerChart">BoxWhiskerChart</a>.</p>
+<h2 id="combining-graphics">Combining graphics</h2>
+<h3 id="ref-Show">Show</h3>
+<p><code>Show[g1, g2, ...]</code> draws graphics on top of each other,
+using the first one’s options; <code>Show[g, opts]</code> changes
+options.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Show%5BPlot%5BSin%5Bx%5D%2C%20%7Bx%2C%200%2C%206%7D%5D%2C%20ListPlot%5BTable%5B%7Bx%2C%20Sin%5Bx%5D%20%2B%20RandomReal%5B%7B-0.2%2C%200.2%7D%5D%7D%2C%20%7Bx%2C%200%2C%206%2C%200.3%7D%5D%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Show</span><span class="op">[</span><span class="fu">Plot</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">6</span><span class="op">}],</span> <span class="fu">ListPlot</span><span class="op">[</span><span class="fu">Table</span><span class="op">[{</span><span class="fu">x</span><span class="op">,</span> <span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">]</span> <span class="sc">+</span> <span class="fu">RandomReal</span><span class="op">[{</span><span class="sc">-</span><span class="fl">0.2</span><span class="op">,</span> <span class="fl">0.2</span><span class="op">}]},</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">6</span><span class="op">,</span> <span class="fl">0.3</span><span class="op">}]]]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b9-1.svg" class="figure" /></p>
+<h3 id="ref-GraphicsRow">GraphicsRow</h3>
+<p><code>GraphicsRow[{g1, g2, ...}]</code> puts graphics side by side,
+as a list of graphics in the output also does.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22GraphicsRow%5B%7BPlot%5Bx%5E2%2C%20%7Bx%2C%20-1%2C%201%7D%5D%2C%20Plot%5Bx%5E3%2C%20%7Bx%2C%20-1%2C%201%7D%5D%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">GraphicsRow</span><span class="op">[{</span><span class="fu">Plot</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="dv">2</span><span class="op">,</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="sc">-</span><span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">}],</span> <span class="fu">Plot</span><span class="op">[</span><span class="fu">x</span><span class="sc">^</span><span class="dv">3</span><span class="op">,</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="sc">-</span><span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">}]}]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b10-1.svg" class="figure" /></p>
+<h2 id="building-pictures">Building pictures</h2>
+<h3 id="ref-Graphics">Graphics, Graphics3D</h3>
+<p><span id="ref-Graphics3D"></span>
+<code>Graphics[{primitives and directives}, options]</code> draws
+two-dimensional primitives; <code>Graphics3D</code> three-dimensional
+ones. Directives (colors, thicknesses) apply to the primitives after
+them in the same list, and a sublist keeps them to itself.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Graphics%5B%7BRed%2C%20Disk%5B%7B0%2C%200%7D%2C%201%5D%2C%20Blue%2C%20Thick%2C%20Circle%5B%7B1%2C%200%7D%2C%201%5D%2C%20%7BGreen%2C%20Point%5B%7B0%2C%200%7D%5D%7D%7D%2C%20Axes%20-%3E%20True%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Graphics</span><span class="op">[{</span><span class="fu">Red</span><span class="op">,</span> <span class="fu">Disk</span><span class="op">[{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="dv">1</span><span class="op">],</span> <span class="fu">Blue</span><span class="op">,</span> <span class="fu">Thick</span><span class="op">,</span> <span class="fu">Circle</span><span class="op">[{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="dv">1</span><span class="op">],</span> <span class="op">{</span><span class="fu">Green</span><span class="op">,</span> <span class="fu">Point</span><span class="op">[{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">}]}},</span> <span class="fu">Axes</span> <span class="ot">-&gt;</span> <span class="cn">True</span><span class="op">]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b11-1.svg" class="figure" /></p>
+<h3 id="ref-Point">Point, Line, Polygon, Rectangle, Circle, Disk, Arrow,
+Text</h3>
+<p><span id="ref-Line"></span><span id="ref-Polygon"></span><span
+id="ref-Rectangle"></span><span id="ref-Circle"></span><span
+id="ref-Disk"></span><span id="ref-Arrow"></span><span
+id="ref-Text"></span> <code>Point[{x, y}]</code>;
+<code>Line[{p1, p2, ...}]</code>; <code>Polygon[{p1, p2, ...}]</code>
+(with <code>VertexColors -&gt; {c1, ...}</code> for a color blended
+across it); <code>Rectangle[{x1, y1}, {x2, y2}]</code>;
+<code>Circle[{x, y}, r]</code> and <code>Disk[{x, y}, r]</code> (r can
+be <code>{rx, ry}</code> for an ellipse); <code>Arrow[{p1, p2}]</code>;
+<code>Text[expr, {x, y}]</code>. Point, Line and Polygon also take a
+list of several.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Graphics%5B%7BLightGray%2C%20Rectangle%5B%7B0%2C%200%7D%2C%20%7B2%2C%201%7D%5D%2C%20Red%2C%20Arrow%5B%7B%7B0%2C%200%7D%2C%20%7B2%2C%201%7D%7D%5D%2C%20Black%2C%20Text%5B%5C%22corner%5C%22%2C%20%7B2.1%2C%201.1%7D%5D%2C%5Cn%20%20Blue%2C%20Polygon%5B%7B%7B0%2C%201%7D%2C%20%7B0.5%2C%201.5%7D%2C%20%7B1%2C%201%7D%7D%5D%2C%20Green%2C%20Line%5B%7B%7B0%2C%20-0.5%7D%2C%20%7B1%2C%20-0.2%7D%2C%20%7B2%2C%20-0.5%7D%7D%5D%7D%5D%5CnGraphics%5BPolygon%5B%7B%7B0%2C%200%7D%2C%20%7B1%2C%200%7D%2C%20%7B0.5%2C%201%7D%7D%2C%20VertexColors%20-%3E%20%7BRed%2C%20Green%2C%20Blue%7D%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Graphics</span><span class="op">[{</span><span class="fu">LightGray</span><span class="op">,</span> <span class="fu">Rectangle</span><span class="op">[{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">1</span><span class="op">}],</span> <span class="fu">Red</span><span class="op">,</span> <span class="fu">Arrow</span><span class="op">[{{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">1</span><span class="op">}}],</span> <span class="fu">Black</span><span class="op">,</span> <span class="fu">Text</span><span class="op">[</span><span class="st">&quot;corner&quot;</span><span class="op">,</span> <span class="op">{</span><span class="fl">2.1</span><span class="op">,</span> <span class="fl">1.1</span><span class="op">}],</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Blue</span><span class="op">,</span> <span class="fu">Polygon</span><span class="op">[{{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="op">{</span><span class="fl">0.5</span><span class="op">,</span> <span class="fl">1.5</span><span class="op">},</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">}}],</span> <span class="fu">Green</span><span class="op">,</span> <span class="fu">Line</span><span class="op">[{{</span><span class="dv">0</span><span class="op">,</span> <span class="sc">-</span><span class="fl">0.5</span><span class="op">},</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="sc">-</span><span class="fl">0.2</span><span class="op">},</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="sc">-</span><span class="fl">0.5</span><span class="op">}}]}]</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Graphics</span><span class="op">[</span><span class="fu">Polygon</span><span class="op">[{{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="op">{</span><span class="fl">0.5</span><span class="op">,</span> <span class="dv">1</span><span class="op">}},</span> <span class="fu">VertexColors</span> <span class="ot">-&gt;</span> <span class="op">{</span><span class="fu">Red</span><span class="op">,</span> <span class="fu">Green</span><span class="op">,</span> <span class="fu">Blue</span><span class="op">}]]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b12-1.svg" class="figure" /></p>
+<p><img src="fig/31-graphics-b12-2.svg" class="figure" /></p>
+<h3 id="ref-Sphere">Sphere, Cuboid, Cylinder</h3>
+<p><span id="ref-Cuboid"></span><span id="ref-Cylinder"></span>
+Three-dimensional primitives: <code>Sphere[{x, y, z}, r]</code>,
+<code>Cuboid[{x1, y1, z1}, {x2, y2, z2}]</code> and
+<code>Cylinder[{{x1, y1, z1}, {x2, y2, z2}}, r]</code>. Point, Line and
+Polygon work in 3D too.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Graphics3D%5B%7BOrange%2C%20Sphere%5B%7B0%2C%200%2C%200%7D%2C%201%5D%2C%20LightBlue%2C%20Cuboid%5B%7B1.5%2C%20-0.5%2C%20-0.5%7D%2C%20%7B2.5%2C%200.5%2C%200.5%7D%5D%2C%20Cylinder%5B%7B%7B-2%2C%200%2C%20-1%7D%2C%20%7B-2%2C%200%2C%201%7D%7D%2C%200.5%5D%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Graphics3D</span><span class="op">[{</span><span class="fu">Orange</span><span class="op">,</span> <span class="fu">Sphere</span><span class="op">[{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="dv">1</span><span class="op">],</span> <span class="fu">LightBlue</span><span class="op">,</span> <span class="fu">Cuboid</span><span class="op">[{</span><span class="fl">1.5</span><span class="op">,</span> <span class="sc">-</span><span class="fl">0.5</span><span class="op">,</span> <span class="sc">-</span><span class="fl">0.5</span><span class="op">},</span> <span class="op">{</span><span class="fl">2.5</span><span class="op">,</span> <span class="fl">0.5</span><span class="op">,</span> <span class="fl">0.5</span><span class="op">}],</span> <span class="fu">Cylinder</span><span class="op">[{{</span><span class="sc">-</span><span class="dv">2</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="sc">-</span><span class="dv">1</span><span class="op">},</span> <span class="op">{</span><span class="sc">-</span><span class="dv">2</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">}},</span> <span class="fl">0.5</span><span class="op">]}]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b13-1.svg" class="figure" /></p>
+<h3 id="ref-GraphicsComplex">GraphicsComplex</h3>
+<p><code>GraphicsComplex[points, primitives]</code> lists the points
+once and refers to them by number in the primitives, which is how
+surfaces are stored.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Graphics%5BGraphicsComplex%5B%7B%7B0%2C%200%7D%2C%20%7B1%2C%200%7D%2C%20%7B1%2C%201%7D%2C%20%7B0%2C%201%7D%7D%2C%20%7BLine%5B%7B1%2C%202%2C%203%2C%204%2C%201%7D%5D%2C%20Red%2C%20Point%5B%7B1%2C%203%7D%5D%7D%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Graphics</span><span class="op">[</span><span class="fu">GraphicsComplex</span><span class="op">[{{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="op">{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">}},</span> <span class="op">{</span><span class="fu">Line</span><span class="op">[{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">1</span><span class="op">}],</span> <span class="fu">Red</span><span class="op">,</span> <span class="fu">Point</span><span class="op">[{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">3</span><span class="op">}]}]]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b14-1.svg" class="figure" /></p>
+<h2 id="colors">Colors</h2>
+<h3 id="named-colors">Named colors</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Red, green, blue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span id="ref-Red"></span><code>Red</code></td>
+<td>RGB 1, 0, 0</td>
+</tr>
+<tr>
+<td><span id="ref-Green"></span><code>Green</code></td>
+<td>0, 1, 0</td>
+</tr>
+<tr>
+<td><span id="ref-Blue"></span><code>Blue</code></td>
+<td>0, 0, 1</td>
+</tr>
+<tr>
+<td><span id="ref-Black"></span><code>Black</code></td>
+<td>0, 0, 0</td>
+</tr>
+<tr>
+<td><span id="ref-White"></span><code>White</code></td>
+<td>1, 1, 1</td>
+</tr>
+<tr>
+<td><span id="ref-Gray"></span><code>Gray</code></td>
+<td>0.5, 0.5, 0.5</td>
+</tr>
+<tr>
+<td><span id="ref-LightGray"></span><code>LightGray</code></td>
+<td>0.85, 0.85, 0.85</td>
+</tr>
+<tr>
+<td><span id="ref-DarkGray"></span><code>DarkGray</code></td>
+<td>0.3, 0.3, 0.3</td>
+</tr>
+<tr>
+<td><span id="ref-Cyan"></span><code>Cyan</code></td>
+<td>0, 1, 1</td>
+</tr>
+<tr>
+<td><span id="ref-Magenta"></span><code>Magenta</code></td>
+<td>1, 0, 1</td>
+</tr>
+<tr>
+<td><span id="ref-Yellow"></span><code>Yellow</code></td>
+<td>1, 1, 0</td>
+</tr>
+<tr>
+<td><span id="ref-Orange"></span><code>Orange</code></td>
+<td>1, 0.5, 0</td>
+</tr>
+<tr>
+<td><span id="ref-Brown"></span><code>Brown</code></td>
+<td>0.6, 0.4, 0.2</td>
+</tr>
+<tr>
+<td><span id="ref-Pink"></span><code>Pink</code></td>
+<td>1, 0.5, 0.5</td>
+</tr>
+<tr>
+<td><span id="ref-Purple"></span><code>Purple</code></td>
+<td>0.5, 0, 0.5</td>
+</tr>
+<tr>
+<td><span id="ref-LightRed"></span><code>LightRed</code></td>
+<td>1, 0.85, 0.85</td>
+</tr>
+<tr>
+<td><span id="ref-LightGreen"></span><code>LightGreen</code></td>
+<td>0.88, 1, 0.88</td>
+</tr>
+<tr>
+<td><span id="ref-LightBlue"></span><code>LightBlue</code></td>
+<td>0.87, 0.94, 1</td>
+</tr>
+<tr>
+<td><span id="ref-LightYellow"></span><code>LightYellow</code></td>
+<td>1, 1, 0.85</td>
+</tr>
+<tr>
+<td><span id="ref-LightOrange"></span><code>LightOrange</code></td>
+<td>1, 0.9, 0.8</td>
+</tr>
+<tr>
+<td><span id="ref-LightPurple"></span><code>LightPurple</code></td>
+<td>0.94, 0.88, 0.94</td>
+</tr>
+</tbody>
+</table>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Red%5CnGraphics%5BTable%5B%7B%20%7BRed%2C%20Green%2C%20Blue%2C%20Orange%2C%20Purple%2C%20Brown%2C%20Pink%2C%20Cyan%7D%5B%5Bi%5D%5D%2C%20Disk%5B%7Bi%2C%200%7D%2C%200.45%5D%7D%2C%20%7Bi%2C%208%7D%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Red</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Graphics</span><span class="op">[</span><span class="fu">Table</span><span class="op">[{</span> <span class="op">{</span><span class="fu">Red</span><span class="op">,</span> <span class="fu">Green</span><span class="op">,</span> <span class="fu">Blue</span><span class="op">,</span> <span class="fu">Orange</span><span class="op">,</span> <span class="fu">Purple</span><span class="op">,</span> <span class="fu">Brown</span><span class="op">,</span> <span class="fu">Pink</span><span class="op">,</span> <span class="fu">Cyan</span><span class="op">}[[</span><span class="fu">i</span><span class="op">]],</span> <span class="fu">Disk</span><span class="op">[{</span><span class="fu">i</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="fl">0.45</span><span class="op">]},</span> <span class="op">{</span><span class="fu">i</span><span class="op">,</span> <span class="dv">8</span><span class="op">}]]</span></span></code></pre></div>
+<pre class="output"><code>RGBColor[1, 0, 0]</code></pre>
+<p><img src="fig/31-graphics-b15-2.svg" class="figure" /></p>
+<h3 id="ref-RGBColor">RGBColor, Hue, GrayLevel</h3>
+<p><span id="ref-Hue"></span><span id="ref-GrayLevel"></span>
+<code>RGBColor[r, g, b]</code> with values from 0 to 1 (and an optional
+fourth for opacity); <code>Hue[h]</code> goes round the color wheel as h
+goes from 0 to 1, and <code>Hue[h, s, b]</code> sets saturation and
+brightness; <code>GrayLevel[g]</code> runs from black (0) to white
+(1).</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Graphics%5BTable%5B%7BHue%5Bh%5D%2C%20Disk%5B%7B10%20h%2C%200%7D%2C%200.4%5D%7D%2C%20%7Bh%2C%200%2C%201%2C%200.1%7D%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Graphics</span><span class="op">[</span><span class="fu">Table</span><span class="op">[{</span><span class="fu">Hue</span><span class="op">[</span><span class="fu">h</span><span class="op">],</span> <span class="fu">Disk</span><span class="op">[{</span><span class="dv">10</span> <span class="fu">h</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="fl">0.4</span><span class="op">]},</span> <span class="op">{</span><span class="fu">h</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="fl">0.1</span><span class="op">}]]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b16-1.svg" class="figure" /></p>
+<h3 id="ref-Lighter">Lighter, Darker, Blend</h3>
+<p><span id="ref-Darker"></span><span id="ref-Blend"></span>
+<code>Lighter[c]</code> and <code>Darker[c]</code> mix a color with
+white or black (by a third, or the fraction given);
+<code>Blend[{c1, c2}, t]</code> mixes two colors, <code>t</code> of the
+way from the first to the second (halfway if t is left out).</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Lighter%5BRed%5D%5CnBlend%5B%7BRed%2C%20Blue%7D%2C%200.25%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Lighter</span><span class="op">[</span><span class="fu">Red</span><span class="op">]</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Blend</span><span class="op">[{</span><span class="fu">Red</span><span class="op">,</span> <span class="fu">Blue</span><span class="op">},</span> <span class="fl">0.25</span><span class="op">]</span></span></code></pre></div>
+<pre class="output"><code>RGBColor[1., 0.3333, 0.3333]
+RGBColor[0.75, 0., 0.25]</code></pre>
+<h3 id="ref-Opacity">Opacity</h3>
+<p><code>Opacity[a]</code> makes what follows partly transparent, from 0
+(invisible) to 1.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Graphics%5B%7BOpacity%5B0.5%5D%2C%20Red%2C%20Disk%5B%7B0%2C%200%7D%5D%2C%20Blue%2C%20Disk%5B%7B1%2C%200%7D%5D%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Graphics</span><span class="op">[{</span><span class="fu">Opacity</span><span class="op">[</span><span class="fl">0.5</span><span class="op">],</span> <span class="fu">Red</span><span class="op">,</span> <span class="fu">Disk</span><span class="op">[{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">}],</span> <span class="fu">Blue</span><span class="op">,</span> <span class="fu">Disk</span><span class="op">[{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">0</span><span class="op">}]}]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b18-1.svg" class="figure" /></p>
+<h3 id="ref-ColorFunction">ColorFunction</h3>
+<p>The option that colors density, contour, matrix and 3D plots: a
+gradient name, or a function from a value between 0 and 1 to a color.
+The gradients are <code>"Rainbow"</code>, <code>"TemperatureMap"</code>,
+<code>"SunsetColors"</code>, <code>"GrayTones"</code>,
+<code>"BlueGreenYellow"</code>, <code>"AlpineColors"</code>,
+<code>"DeepSeaColors"</code> and <code>"FallColors"</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22DensityPlot%5Bx%20%2B%20y%2C%20%7Bx%2C%200%2C%201%7D%2C%20%7By%2C%200%2C%201%7D%2C%20ColorFunction%20-%3E%20%5C%22TemperatureMap%5C%22%5D%5CnDensityPlot%5Bx%20%2B%20y%2C%20%7Bx%2C%200%2C%201%7D%2C%20%7By%2C%200%2C%201%7D%2C%20ColorFunction%20-%3E%20%28Hue%5B0.6%2C%20%23%2C%201%5D%20%26%29%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">DensityPlot</span><span class="op">[</span><span class="fu">x</span> <span class="sc">+</span> <span class="fu">y</span><span class="op">,</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="op">{</span><span class="fu">y</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="fu">ColorFunction</span> <span class="ot">-&gt;</span> <span class="st">&quot;TemperatureMap&quot;</span><span class="op">]</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">DensityPlot</span><span class="op">[</span><span class="fu">x</span> <span class="sc">+</span> <span class="fu">y</span><span class="op">,</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="op">{</span><span class="fu">y</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="fu">ColorFunction</span> <span class="ot">-&gt;</span> (<span class="fu">Hue</span><span class="op">[</span><span class="fl">0.6</span><span class="op">,</span> #<span class="op">,</span> <span class="dv">1</span><span class="op">]</span> &amp;)<span class="op">]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b19-1.png" class="figure" /></p>
+<p><img src="fig/31-graphics-b19-2.png" class="figure" /></p>
+<h2 id="lines-and-points">Lines and points</h2>
+<h3 id="ref-Thickness">Thickness, AbsoluteThickness, Thick, Thin</h3>
+<p><span id="ref-AbsoluteThickness"></span><span
+id="ref-Thick"></span><span id="ref-Thin"></span>
+<code>Thickness[t]</code> sets line width as a fraction of the picture’s
+width; <code>AbsoluteThickness[d]</code> in printer’s points.
+<code>Thick</code> and <code>Thin</code> are fixed widths.</p>
+<h3 id="ref-Dashing">Dashing, AbsoluteDashing, Dashed, Dotted,
+DotDashed</h3>
+<p><span id="ref-AbsoluteDashing"></span><span
+id="ref-Dashed"></span><span id="ref-Dotted"></span><span
+id="ref-DotDashed"></span> <code>Dashing[{d1, d2, ...}]</code> draws
+lines as dashes and gaps of the given lengths (fractions of the width);
+<code>AbsoluteDashing</code> in points. <code>Dashed</code>,
+<code>Dotted</code> and <code>DotDashed</code> are ready-made
+patterns.</p>
+<h3 id="ref-PointSize">PointSize, AbsolutePointSize</h3>
+<p><span id="ref-AbsolutePointSize"></span> The size of points, as a
+fraction of the width or in printer’s points.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Graphics%5B%7BThick%2C%20Line%5B%7B%7B0%2C%200%7D%2C%20%7B4%2C%200%7D%7D%5D%2C%20Dashed%2C%20Line%5B%7B%7B0%2C%201%7D%2C%20%7B4%2C%201%7D%7D%5D%2C%20Dotted%2C%20Line%5B%7B%7B0%2C%202%7D%2C%20%7B4%2C%202%7D%7D%5D%2C%5Cn%20%20DotDashed%2C%20AbsoluteThickness%5B3%5D%2C%20Line%5B%7B%7B0%2C%203%7D%2C%20%7B4%2C%203%7D%7D%5D%2C%20PointSize%5B0.05%5D%2C%20Point%5B%7B2%2C%204%7D%5D%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Graphics</span><span class="op">[{</span><span class="fu">Thick</span><span class="op">,</span> <span class="fu">Line</span><span class="op">[{{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="dv">0</span><span class="op">}}],</span> <span class="fu">Dashed</span><span class="op">,</span> <span class="fu">Line</span><span class="op">[{{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="dv">1</span><span class="op">}}],</span> <span class="fu">Dotted</span><span class="op">,</span> <span class="fu">Line</span><span class="op">[{{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">2</span><span class="op">},</span> <span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="dv">2</span><span class="op">}}],</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">DotDashed</span><span class="op">,</span> <span class="fu">AbsoluteThickness</span><span class="op">[</span><span class="dv">3</span><span class="op">],</span> <span class="fu">Line</span><span class="op">[{{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">3</span><span class="op">},</span> <span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="dv">3</span><span class="op">}}],</span> <span class="fu">PointSize</span><span class="op">[</span><span class="fl">0.05</span><span class="op">],</span> <span class="fu">Point</span><span class="op">[{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">4</span><span class="op">}]}]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b20-1.svg" class="figure" /></p>
+<h3 id="ref-EdgeForm">EdgeForm, FaceForm, Directive</h3>
+<p><span id="ref-FaceForm"></span><span id="ref-Directive"></span>
+<code>EdgeForm[d]</code> sets how the edges of polygons, disks and
+rectangles are drawn (<code>EdgeForm[]</code> for none) and
+<code>FaceForm[d]</code> their insides.
+<code>Directive[d1, d2, ...]</code> combines directives into one, for
+use in an option such as <code>PlotStyle</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Graphics%5B%7BEdgeForm%5BDirective%5BThick%2C%20Black%5D%5D%2C%20FaceForm%5BYellow%5D%2C%20Rectangle%5B%7B0%2C%200%7D%2C%20%7B2%2C%201%7D%5D%2C%20EdgeForm%5B%5D%2C%20Red%2C%20Disk%5B%7B3%2C%200.5%7D%2C%200.5%5D%7D%5D%5CnPlot%5B%7Bx%2C%20x%5E2%7D%2C%20%7Bx%2C%200%2C%201%7D%2C%20PlotStyle%20-%3E%20%7BDirective%5BRed%2C%20Thick%5D%2C%20Directive%5BBlue%2C%20Dashed%5D%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Graphics</span><span class="op">[{</span><span class="fu">EdgeForm</span><span class="op">[</span><span class="fu">Directive</span><span class="op">[</span><span class="fu">Thick</span><span class="op">,</span> <span class="fu">Black</span><span class="op">]],</span> <span class="fu">FaceForm</span><span class="op">[</span><span class="fu">Yellow</span><span class="op">],</span> <span class="fu">Rectangle</span><span class="op">[{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">1</span><span class="op">}],</span> <span class="fu">EdgeForm</span><span class="op">[],</span> <span class="fu">Red</span><span class="op">,</span> <span class="fu">Disk</span><span class="op">[{</span><span class="dv">3</span><span class="op">,</span> <span class="fl">0.5</span><span class="op">},</span> <span class="fl">0.5</span><span class="op">]}]</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Plot</span><span class="op">[{</span><span class="fu">x</span><span class="op">,</span> <span class="fu">x</span><span class="sc">^</span><span class="dv">2</span><span class="op">},</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="fu">PlotStyle</span> <span class="ot">-&gt;</span> <span class="op">{</span><span class="fu">Directive</span><span class="op">[</span><span class="fu">Red</span><span class="op">,</span> <span class="fu">Thick</span><span class="op">],</span> <span class="fu">Directive</span><span class="op">[</span><span class="fu">Blue</span><span class="op">,</span> <span class="fu">Dashed</span><span class="op">]}]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b21-1.svg" class="figure" /></p>
+<p><img src="fig/31-graphics-b21-2.svg" class="figure" /></p>
+<h3 id="ref-Style">Style</h3>
+<p><code>Style[expr, directives]</code> styles text in a graphic (a
+color, a size in points, <code>Bold</code>, <code>Italic</code>).</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Plot%5BSin%5Bx%5D%2C%20%7Bx%2C%200%2C%206%7D%2C%20PlotLabel%20-%3E%20Style%5B%5C%22A%20sine%20wave%5C%22%2C%20Blue%2C%2014%5D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Plot</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">6</span><span class="op">},</span> <span class="fu">PlotLabel</span> <span class="ot">-&gt;</span> <span class="fu">Style</span><span class="op">[</span><span class="st">&quot;A sine wave&quot;</span><span class="op">,</span> <span class="fu">Blue</span><span class="op">,</span> <span class="dv">14</span><span class="op">]]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b22-1.svg" class="figure" /></p>
+<h2 id="options">Options</h2>
+<p>Options are given after the other arguments as
+<code>name -&gt; value</code>. Most work in every kind of plot.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span id="ref-PlotRange"></span><code>PlotRange</code></td>
+<td><code>Automatic</code></td>
+<td>the range shown: <code>All</code>, <code>{ymin, ymax}</code>, or
+<code>{{xmin, xmax}, {ymin, ymax}}</code></td>
+</tr>
+<tr>
+<td><span
+id="ref-PlotRangePadding"></span><code>PlotRangePadding</code></td>
+<td>a little</td>
+<td>space around the range; <code>None</code> for none,
+<code>Scaled[f]</code> as a fraction</td>
+</tr>
+<tr>
+<td><span id="ref-AspectRatio"></span><code>AspectRatio</code></td>
+<td>1/1.618</td>
+<td>height over width; <code>Automatic</code> keeps one unit the same
+both ways</td>
+</tr>
+<tr>
+<td><span id="ref-Axes"></span><code>Axes</code></td>
+<td><code>True</code> for plots</td>
+<td>draw the axes</td>
+</tr>
+<tr>
+<td><span id="ref-AxesLabel"></span><code>AxesLabel</code></td>
+<td><code>None</code></td>
+<td><code>{xlabel, ylabel}</code></td>
+</tr>
+<tr>
+<td><span id="ref-AxesOrigin"></span><code>AxesOrigin</code></td>
+<td><code>Automatic</code></td>
+<td>where the axes cross</td>
+</tr>
+<tr>
+<td><span id="ref-Frame"></span><code>Frame</code></td>
+<td><code>False</code></td>
+<td>a box with ticks round the plot instead of axes</td>
+</tr>
+<tr>
+<td><span id="ref-FrameLabel"></span><code>FrameLabel</code></td>
+<td><code>None</code></td>
+<td><code>{bottom, left}</code> labels for the frame</td>
+</tr>
+<tr>
+<td><span id="ref-PlotLabel"></span><code>PlotLabel</code></td>
+<td><code>None</code></td>
+<td>a title above the plot</td>
+</tr>
+<tr>
+<td><span id="ref-GridLines"></span><code>GridLines</code></td>
+<td><code>None</code></td>
+<td><code>Automatic</code>, or <code>{xs, ys}</code></td>
+</tr>
+<tr>
+<td><span id="ref-Ticks"></span><code>Ticks</code></td>
+<td><code>Automatic</code></td>
+<td><code>{xticks, yticks}</code>; each a list of positions or
+<code>{position, label}</code> pairs</td>
+</tr>
+<tr>
+<td><span id="ref-ImageSize"></span><code>ImageSize</code></td>
+<td>400</td>
+<td>width in points, or <code>Tiny</code>, <code>Small</code>,
+<code>Medium</code> or <code>Large</code> (100, 200, 360, 576)</td>
+</tr>
+<tr>
+<td><span id="ref-Background"></span><code>Background</code></td>
+<td><code>None</code></td>
+<td>a color behind the plot</td>
+</tr>
+<tr>
+<td><span id="ref-PlotStyle"></span><code>PlotStyle</code></td>
+<td>the palette</td>
+<td>a directive, or a list for several curves</td>
+</tr>
+<tr>
+<td><span id="ref-PlotLegends"></span><code>PlotLegends</code></td>
+<td><code>None</code></td>
+<td><code>Automatic</code> (the expressions) or a list of labels</td>
+</tr>
+<tr>
+<td><span id="ref-PlotPoints"></span><code>PlotPoints</code></td>
+<td>depends</td>
+<td>how many points to start sampling with</td>
+</tr>
+<tr>
+<td><span id="ref-MaxRecursion"></span><code>MaxRecursion</code></td>
+<td>6</td>
+<td>how many times <code>Plot</code> may subdivide where a curve
+bends</td>
+</tr>
+<tr>
+<td><span id="ref-Filling"></span><code>Filling</code></td>
+<td><code>None</code></td>
+<td><code>Axis</code>, <code>Bottom</code>, <code>Top</code>, a number,
+or <code>{i -&gt; {j}}</code> between curves</td>
+</tr>
+<tr>
+<td><span id="ref-FillingStyle"></span><code>FillingStyle</code></td>
+<td>a pale color</td>
+<td>the color of the filling</td>
+</tr>
+<tr>
+<td><span id="ref-Exclusions"></span><code>Exclusions</code></td>
+<td><code>Automatic</code></td>
+<td>places to break the curve; <code>None</code> to join everything</td>
+</tr>
+<tr>
+<td><span id="ref-Joined"></span><code>Joined</code></td>
+<td><code>False</code></td>
+<td>join the points of <code>ListPlot</code></td>
+</tr>
+<tr>
+<td><span id="ref-Contours"></span><code>Contours</code></td>
+<td><code>Automatic</code></td>
+<td>the number of contours, or a list of values (by default, about ten
+round values)</td>
+</tr>
+<tr>
+<td><span
+id="ref-ContourShading"></span><code>ContourShading</code></td>
+<td><code>Automatic</code></td>
+<td><code>None</code> for lines only</td>
+</tr>
+<tr>
+<td><span id="ref-ContourStyle"></span><code>ContourStyle</code></td>
+<td>gray</td>
+<td>the style of contour lines</td>
+</tr>
+<tr>
+<td><span id="ref-ColorFunction"></span><code>ColorFunction</code></td>
+<td>depends</td>
+<td>see above</td>
+</tr>
+<tr>
+<td><span id="ref-Mesh"></span><code>Mesh</code></td>
+<td><code>Automatic</code></td>
+<td>the grid lines on a surface; <code>None</code> for none, or a
+number</td>
+</tr>
+<tr>
+<td><span id="ref-MeshStyle"></span><code>MeshStyle</code></td>
+<td>gray</td>
+<td>the style of the mesh</td>
+</tr>
+<tr>
+<td><span id="ref-BoxRatios"></span><code>BoxRatios</code></td>
+<td><code>{1, 1, 0.4}</code></td>
+<td>the proportions of a 3D box</td>
+</tr>
+<tr>
+<td><span id="ref-Boxed"></span><code>Boxed</code></td>
+<td><code>True</code></td>
+<td>draw the 3D box’s edges</td>
+</tr>
+<tr>
+<td><span id="ref-ViewPoint"></span><code>ViewPoint</code></td>
+<td><code>{1.3, -2.4, 2}</code></td>
+<td>where a 3D graphic is seen from: a point, or <code>Front</code>,
+<code>Back</code>, <code>Top</code>, <code>Bottom</code>,
+<code>Left</code>, <code>Right</code></td>
+</tr>
+<tr>
+<td><span id="ref-VertexColors"></span><code>VertexColors</code></td>
+<td></td>
+<td>colors at a polygon’s corners</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ref-Axis">Axis, Bottom, Top</h3>
+<p><span id="ref-Bottom"></span><span id="ref-Top"></span> Values of
+<code>Filling</code>: fill to the axis, the bottom or the top of the
+plot. <code>Top</code> and <code>Bottom</code> are also
+<code>ViewPoint</code> values.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Plot%5B%7BSin%5Bx%5D%2C%20Cos%5Bx%5D%7D%2C%20%7Bx%2C%200%2C%202%20Pi%7D%2C%20Filling%20-%3E%20%7B1%20-%3E%20Axis%2C%202%20-%3E%20Top%7D%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Plot</span><span class="op">[{</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="fu">Cos</span><span class="op">[</span><span class="fu">x</span><span class="op">]},</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">2</span> <span class="fu">Pi</span><span class="op">},</span> <span class="fu">Filling</span> <span class="ot">-&gt;</span> <span class="op">{</span><span class="dv">1</span> <span class="ot">-&gt;</span> <span class="fu">Axis</span><span class="op">,</span> <span class="dv">2</span> <span class="ot">-&gt;</span> <span class="fu">Top</span><span class="op">}]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b23-1.svg" class="figure" /></p>
+<h3 id="ref-Scaled">Scaled</h3>
+<p><code>Scaled[f]</code> gives a size or position as a fraction of the
+plot range, as in <code>PlotRangePadding -&gt; Scaled[0.1]</code>.</p>
+<h3 id="ref-Tiny">Tiny, Small, Medium, Large</h3>
+<p><span id="ref-Small"></span><span id="ref-Medium"></span><span
+id="ref-Large"></span> Sizes for <code>ImageSize</code>.</p>
+<a class="try" href="../#lnb=%7B%22format%22%3A%22lemma-notebook%22%2C%22version%22%3A1%2C%22cells%22%3A%5B%7B%22input%22%3A%22Plot%5BSin%5Bx%5D%2C%20%7Bx%2C%200%2C%202%20Pi%7D%2C%20ImageSize%20-%3E%20Small%2C%20Frame%20-%3E%20True%2C%20FrameLabel%20-%3E%20%7B%5C%22x%5C%22%2C%20%5C%22sin%20x%5C%22%7D%2C%20GridLines%20-%3E%20Automatic%5D%5CnPlot3D%5Bx%20y%2C%20%7Bx%2C%20-1%2C%201%7D%2C%20%7By%2C%20-1%2C%201%7D%2C%20Mesh%20-%3E%20None%2C%20BoxRatios%20-%3E%20%7B1%2C%201%2C%200.5%7D%2C%20Boxed%20-%3E%20False%2C%20ViewPoint%20-%3E%20Top%2C%20ImageSize%20-%3E%20Medium%5D%22%2C%22label%22%3A%22%22%2C%22outputs%22%3A%5B%5D%7D%5D%7D" title="Open this example in the web version">Try it</a>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode mathematica input"><code class="sourceCode mathematica"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Plot</span><span class="op">[</span><span class="fu">Sin</span><span class="op">[</span><span class="fu">x</span><span class="op">],</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">2</span> <span class="fu">Pi</span><span class="op">},</span> <span class="fu">ImageSize</span> <span class="ot">-&gt;</span> <span class="fu">Small</span><span class="op">,</span> <span class="fu">Frame</span> <span class="ot">-&gt;</span> <span class="cn">True</span><span class="op">,</span> <span class="fu">FrameLabel</span> <span class="ot">-&gt;</span> <span class="op">{</span><span class="st">&quot;x&quot;</span><span class="op">,</span> <span class="st">&quot;sin x&quot;</span><span class="op">},</span> <span class="fu">GridLines</span> <span class="ot">-&gt;</span> <span class="cn">Automatic</span><span class="op">]</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Plot3D</span><span class="op">[</span><span class="fu">x</span> <span class="fu">y</span><span class="op">,</span> <span class="op">{</span><span class="fu">x</span><span class="op">,</span> <span class="sc">-</span><span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="op">{</span><span class="fu">y</span><span class="op">,</span> <span class="sc">-</span><span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="fu">Mesh</span> <span class="ot">-&gt;</span> <span class="cn">None</span><span class="op">,</span> <span class="fu">BoxRatios</span> <span class="ot">-&gt;</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="fl">0.5</span><span class="op">},</span> <span class="fu">Boxed</span> <span class="ot">-&gt;</span> <span class="cn">False</span><span class="op">,</span> <span class="fu">ViewPoint</span> <span class="ot">-&gt;</span> <span class="fu">Top</span><span class="op">,</span> <span class="fu">ImageSize</span> <span class="ot">-&gt;</span> <span class="fu">Medium</span><span class="op">]</span></span></code></pre></div>
+<p><img src="fig/31-graphics-b24-1.svg" class="figure" /></p>
+<p><img src="fig/31-graphics-b24-2.png" class="figure" /></p>
+<h2 id="saving-pictures">Saving pictures</h2>
+<p><code>Export["name.svg", g]</code> writes a graphic as an SVG file,
+which opens in any browser and scales without blurring; in the notebook,
+right-click a graphic to save it or copy it as SVG text. See <a
+href="34-data.html#ref-Export">Export</a>.</p>
+<nav class="pager"><a href="30-programming.html">&larr; Programming</a><a href="32-linear-algebra.html">Linear algebra &rarr;</a></nav>
+</main>
+</div>
+<script src="search.js"></script>
+</body>
+</html>
