@@ -11,7 +11,7 @@ dashu = "0.6"
 regex = "1.13"
 web-time = "1"
 serde = { version = "1", features = ["derive"] }
-calamine = "0.40"
+calamine = "0.41"
 rust_xlsxwriter = { version = "0.105", default-features = false }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
