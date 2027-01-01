@@ -39,7 +39,7 @@ jobs:
           cargo build --release -p lemma-console --locked
           python3 docs/manual/build.py all
           cp -r docs/manual/_build/site notebook/dist/manual
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: lemma-web
           path: notebook/dist
